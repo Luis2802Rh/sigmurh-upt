@@ -47,6 +47,7 @@ try {
     $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 50;
     $offset = isset($_GET['offset']) ? (int)$_GET['offset'] : 0;
     if ($limit <= 0) $limit = 50;
+    if ($limit > 1000) $limit = 1000;
     if ($offset < 0) $offset = 0;
     $page = isset($_GET['page']) ? (int)$_GET['page'] : (int)floor($offset / $limit) + 1;
 

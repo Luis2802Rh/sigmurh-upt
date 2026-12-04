@@ -320,10 +320,17 @@ const UI = {
       }
 
       if (profileToggle && user && user.foto_perfil) {
-        const url = (user.foto_perfil.startsWith('http') || user.foto_perfil.startsWith('data:'))
-          ? user.foto_perfil
-          : (user.foto_perfil.startsWith('../') ? user.foto_perfil : `../${user.foto_perfil}`);
-        profileToggle.innerHTML = `<img src="${url}" alt="Avatar" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.8);">`;
+        const rawUrl = String(user.foto_perfil);
+        const isSafeData = /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(rawUrl);
+        const url = (rawUrl.startsWith('http://') || rawUrl.startsWith('https://') || isSafeData)
+          ? rawUrl
+          : (rawUrl.startsWith('../') ? rawUrl : `../${rawUrl}`);
+        profileToggle.innerHTML = '';
+        const avatarImg = document.createElement('img');
+        avatarImg.src = url;
+        avatarImg.alt = 'Avatar';
+        avatarImg.style.cssText = 'width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.8);';
+        profileToggle.appendChild(avatarImg);
       }
     } catch (err) {
       console.error('Error actualizando información del dropdown:', err);

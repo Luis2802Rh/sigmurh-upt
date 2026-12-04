@@ -48,10 +48,11 @@
         apiUploadsBaseUrl: API_UPLOADS_BASE_URL,
         getImageUrl: function(imgPath) {
             if (!imgPath) return '';
-            if (imgPath.startsWith('http://') || imgPath.startsWith('https://') || imgPath.startsWith('data:')) {
-                return imgPath;
+            const raw = String(imgPath).trim();
+            if (raw.startsWith('http://') || raw.startsWith('https://') || /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(raw)) {
+                return raw;
             }
-            const cleanPath = imgPath.startsWith('/') ? imgPath.substring(1) : imgPath;
+            const cleanPath = raw.startsWith('/') ? raw.substring(1) : raw;
             return `${APP_URL}/${cleanPath}`;
         }
     };

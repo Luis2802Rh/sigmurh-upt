@@ -3,6 +3,7 @@ require_once __DIR__ . '/../../core/cors.php';
 require_once __DIR__ . '/../../core/response.php';
 require_once __DIR__ . '/../../core/request.php';
 require_once __DIR__ . '/../../core/auth.php';
+require_once __DIR__ . '/../../core/helpers.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/audit_helper.php';
 
@@ -41,7 +42,7 @@ try {
         if (!in_array($targetUser['rol'], ['administrador', 'mecanico'], true)) {
             errorResponse('Acceso denegado: Este módulo únicamente administra usuarios de centro (Administrador/Mecánico).', 403);
         }
-        if ($userData['rol'] !== 'administrador_sistema' && (int)$targetUser['id_centro'] !== $centroContext) {
+        if ((int)$targetUser['id_centro'] !== $centroContext) {
             errorResponse('Acceso denegado: El usuario no pertenece al centro operativo activo de tu sesión.', 403);
         }
     } elseif ($targetUser['rol'] === 'nube' || $targetUser['rol'] === 'administrador_sistema') {
@@ -64,10 +65,7 @@ try {
         }
 
         if (!empty($targetUser['foto_perfil'])) {
-            $filePath = __DIR__ . '/../../../' . $targetUser['foto_perfil'];
-            if (file_exists($filePath) && is_file($filePath)) {
-                @unlink($filePath);
-            }
+            eliminarArchivoRaiz($targetUser['foto_perfil']);
         }
 
         successResponse("Mecánico '{$targetUser['nombre']}' eliminado correctamente.", ['id_usuario' => $id_usuario]);

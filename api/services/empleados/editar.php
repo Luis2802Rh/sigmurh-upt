@@ -44,7 +44,8 @@ try {
     $newTelefono = normalizeEmptyToNull($data['telefono'] ?? null);
     $newEstado = $data['estado'] ?? 'activo';
     $newIdUnidad = array_key_exists('id_unidad', $data) ? normalizeEmptyToNull($data['id_unidad']) : $oldUnitPrincipal;
-    $newFoto = array_key_exists('foto', $data) ? normalizeEmptyToNull($data['foto']) : $oldFoto;
+    $newFotoRaw = array_key_exists('foto', $data) ? normalizeEmptyToNull($data['foto']) : $oldFoto;
+    $newFoto = ($newFotoRaw !== null) ? validarRutaUploadRelativa((string)$newFotoRaw) : null;
 
     // UPDATE con defensa en profundidad (id_empleado e id_centro)
     $sql = "UPDATE empleados SET 

@@ -47,7 +47,7 @@ try {
         if (!in_array($targetUser['rol'], ['administrador', 'mecanico'], true)) {
             errorResponse('Acceso denegado: Este módulo únicamente administra usuarios de centro (Administrador/Mecánico).', 403);
         }
-        if ($userData['rol'] !== 'administrador_sistema' && (int)$targetUser['id_centro'] !== $centroContext) {
+        if ((int)$targetUser['id_centro'] !== $centroContext) {
             errorResponse('Acceso denegado: El usuario no pertenece al centro operativo activo de tu sesión.', 403);
         }
     } elseif ($targetUser['rol'] === 'nube' || $targetUser['rol'] === 'administrador_sistema') {
@@ -59,6 +59,11 @@ try {
         ':estado'     => $estado,
         ':id_usuario' => $id_usuario
     ]);
+
+    if ($estado === 'inactivo') {
+        $stmtExpire = $pdo->prepare("UPDATE sesiones SET estado = 'expirada' WHERE id_usuario = :id_usuario AND estado = 'activa'");
+        $stmtExpire->execute([':id_usuario' => $id_usuario]);
+    }
 
     if ($targetUser['rol'] === 'mecanico') {
         $tipoTraz = ($estado === 'activo') ? 'ACTIVACION_MECANICO' : 'DESACTIVACION_MECANICO';

@@ -6,12 +6,19 @@ require_once __DIR__ . '/../../core/auth.php';
 require_once __DIR__ . '/../../config/database.php';
 
 requireMethod('GET');
-requireAuth(['administrador', 'administrador_sistema', 'nube']);
+$currentUser = requireAuth(['administrador', 'administrador_sistema', 'nube']);
 
 $id_centro = (int)getQueryParam('id', 0);
 
 if ($id_centro <= 0) {
     errorResponse('ID de centro inválido.', 400);
+}
+
+if (strtolower(trim((string)($currentUser['rol'] ?? ''))) === 'administrador') {
+    $adminCentro = (int)($currentUser['id_centro'] ?? 0);
+    if ($adminCentro <= 0 || $id_centro !== $adminCentro) {
+        errorResponse('No tienes permisos para consultar este centro operativo.', 403);
+    }
 }
 
 try {

@@ -174,7 +174,6 @@ try {
     $errResp = [
         'success' => false,
         'message' => 'Error durante la ejecución del cron de sincronización.',
-        'error' => $ex->getMessage(),
         'timestamp' => date('Y-m-d H:i:s'),
     ];
     error_log("Cron Fatal Error: " . $ex->getMessage());

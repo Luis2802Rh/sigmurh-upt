@@ -29,7 +29,10 @@ $uploadedFile = $_FILES['imagen'] ?? ($_FILES['foto'] ?? null);
 if ($uploadedFile && isset($uploadedFile['error']) && $uploadedFile['error'] === UPLOAD_ERR_OK) {
     $imagenPath = subirImagenCentro($uploadedFile, 'centro_', 'Error al guardar la imagen del centro en el servidor.');
 } elseif (!empty($inputData['imagen'])) {
-    $imagenPath = trim($inputData['imagen']);
+    $imagenPath = validarRutaUploadRelativa((string)$inputData['imagen']);
+    if ($imagenPath === null) {
+        errorResponse('Ruta de imagen no válida.', 422);
+    }
 }
 
 try {

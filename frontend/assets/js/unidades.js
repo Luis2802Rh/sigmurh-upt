@@ -847,18 +847,19 @@ async function renderEmpleadoHistory(id_e) {
                 const card = document.createElement('div');
                 card.className = 'card mb-3 shadow-sm border-0';
                 
+                const esc = (typeof UI !== 'undefined' && UI.escapeHtml) ? UI.escapeHtml : (s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m])));
                 card.innerHTML = `
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start mb-2">
-                            <h5 style="margin: 0; font-size: 1rem; color: var(--tc-primary); font-weight: bold;">${p.herramienta}</h5>
-                            <span class="badge badge-${p.estado}">${formatStatus(p.estado)}</span>
+                            <h5 style="margin: 0; font-size: 1rem; color: var(--tc-primary); font-weight: bold;">${esc(p.herramienta)}</h5>
+                            <span class="badge badge-${esc(p.estado)}">${esc(formatStatus(p.estado))}</span>
                         </div>
                         <div class="text-secondary small">
-                            <strong>Marca/Medida:</strong> ${p.marca || '-'} / ${p.medida || '-'} <br>
-                            <strong>Préstamo:</strong> ${p.fecha_prestamo} <br>
-                            ${p.fecha_devolucion ? '<strong>Devolución:</strong> ' + p.fecha_devolucion + '<br>' : ''}
-                            ${p.observaciones_prestamo ? '<strong>Obs. Préstamo:</strong> ' + p.observaciones_prestamo + '<br>' : ''}
-                            ${p.observaciones_devolucion ? '<strong>Obs. Devolución:</strong> ' + p.observaciones_devolucion : ''}
+                            <strong>Marca/Medida:</strong> ${esc(p.marca || '-')} / ${esc(p.medida || '-')} <br>
+                            <strong>Préstamo:</strong> ${esc(p.fecha_prestamo)} <br>
+                            ${p.fecha_devolucion ? '<strong>Devolución:</strong> ' + esc(p.fecha_devolucion) + '<br>' : ''}
+                            ${p.observaciones_prestamo ? '<strong>Obs. Préstamo:</strong> ' + esc(p.observaciones_prestamo) + '<br>' : ''}
+                            ${p.observaciones_devolucion ? '<strong>Obs. Devolución:</strong> ' + esc(p.observaciones_devolucion) : ''}
                         </div>
                     </div>
                 `;

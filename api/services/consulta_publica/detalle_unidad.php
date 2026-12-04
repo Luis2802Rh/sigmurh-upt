@@ -140,9 +140,9 @@ try {
 
     $refacciones = $stmtRefacciones->fetchAll(PDO::FETCH_ASSOC);
 
-    // Empleados asignados a la unidad (solo empleados del mismo centro y vinculaciones activas)
+    // Empleados asignados a la unidad (sin exponer teléfonos personales en consulta pública)
     $stmtEmpleados = $pdo->prepare("
-        SELECT e.id_empleado, e.nombre, e.puesto, e.telefono, eu.fecha_vinculacion as fecha_vinculacion_unidad 
+        SELECT e.id_empleado, e.nombre, e.puesto, eu.fecha_vinculacion as fecha_vinculacion_unidad 
         FROM empleado_unidades eu
         INNER JOIN empleados e ON eu.id_empleado = e.id_empleado
         WHERE eu.id_unidad = :id_unidad AND eu.estado = 'activo' AND e.estado = 'activo' AND e.id_centro = :id_centro
@@ -150,7 +150,7 @@ try {
     $stmtEmpleados->execute([':id_unidad' => $id_unidad, ':id_centro' => $empCentro]);
     $empleados_asignados = $stmtEmpleados->fetchAll(PDO::FETCH_ASSOC);
 
-    // Herramientas asignadas a la unidad
+    // Herramientas asignadas a la unidad (sin exponer costos internos en consulta pública)
     $stmtHerramientas = $pdo->prepare("
         SELECT 
             hau.id AS id_asignacion_unidad,
@@ -163,16 +163,15 @@ try {
             h.descripcion,
             h.ubicacion,
             h.estado AS herramienta_estado,
-            h.costo,
             h.foto,
             c.nombre AS categoria
         FROM herramientas_asignadas_unidades hau
         INNER JOIN herramientas h ON hau.id_herramienta = h.id_herramienta
         LEFT JOIN categorias_herramientas c ON c.id_categoria_herramienta = h.id_categoria_herramienta
-        WHERE hau.id_unidad = :id_unidad
+        WHERE hau.id_unidad = :id_unidad AND h.id_centro = :id_centro
         ORDER BY h.nombre ASC
     ");
-    $stmtHerramientas->execute([':id_unidad' => $id_unidad]);
+    $stmtHerramientas->execute([':id_unidad' => $id_unidad, ':id_centro' => $empCentro]);
     $herramientas_asignadas = $stmtHerramientas->fetchAll(PDO::FETCH_ASSOC);
 
     successResponse('Detalle público de unidad obtenido correctamente.', [

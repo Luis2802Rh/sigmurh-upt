@@ -25,8 +25,8 @@ if ($creator['rol'] === 'administrador') {
     if ($id_centro <= 0) {
         errorResponse('Tu cuenta de Administrador de Centro no tiene un centro asignado válido.', 400);
     }
-    
-    if (!empty($rol) && $rol !== 'mecanico') {
+
+    if (!empty($rol) && strtolower($rol) !== 'mecanico') {
         errorResponse('Operación denegada: Un Administrador de Centro únicamente puede registrar Mecánicos.', 403);
     }
     $rol = 'mecanico';
@@ -34,32 +34,33 @@ if ($creator['rol'] === 'administrador') {
     // El frontend NO puede imponer un id_centro distinto al propio centro del Administrador.
     $requestIdCentro = isset($data['id_centro']) && $data['id_centro'] !== '' ? (int)$data['id_centro'] : 0;
     if ($requestIdCentro > 0 && $requestIdCentro !== $id_centro) {
-            if ($creator['rol'] === 'administrador_sistema') {
-                $id_centro = $requestIdCentro;
-            } else {
         errorResponse('Operación denegada: No puedes asignar el usuario a otro centro operativo.', 403);
     }
-  } elseif ($creator['rol'] === 'administrador_sistema') {
-      $id_centro = requireCentroContext($creator);
-      $rolForm = trim($data['rol'] ?? '');
-      if (in_array(strtolower($rolForm), ['administrador', 'mecanico'], true)) {
-          $rol = strtolower($rolForm);
-      } else {
-          $rol = 'mecanico';
-      }
-      $requestIdCentro = isset($data['id_centro']) && $data['id_centro'] !== '' ? (int)$data['id_centro'] : 0;
-      if ($requestIdCentro > 0) {
-          $id_centro = $requestIdCentro; // Allow bypass
-      }
-  } else {
-        errorResponse('Operación denegada: El centro indicado no coincide con el centro activo de tu sesión.', 403);
+} elseif ($creator['rol'] === 'administrador_sistema') {
+    $id_centro = requireCentroContext($creator);
+    $rolForm = strtolower(trim((string)($data['rol'] ?? '')));
+    if ($rolForm === '') {
+        $rol = 'mecanico';
+    } elseif (in_array($rolForm, ['administrador', 'mecanico'], true)) {
+        $rol = $rolForm;
+    } else {
+        errorResponse('Operación denegada: Este módulo únicamente registra usuarios de centro (Administrador o Mecánico).', 403);
+    }
+    $requestIdCentro = isset($data['id_centro']) && $data['id_centro'] !== '' ? (int)$data['id_centro'] : 0;
+    if ($requestIdCentro > 0 && $requestIdCentro !== $id_centro) {
+        $id_centro = $requestIdCentro;
     }
 } else {
     // Nube: rol global. Los roles locales (administrador/mecanico) requieren un
     // centro existente; los roles globales (administrador_sistema/nube) NO llevan id_centro.
-    if (empty($rol)) {
+    $rolNorm = strtolower(trim($rol));
+    if (empty($rolNorm)) {
         errorResponse('El rol es obligatorio.', 400);
     }
+    if (!in_array($rolNorm, ['administrador', 'mecanico', 'administrador_sistema', 'nube'], true)) {
+        errorResponse('Rol no válido.', 422);
+    }
+    $rol = $rolNorm;
     $requestIdCentro = isset($data['id_centro']) && $data['id_centro'] !== '' ? (int)$data['id_centro'] : 0;
     if (in_array($rol, ['administrador', 'mecanico'], true)) {
         if ($requestIdCentro <= 0) {

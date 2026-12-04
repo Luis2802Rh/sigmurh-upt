@@ -37,8 +37,8 @@ if (php_sapi_name() !== 'cli' && ($geminiDisabled || empty($envConfigTop['GEMINI
     header('Content-Type: application/json; charset=UTF-8');
     echo json_encode([
         'ok'       => false,
-        'error'    => 'El asistente IA requiere configurar GEMINI_API_KEY en secrets.php.',
-        'response' => 'El asistente IA está temporalmente fuera de servicio hasta configurar GEMINI_API_KEY en el servidor.'
+        'error'    => 'Servicio de asistente IA no configurado en el servidor.',
+        'response' => 'El asistente IA está temporalmente fuera de servicio.'
     ], JSON_UNESCAPED_UNICODE);
     exit;
 }
@@ -70,13 +70,14 @@ function callGeminiJSON($prompt) {
     $ch = curl_init();
 
     curl_setopt($ch, CURLOPT_URL,
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" . $apiKey
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent"
     );
 
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POST, true);
     curl_setopt($ch, CURLOPT_HTTPHEADER, [
-        "Content-Type: application/json"
+        "Content-Type: application/json",
+        "x-goog-api-key: " . $apiKey
     ]);
     curl_setopt($ch, CURLOPT_TIMEOUT, 30);
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
@@ -123,13 +124,14 @@ function callGeminiText($prompt) {
     $ch = curl_init();
 
     curl_setopt($ch, CURLOPT_URL,
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" . $apiKey
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent"
     );
 
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POST, true);
     curl_setopt($ch, CURLOPT_HTTPHEADER, [
-        "Content-Type: application/json"
+        "Content-Type: application/json",
+        "x-goog-api-key: " . $apiKey
     ]);
     curl_setopt($ch, CURLOPT_TIMEOUT, 30);
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);

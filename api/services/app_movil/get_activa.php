@@ -18,5 +18,5 @@ try {
     }
 } catch (PDOException $e) {
     error_log($e->getMessage());
-    errorResponse('Error SQL al obtener versión activa: ' . $e->getMessage(), 500, $e->getMessage());
+    errorResponse('Error al obtener la versión activa.', 500);
 }

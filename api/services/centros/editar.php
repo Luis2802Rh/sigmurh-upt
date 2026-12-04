@@ -7,7 +7,7 @@ require_once __DIR__ . '/../../core/helpers.php';
 require_once __DIR__ . '/../../config/database.php';
 
 requireMethod('POST');
-requireAuth(['administrador_sistema', 'nube', 'administrador']);
+$currentUser = requireAuth(['administrador_sistema', 'nube', 'administrador']);
 
 $inputData = !empty($_POST) ? $_POST : getJsonInput();
 
@@ -20,6 +20,12 @@ $eliminarImagen = !empty($inputData['eliminar_imagen']) && ($inputData['eliminar
 
 if ($id <= 0) {
     errorResponse('ID de centro no válido.', 422);
+}
+if (strtolower(trim((string)($currentUser['rol'] ?? ''))) === 'administrador') {
+    $adminCentro = (int)($currentUser['id_centro'] ?? 0);
+    if ($adminCentro <= 0 || $id !== $adminCentro) {
+        errorResponse('No tienes permisos para modificar este centro operativo.', 403);
+    }
 }
 if (empty($nombre)) {
     errorResponse('El nombre del centro es obligatorio.', 400);

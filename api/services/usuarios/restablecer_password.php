@@ -51,7 +51,7 @@ try {
         if (!in_array($targetUser['rol'], ['administrador', 'mecanico'], true)) {
             errorResponse('Acceso denegado: Este módulo únicamente administra usuarios de centro (Administrador/Mecánico).', 403);
         }
-        if ($userData['rol'] !== 'administrador_sistema' && (int)$targetUser['id_centro'] !== $centroContext) {
+        if ((int)$targetUser['id_centro'] !== $centroContext) {
             errorResponse('Acceso denegado: El usuario no pertenece al centro operativo activo de tu sesión.', 403);
         }
     } elseif ($targetUser['rol'] === 'nube' || $targetUser['rol'] === 'administrador_sistema') {
@@ -64,6 +64,10 @@ try {
         ':hash' => $newHash,
         ':id'   => $id_usuario
     ]);
+
+    // Revocar sesiones activas del usuario tras el restablecimiento de contraseña
+    $stmtRevoke = $pdo->prepare("UPDATE sesiones SET estado = 'cerrada' WHERE id_usuario = :id AND estado = 'activa'");
+    $stmtRevoke->execute([':id' => $id_usuario]);
 
     if ($targetUser['rol'] === 'mecanico') {
         logMecanicoAudit($pdo, $currentUser, $id_usuario, $targetUser['nombre'], 'cambio_password', 'RESTABLECER_PASSWORD_MECANICO', "Restablecimiento de contraseña para el mecánico: {$targetUser['nombre']}", "Contraseña actualizada por el administrador de centro", 'activo', (int)$targetUser['id_centro']);

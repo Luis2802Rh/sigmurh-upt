@@ -34,6 +34,13 @@ try {
     $update = $pdo->prepare("UPDATE usuarios SET password_hash = ? WHERE id_usuario = ?");
     $update->execute([$newHash, $userData['id_usuario']]);
 
+    // 4. Revocar otras sesiones activas del usuario (preservando la sesión actual)
+    $currentSessionId = isset($userData['id_sesion']) ? (int)$userData['id_sesion'] : 0;
+    if ($currentSessionId > 0) {
+        $revokeStmt = $pdo->prepare("UPDATE sesiones SET estado = 'cerrada' WHERE id_usuario = ? AND id_sesion != ? AND estado = 'activa'");
+        $revokeStmt->execute([$userData['id_usuario'], $currentSessionId]);
+    }
+
     successResponse('Contraseña actualizada correctamente.');
 
 } catch (PDOException $e) {

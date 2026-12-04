@@ -7,7 +7,7 @@ require_once __DIR__ . '/../../core/helpers.php';
 require_once __DIR__ . '/../../config/database.php';
 
 requireMethod('POST');
-requireAuth(['administrador', 'administrador_sistema']);
+requireAuth(['administrador_sistema']);
 
 // Parse input from $_POST (multipart/form-data) o JSON
 $inputData = !empty($_POST) ? $_POST : getJsonInput();
@@ -29,7 +29,10 @@ $uploadedFile = $_FILES['imagen'] ?? ($_FILES['foto'] ?? null);
 if ($uploadedFile && isset($uploadedFile['error']) && $uploadedFile['error'] === UPLOAD_ERR_OK) {
     $imagenPath = subirImagenCentro($uploadedFile, 'centro_', 'Error al guardar la imagen del centro en el servidor.');
 } elseif (!empty($inputData['imagen'])) {
-    $imagenPath = trim($inputData['imagen']);
+    $imagenPath = validarRutaUploadRelativa((string)$inputData['imagen']);
+    if ($imagenPath === null) {
+        errorResponse('Ruta de imagen no válida.', 422);
+    }
 }
 
 try {

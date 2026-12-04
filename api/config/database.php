@@ -205,11 +205,10 @@ if (!class_exists('Database')) {
                 error_log("[Database] " . $msg);
                 http_response_code(500);
                 header('Content-Type: application/json; charset=UTF-8');
+                $publicMsg = (PHP_SAPI === 'cli') ? $msg : 'Error de configuración del servidor. Contacte al administrador.';
                 echo json_encode([
                     'success' => false,
-                    'message' => $msg,
-                    'error'   => $msg,
-                    'conexion_usada' => $profileName,
+                    'message' => $publicMsg,
                 ], JSON_UNESCAPED_UNICODE);
                 exit;
             }
@@ -265,11 +264,10 @@ if (!class_exists('Database')) {
             error_log($fullMessage);
             http_response_code(500);
             header('Content-Type: application/json; charset=UTF-8');
+            $publicMsg = (PHP_SAPI === 'cli') ? $fullMessage : 'Error interno al conectar con la base de datos.';
             echo json_encode([
                 'success' => false,
-                'message' => $fullMessage,
-                'error'   => $realError,
-                'conexion_usada' => $profileName,
+                'message' => $publicMsg,
             ], JSON_UNESCAPED_UNICODE);
             exit;
         }

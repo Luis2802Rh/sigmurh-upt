@@ -37,6 +37,7 @@ try {
     $pdo = Database::getConnection();
     $pdo->beginTransaction();
     
+    $fotoFinal = $fotoPath ?: validarRutaUploadRelativa(normalizeEmptyToNull($data['foto'] ?? null));
     $stmt = $pdo->prepare("INSERT INTO empleados (nombre, puesto, telefono, estado, id_unidad, foto, id_centro) VALUES (:nombre, :puesto, :telefono, :estado, :id_unidad, :foto, :id_centro)");
     $stmt->execute([
         ':nombre' => trim((string)$data['nombre']),
@@ -44,7 +45,7 @@ try {
         ':telefono' => normalizeEmptyToNull($data['telefono'] ?? null),
         ':estado' => $data['estado'] ?? 'activo',
         ':id_unidad' => !empty($data['id_unidad']) ? (int)$data['id_unidad'] : null,
-        ':foto' => $fotoPath ?: normalizeEmptyToNull($data['foto'] ?? null),
+        ':foto' => $fotoFinal,
         ':id_centro' => $id_centro,
     ]);
     

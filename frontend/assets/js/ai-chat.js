@@ -376,9 +376,10 @@
         }
       } catch (e) {
         console.error(e);
+        const safeErrMsg = String(e.message || 'Error de conexión.').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         cardBody.innerHTML = `
           <p class="mb-1 text-danger"><i class="bi bi-x-circle-fill me-1"></i> <strong>Error de Operación:</strong></p>
-          <p class="mb-0 small">No se pudo registrar la operación. ${e.message || 'Error de conexión.'}</p>
+          <p class="mb-0 small">No se pudo registrar la operación. ${safeErrMsg}</p>
         `;
         cardBody.classList.remove('alert-secondary');
         cardBody.classList.add('alert-danger');

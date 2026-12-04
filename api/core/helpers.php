@@ -176,7 +176,7 @@ function generateRefreshToken(string $token, string $id_usuario): string
 
 function validateRefreshToken(string $refreshToken): ?array
 {
-    $decoded = base64_decode($refreshToken);
+    $decoded = base64_decode($refreshToken, true);
     if (!$decoded || substr_count($decoded, ':') !== 2) {
         return null;
     }
@@ -336,20 +336,60 @@ function subirImagenHerramienta(array $file): string
 }
 
 /**
- * Elimina de forma segura un archivo ubicado bajo la raíz (relativo a uploads/...).
+ * Valida que una ruta relativa de archivo multimedia pertenezca estrictamente a uploads/
+ * y no contenga secuencias de path traversal o esquemas peligrosos.
+ */
+function validarRutaUploadRelativa(?string $rutaRelativa): ?string
+{
+    if ($rutaRelativa === null) {
+        return null;
+    }
+    $clean = str_replace('\\', '/', trim($rutaRelativa));
+    if ($clean === '' || strpos($clean, "\0") !== false || strpos($clean, '..') !== false) {
+        return null;
+    }
+    if (preg_match('#^[a-zA-Z][a-zA-Z0-9+.-]*://#', $clean)) {
+        return null;
+    }
+    $clean = ltrim($clean, '/');
+    if (strncmp($clean, 'uploads/', 8) !== 0) {
+        return null;
+    }
+    if (!preg_match('#^uploads/[a-zA-Z0-9_./-]+$#', $clean)) {
+        return null;
+    }
+    return $clean;
+}
+
+/**
+ * Elimina de forma segura un archivo ubicado estrictamente bajo uploads/.
+ * Previene Path Traversal verificando la ruta canónica con realpath().
  * Devuelve true si existía y se eliminó.
  */
 function eliminarArchivoRaiz(?string $rutaRelativa): bool
 {
-    if (!$rutaRelativa) {
+    $clean = validarRutaUploadRelativa($rutaRelativa);
+    if ($clean === null) {
         return false;
     }
-    $archivo = __DIR__ . '/../../' . $rutaRelativa;
-    if (file_exists($archivo)) {
-        @unlink($archivo);
-        return true;
+    $uploadsBase = realpath(__DIR__ . '/../../uploads');
+    if ($uploadsBase === false) {
+        return false;
     }
-    return false;
+    $archivo = realpath(__DIR__ . '/../../' . $clean);
+    if ($archivo === false || !is_file($archivo)) {
+        return false;
+    }
+    $baseNorm = rtrim(str_replace('\\', '/', $uploadsBase), '/') . '/';
+    $fileNorm = str_replace('\\', '/', $archivo);
+    if (strncmp($fileNorm, $baseNorm, strlen($baseNorm)) !== 0) {
+        return false;
+    }
+    $baseName = basename($archivo);
+    if ($baseName === '.htaccess' || $baseName === '.gitkeep' || $baseName === 'index.html') {
+        return false;
+    }
+    return @unlink($archivo);
 }
 
 /**

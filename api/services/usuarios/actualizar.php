@@ -52,7 +52,7 @@ if ($userData['rol'] === 'administrador') {
     if (!in_array($targetUser['rol'], ['administrador', 'mecanico'], true)) {
         errorResponse('Acceso denegado: Este módulo únicamente administra usuarios de centro (Administrador/Mecánico).', 403);
     }
-    if ($userData['rol'] !== 'administrador_sistema' && (int)$targetUser['id_centro'] !== $centroContext) {
+    if ((int)$targetUser['id_centro'] !== $centroContext) {
         errorResponse('Acceso denegado: El usuario no pertenece al centro operativo activo de tu sesión.', 403);
     }
 } else {
@@ -74,7 +74,17 @@ if (!empty($rol)) {
     if ($targetLocal !== $rolNuevoLocal) {
         errorResponse('Operación denegada: No está permitido cambiar el usuario entre un rol local y un rol global.', 403);
     }
-    $rol = in_array($rolNorm, ['administrador', 'mecanico'], true) ? $rolNorm : trim($rol);
+    if ($targetLocal) {
+        if (!in_array($rolNorm, ['administrador', 'mecanico'], true)) {
+            errorResponse('Rol local no válido.', 422);
+        }
+        $rol = $rolNorm;
+    } else {
+        if (!in_array($rolNorm, ['administrador_sistema', 'nube'], true)) {
+            errorResponse('Rol global no válido.', 422);
+        }
+        $rol = $rolNorm;
+    }
 } else {
     $rol = $targetUser['rol'];
 }
@@ -138,7 +148,7 @@ try {
             $moved = (php_sapi_name() === 'cli') ? file_put_contents($destPath, 'mock_image_content') : move_uploaded_file($uploadedFile['tmp_name'], $destPath);
             if ($moved) {
                 if (!empty($targetUser['foto_perfil'])) {
-                    @unlink(__DIR__ . '/../../../' . $targetUser['foto_perfil']);
+                    eliminarArchivoRaiz($targetUser['foto_perfil']);
                 }
                 $updateFields[] = "foto_perfil = ?";
                 $params[] = 'uploads/usuarios/' . $fileName;
