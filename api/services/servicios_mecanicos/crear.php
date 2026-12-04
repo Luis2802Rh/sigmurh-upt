@@ -11,6 +11,10 @@ requireMethod('POST');
 $user = requireAuth(['administrador', 'mecanico', 'administrador_sistema']);
 $data = getJsonInput();
 requireFields($data, ['id_unidad', 'fecha_servicio', 'concepto']);
+$idUnidad = requirePositiveInt($data['id_unidad'], 'id_unidad');
+$fechaServicio = optionalValidDate($data['fecha_servicio'], 'fecha_servicio');
+$proximoServicioFecha = optionalValidDate($data['proximo_servicio_fecha'] ?? null, 'proximo_servicio_fecha');
+$conceptoServicio = trim((string)$data['concepto']);
 // El id_centro se obtiene únicamente de la sesión autenticada.
 $id_centro = requireCentroContext($user, $data);
 
@@ -21,7 +25,6 @@ try {
     $pdo = Database::getConnection();
     
     // Fetch unit to check tipo_control y VERIFICAR pertenencia al centro autorizado
-    $idUnidad = (int)$data['id_unidad'];
     $stmtUnidad = $pdo->prepare("SELECT tipo_control, id_centro, estado FROM unidades WHERE id_unidad = ? LIMIT 1");
     $stmtUnidad->execute([$idUnidad]);
     $unidad = $stmtUnidad->fetch();
@@ -40,9 +43,9 @@ try {
         VALUES
         (:id_unidad, :id_usuario, :fecha_servicio, :concepto, :tipo_mantenimiento, :horas_trabajo, :kilometraje, :lectura_control, :observaciones, :costo_mano_obra, :costo_refacciones, :costo_total, :proximo_servicio_horas, :proximo_servicio_km, :proximo_servicio_fecha, :id_centro)");
 
-    $costoMano = (float)($data['costo_mano_obra'] ?? 0);
-    $costoRef = (float)($data['costo_refacciones'] ?? 0);
-    $costoTotal = (float)($data['costo_total'] ?? ($costoMano + $costoRef));
+    $costoMano = optionalNonNegativeNumber($data['costo_mano_obra'] ?? null, 'costo_mano_obra', 0.0);
+    $costoRef = optionalNonNegativeNumber($data['costo_refacciones'] ?? null, 'costo_refacciones', 0.0);
+    $costoTotal = optionalNonNegativeNumber($data['costo_total'] ?? null, 'costo_total', $costoMano + $costoRef);
 
     // Filter values based on tipo_control to prevent corruption of readings
     $horasTrabajo = null;
@@ -52,12 +55,20 @@ try {
     $proximoServicioKm = null;
 
     if ($tipoControl === 'horas' || $tipoControl === 'mixto') {
-        $horasTrabajo = isset($data['horas_trabajo']) && $data['horas_trabajo'] !== '' ? (float)$data['horas_trabajo'] : null;
-        $proximoServicioHoras = isset($data['proximo_servicio_horas']) && $data['proximo_servicio_horas'] !== '' ? (float)$data['proximo_servicio_horas'] : null;
+        $horasTrabajo = (isset($data['horas_trabajo']) && trim((string)$data['horas_trabajo']) !== '')
+            ? requireNonNegativeNumber($data['horas_trabajo'], 'horas_trabajo')
+            : null;
+        $proximoServicioHoras = (isset($data['proximo_servicio_horas']) && trim((string)$data['proximo_servicio_horas']) !== '')
+            ? requireNonNegativeNumber($data['proximo_servicio_horas'], 'proximo_servicio_horas')
+            : null;
     }
     if ($tipoControl === 'kilometraje' || $tipoControl === 'mixto') {
-        $kilometraje = isset($data['kilometraje']) && $data['kilometraje'] !== '' ? (int)$data['kilometraje'] : null;
-        $proximoServicioKm = isset($data['proximo_servicio_km']) && $data['proximo_servicio_km'] !== '' ? (int)$data['proximo_servicio_km'] : null;
+        $kilometraje = (isset($data['kilometraje']) && trim((string)$data['kilometraje']) !== '')
+            ? (int)requireNonNegativeNumber($data['kilometraje'], 'kilometraje')
+            : null;
+        $proximoServicioKm = (isset($data['proximo_servicio_km']) && trim((string)$data['proximo_servicio_km']) !== '')
+            ? (int)requireNonNegativeNumber($data['proximo_servicio_km'], 'proximo_servicio_km')
+            : null;
     }
     
     // For anything else (dias, meses, mixto textual, etc.)
@@ -94,8 +105,8 @@ try {
     $stmt->execute([
         ':id_unidad' => $idUnidad,
         ':id_usuario' => $id_responsable,
-        ':fecha_servicio' => $data['fecha_servicio'],
-        ':concepto' => $data['concepto'],
+        ':fecha_servicio' => $fechaServicio,
+        ':concepto' => $conceptoServicio,
         ':tipo_mantenimiento' => $tipo,
         ':horas_trabajo' => $horasTrabajo,
         ':kilometraje' => $kilometraje,
@@ -106,7 +117,7 @@ try {
         ':costo_total' => $costoTotal,
         ':proximo_servicio_horas' => $proximoServicioHoras,
         ':proximo_servicio_km' => $proximoServicioKm,
-        ':proximo_servicio_fecha' => normalizeEmptyToNull($data['proximo_servicio_fecha'] ?? null),
+        ':proximo_servicio_fecha' => $proximoServicioFecha,
         ':id_centro' => $id_centro,
     ]);
 

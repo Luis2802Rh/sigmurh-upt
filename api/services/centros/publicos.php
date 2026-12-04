@@ -16,5 +16,5 @@ try {
     successResponse('Centros operativos públicos obtenidos correctamente.', $centros);
 } catch (PDOException $e) {
     error_log("Error en publicos.php: " . $e->getMessage());
-    errorResponse('Error SQL al obtener centros públicos: ' . $e->getMessage(), 500, $e->getMessage());
+    errorResponse('Error al obtener los centros operativos públicos.', 500);
 }

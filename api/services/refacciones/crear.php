@@ -13,6 +13,17 @@ $isMultipart = stripos($contentType, 'multipart/form-data') !== false;
 $data = $isMultipart ? $_POST : ((!empty($_POST) && is_array($_POST)) ? $_POST : getJsonInput());
 $id_centro = requireCentroContext($user, $data);
 requireFields($data, ['nombre']);
+$nombreRef = trim((string)$data['nombre']);
+$idCategoriaRef = optionalPositiveInt($data['id_categoria_refaccion'] ?? null, 'id_categoria_refaccion');
+$rawStockActual = $data['stock_actual'] ?? $data['stock'] ?? null;
+$stockActual = optionalNonNegativeNumber($rawStockActual, 'stock_actual', 0.0);
+$stockMinimo = optionalNonNegativeNumber($data['stock_minimo'] ?? null, 'stock_minimo', 1.0);
+$rawCostoUnitario = $data['costo_unitario'] ?? $data['costo'] ?? null;
+$costoUnitario = optionalNonNegativeNumber($rawCostoUnitario, 'costo_unitario', 0.0);
+$rawUnidad = $data['unidad_medida'] ?? 'pz';
+$unidadMedida = validarUnidadMedida($rawUnidad);
+$estadoRef = isset($data['estado']) && trim((string)$data['estado']) !== '' ? trim((string)$data['estado']) : 'activa';
+allowedValue($estadoRef, ['activa', 'inactiva'], 'estado');
 
 $fotoPath = null;
 if ($isMultipart && isset($_FILES['foto'])) {
@@ -48,13 +59,9 @@ try {
         VALUES
         (:id_categoria_refaccion, :nombre, :numero_parte, :marca, :numero_interno, :descripcion, :ubicacion, :unidad_medida, :stock_actual, :stock_minimo, :costo_unitario, :estado, :foto, :id_centro)");
 
-    $stockActual = (float)($data['stock_actual'] ?? $data['stock'] ?? 0);
-    $rawUnidad = $data['unidad_medida'] ?? 'pz';
-    $unidadMedida = validarUnidadMedida($rawUnidad);
-
     $stmt->execute([
-        ':id_categoria_refaccion' => normalizeEmptyToNull($data['id_categoria_refaccion'] ?? null),
-        ':nombre' => $data['nombre'],
+        ':id_categoria_refaccion' => $idCategoriaRef,
+        ':nombre' => $nombreRef,
         ':numero_parte' => normalizeEmptyToNull($data['numero_parte'] ?? $data['codigo'] ?? null),
         ':marca' => normalizeEmptyToNull($data['marca'] ?? null),
         ':numero_interno' => normalizeEmptyToNull($data['numero_interno'] ?? null),
@@ -62,9 +69,9 @@ try {
         ':ubicacion' => normalizeEmptyToNull($data['ubicacion'] ?? null),
         ':unidad_medida' => $unidadMedida,
         ':stock_actual' => 0,
-        ':stock_minimo' => (float)($data['stock_minimo'] ?? 1),
-        ':costo_unitario' => (float)($data['costo_unitario'] ?? $data['costo'] ?? 0),
-        ':estado' => $data['estado'] ?? 'activa',
+        ':stock_minimo' => $stockMinimo,
+        ':costo_unitario' => $costoUnitario,
+        ':estado' => $estadoRef,
         ':foto' => $fotoPath,
         ':id_centro' => $id_centro
     ]);

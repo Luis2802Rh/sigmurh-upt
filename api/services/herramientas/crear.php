@@ -13,6 +13,11 @@ $isMultipart = stripos($contentType, 'multipart/form-data') !== false;
 $data = (!empty($_POST) && is_array($_POST)) ? $_POST : getJsonInput();
 $id_centro = requireCentroContext($user, $data);
 requireFields($data, ['nombre']);
+$nombreHerramienta = trim((string)$data['nombre']);
+$idCategoriaHerramienta = optionalPositiveInt($data['id_categoria_herramienta'] ?? null, 'id_categoria_herramienta');
+$rawCostoHerramienta = $data['precio'] ?? $data['costo'] ?? null;
+$costoHerramienta = optionalNonNegativeNumber($rawCostoHerramienta, 'costo', 0.0);
+$fechaRegistroValidada = optionalValidDateTime($data['fecha_registro'] ?? null, 'fecha_registro');
 
 $fotoPath = null;
 
@@ -132,17 +137,17 @@ try {
         (id_categoria_herramienta, id_mecanico, nombre, medida, marca, descripcion, ubicacion, estado, costo, fecha_registro, foto, id_centro)
         VALUES (:id_categoria_herramienta, :id_mecanico, :nombre, :medida, :marca, :descripcion, :ubicacion, :estado, :costo, :fecha_registro, :foto, :id_centro)");
     
-    $fechaRegistro = !empty($data['fecha_registro']) ? $data['fecha_registro'] : date('Y-m-d H:i:s');
+    $fechaRegistro = $fechaRegistroValidada ?: date('Y-m-d H:i:s');
     $stmt->execute([
-        ':id_categoria_herramienta' => normalizeEmptyToNull($data['id_categoria_herramienta'] ?? null),
+        ':id_categoria_herramienta' => $idCategoriaHerramienta,
         ':id_mecanico' => null, // Se asigna más abajo si aplica
-        ':nombre' => $data['nombre'],
+        ':nombre' => $nombreHerramienta,
         ':medida' => normalizeEmptyToNull($data['medida'] ?? null),
         ':marca' => normalizeEmptyToNull($data['marca'] ?? null),
         ':descripcion' => normalizeEmptyToNull($data['descripcion'] ?? null),
         ':ubicacion' => $ubicacionVal,
         ':estado' => 'disponible', // Se asigna más abajo si aplica
-        ':costo' => normalizarCostoHerramienta($data),
+        ':costo' => $costoHerramienta,
         ':fecha_registro' => $fechaRegistro,
         ':foto' => $fotoPath,
         ':id_centro' => $id_centro

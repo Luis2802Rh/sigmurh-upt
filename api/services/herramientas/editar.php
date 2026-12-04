@@ -14,6 +14,15 @@ $isMultipart = stripos($contentType, 'multipart/form-data') !== false;
 $data = $isMultipart ? $_POST : getJsonInput();
 $centroFilter = getCentroContext($user, $data);
 requireFields($data, ['id_herramienta', 'nombre']);
+$idHerramienta = requirePositiveInt($data['id_herramienta'], 'id_herramienta');
+if (array_key_exists('id_categoria_herramienta', $data)) {
+    optionalPositiveInt($data['id_categoria_herramienta'], 'id_categoria_herramienta');
+}
+if (isset($data['precio']) && trim((string)$data['precio']) !== '') {
+    requireNonNegativeNumber($data['precio'], 'precio');
+} elseif (isset($data['costo']) && trim((string)$data['costo']) !== '') {
+    requireNonNegativeNumber($data['costo'], 'costo');
+}
 
 $fotoPath = null;
 $hasNewFoto = false;

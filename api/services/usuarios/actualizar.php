@@ -17,6 +17,10 @@ $nombre     = trim($data['nombre'] ?? '');
 $usuario    = trim($data['usuario'] ?? '');
 $correo     = trim($data['correo'] ?? '');
 $estado     = trim($data['estado'] ?? 'activo');
+if ($estado === '') {
+    $estado = 'activo';
+}
+allowedValue($estado, ['activo', 'inactivo'], 'estado');
 $password   = $data['password'] ?? '';
 $rol        = trim($data['rol'] ?? '');
 
@@ -26,6 +30,10 @@ if ($id_usuario <= 0 || empty($nombre) || empty($correo)) {
 
 if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
     errorResponse('Formato de correo electrónico inválido.', 400);
+}
+
+if ($password !== '' && strlen($password) < 6) {
+    errorResponse('La contraseña debe tener al menos 6 caracteres.', 400);
 }
 
 $pdo = Database::getConnection();

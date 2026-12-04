@@ -207,8 +207,8 @@ try {
 
 } catch (RuntimeException $e) {
     error_log("[AUTH] Configuración/Runtime: " . $e->getMessage());
-    errorResponse('Error en login: ' . $e->getMessage(), 500, $e->getMessage());
+    errorResponse('Error interno de configuración al iniciar sesión.', 500);
 } catch (PDOException $e) {
     error_log("[AUTH] Error DB: " . $e->getMessage());
-    errorResponse('Error SQL al iniciar sesión: ' . $e->getMessage(), 500, $e->getMessage());
+    errorResponse('No fue posible iniciar sesión en este momento. Intenta nuevamente.', 500);
 }

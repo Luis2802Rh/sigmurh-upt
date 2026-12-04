@@ -207,9 +207,7 @@ if (!class_exists('Database')) {
                 header('Content-Type: application/json; charset=UTF-8');
                 echo json_encode([
                     'success' => false,
-                    'message' => $msg,
-                    'error'   => $msg,
-                    'conexion_usada' => $profileName,
+                    'message' => 'El servicio no se encuentra disponible temporalmente por configuración de base de datos.',
                 ], JSON_UNESCAPED_UNICODE);
                 exit;
             }
@@ -267,9 +265,7 @@ if (!class_exists('Database')) {
             header('Content-Type: application/json; charset=UTF-8');
             echo json_encode([
                 'success' => false,
-                'message' => $fullMessage,
-                'error'   => $realError,
-                'conexion_usada' => $profileName,
+                'message' => 'No fue posible conectar con la base de datos en este momento. Intenta nuevamente más tarde.',
             ], JSON_UNESCAPED_UNICODE);
             exit;
         }

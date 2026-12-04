@@ -18,6 +18,10 @@ $correo   = trim($data['correo'] ?? '');
 $password = $data['password'] ?? '';
 $rol      = trim($data['rol'] ?? '');
 $estado   = trim($data['estado'] ?? 'activo');
+if ($estado === '') {
+    $estado = 'activo';
+}
+allowedValue($estado, ['activo', 'inactivo'], 'estado');
 
 if ($creator['rol'] === 'administrador') {
     // Administrador de Centro: Forzar id_centro y rol = 'mecanico'
@@ -60,6 +64,7 @@ if ($creator['rol'] === 'administrador') {
     if (empty($rol)) {
         errorResponse('El rol es obligatorio.', 400);
     }
+    allowedValue($rol, ['nube', 'administrador_sistema', 'administrador', 'mecanico'], 'rol');
     $requestIdCentro = isset($data['id_centro']) && $data['id_centro'] !== '' ? (int)$data['id_centro'] : 0;
     if (in_array($rol, ['administrador', 'mecanico'], true)) {
         if ($requestIdCentro <= 0) {

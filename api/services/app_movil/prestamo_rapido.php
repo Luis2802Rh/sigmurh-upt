@@ -12,6 +12,7 @@ $data = getJsonInput();
 $centroId = requireCentroContext($user);
 
 requireFields($data, ['id_herramienta']);
+$idHerramienta = requirePositiveInt($data['id_herramienta'], 'id_herramienta');
 // Puede venir 'id_empleado' o un objeto 'nuevo_empleado' con 'nombre', 'cargo'
 
 try {
@@ -21,8 +22,8 @@ try {
     $id_empleado = null;
     $empleadoNombre = '';
 
-    if (!empty($data['id_empleado'])) {
-        $id_empleado = (int)$data['id_empleado'];
+    if (isset($data['id_empleado']) && $data['id_empleado'] !== '' && $data['id_empleado'] !== null) {
+        $id_empleado = requirePositiveInt($data['id_empleado'], 'id_empleado');
         $stmtChkEmp = $pdo->prepare("SELECT nombre, estado, id_centro FROM empleados WHERE id_empleado = :id LIMIT 1 FOR UPDATE");
         $stmtChkEmp->execute([':id' => $id_empleado]);
         $empCheck = $stmtChkEmp->fetch(PDO::FETCH_ASSOC);
@@ -180,6 +181,12 @@ try {
     }
 
     successResponse('Préstamo rápido registrado.', ['id_prestamo' => $id_prestamo, 'id_empleado' => $id_empleado], 201);
+} catch (PDOException $e) {
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    error_log("Error SQL en prestamo_rapido.php: " . $e->getMessage());
+    errorResponse('Error al registrar el préstamo rápido.', 500);
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();

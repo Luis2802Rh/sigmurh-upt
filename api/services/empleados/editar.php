@@ -11,6 +11,9 @@ $user = requireAuth(['administrador', 'administrador_sistema', 'mecanico']);
 $data = getJsonInput();
 $centroFilter = getCentroContext($user, $data);
 requireFields($data, ['id_empleado', 'nombre']);
+$idEmpleado = requirePositiveInt($data['id_empleado'], 'id_empleado');
+$estadoEmpleado = isset($data['estado']) && trim((string)$data['estado']) !== '' ? trim((string)$data['estado']) : 'activo';
+allowedValue($estadoEmpleado, ['activo', 'inactivo'], 'estado');
 
 try {
     $pdo = Database::getConnection();
@@ -39,10 +42,10 @@ try {
 
     $pdo->beginTransaction();
 
-    $newNombre = $data['nombre'];
+    $newNombre = trim((string)$data['nombre']);
     $newPuesto = normalizeEmptyToNull($data['puesto'] ?? null);
     $newTelefono = normalizeEmptyToNull($data['telefono'] ?? null);
-    $newEstado = $data['estado'] ?? 'activo';
+    $newEstado = $estadoEmpleado;
     $newIdUnidad = array_key_exists('id_unidad', $data) ? normalizeEmptyToNull($data['id_unidad']) : $oldUnitPrincipal;
     $newFoto = array_key_exists('foto', $data) ? normalizeEmptyToNull($data['foto']) : $oldFoto;
 

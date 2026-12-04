@@ -11,19 +11,11 @@ $user = requireAuth(['administrador', 'mecanico']);
 $data = getJsonInput();
 $centroFilter = getCentroContext($user, $data);
 requireFields($data, ['id_refaccion', 'tipo_movimiento', 'cantidad']);
+$idRefaccion = requirePositiveInt($data['id_refaccion'], 'id_refaccion');
 
 $tipo = $data['tipo_movimiento'];
 allowedValue($tipo, ['entrada', 'salida', 'ajuste'], 'tipo_movimiento');
-$cantidad = (float)$data['cantidad'];
-if ($tipo === 'ajuste') {
-    if ($cantidad < 0) {
-        errorResponse('El nuevo stock no puede ser negativo.', 422);
-    }
-} else {
-    if ($cantidad <= 0) {
-        errorResponse('La cantidad debe ser mayor a cero.', 422);
-    }
-}
+$cantidad = requireNonNegativeNumber($data['cantidad'], 'cantidad', $tipo === 'ajuste');
 
 try {
     $pdo = Database::getConnection();

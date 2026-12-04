@@ -13,6 +13,16 @@ $isMultipart = stripos($contentType, 'multipart/form-data') !== false;
 $data = $isMultipart ? $_POST : getJsonInput();
 $centroFilter = getCentroContext($user, $data);
 requireFields($data, ['id_refaccion', 'nombre']);
+$idRefaccion = requirePositiveInt($data['id_refaccion'], 'id_refaccion');
+$idCategoriaRef = array_key_exists('id_categoria_refaccion', $data)
+    ? optionalPositiveInt($data['id_categoria_refaccion'], 'id_categoria_refaccion')
+    : null;
+if (isset($data['estado']) && trim((string)$data['estado']) !== '') {
+    allowedValue(trim((string)$data['estado']), ['activa', 'inactiva'], 'estado');
+}
+if (isset($data['costo_unitario']) && trim((string)$data['costo_unitario']) !== '') {
+    requireNonNegativeNumber($data['costo_unitario'], 'costo_unitario');
+}
 
 $fotoPath = null;
 $hasNewFoto = false;
@@ -108,8 +118,12 @@ try {
         }
     }
 
-    $newStock = isset($data['stock_actual']) ? (float)$data['stock_actual'] : $oldStock;
-    $newStockMinimo = isset($data['stock_minimo']) ? (float)$data['stock_minimo'] : (float)$currentRef['stock_minimo'] * $factor;
+    $newStock = (isset($data['stock_actual']) && trim((string)$data['stock_actual']) !== '')
+        ? requireNonNegativeNumber($data['stock_actual'], 'stock_actual')
+        : $oldStock;
+    $newStockMinimo = (isset($data['stock_minimo']) && trim((string)$data['stock_minimo']) !== '')
+        ? requireNonNegativeNumber($data['stock_minimo'], 'stock_minimo')
+        : (float)$currentRef['stock_minimo'] * $factor;
 
     // 1. Log EDICION_REFACCION if any catalog fields changed
     $diffs = [];

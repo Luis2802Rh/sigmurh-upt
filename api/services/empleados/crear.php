@@ -13,6 +13,9 @@ $isMultipart = stripos($contentType, 'multipart/form-data') !== false;
 $data = (!empty($_POST) && is_array($_POST)) ? $_POST : getJsonInput();
 $id_centro = requireCentroContext($user, $data);
 requireFields($data, ['nombre']);
+$estadoEmpleado = isset($data['estado']) && trim((string)$data['estado']) !== '' ? trim((string)$data['estado']) : 'activo';
+allowedValue($estadoEmpleado, ['activo', 'inactivo'], 'estado');
+$idUnidadInput = optionalPositiveInt($data['id_unidad'] ?? null, 'id_unidad');
 
 $fotoPath = null;
 if ($isMultipart && isset($_FILES['foto']) && $_FILES['foto']['error'] === UPLOAD_ERR_OK) {
@@ -42,8 +45,8 @@ try {
         ':nombre' => trim((string)$data['nombre']),
         ':puesto' => normalizeEmptyToNull($data['puesto'] ?? null),
         ':telefono' => normalizeEmptyToNull($data['telefono'] ?? null),
-        ':estado' => $data['estado'] ?? 'activo',
-        ':id_unidad' => !empty($data['id_unidad']) ? (int)$data['id_unidad'] : null,
+        ':estado' => $estadoEmpleado,
+        ':id_unidad' => $idUnidadInput,
         ':foto' => $fotoPath ?: normalizeEmptyToNull($data['foto'] ?? null),
         ':id_centro' => $id_centro,
     ]);

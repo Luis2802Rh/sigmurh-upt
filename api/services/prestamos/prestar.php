@@ -11,6 +11,9 @@ $user = requireAuth(['administrador', 'mecanico']);
 $data = getJsonInput();
 $centroFilter = getCentroContext($user, $data);
 requireFields($data, ['id_herramienta']);
+$idHerramienta = requirePositiveInt($data['id_herramienta'], 'id_herramienta');
+$idEmpleadoVal = optionalPositiveInt($data['id_empleado'] ?? null, 'id_empleado');
+$fechaPrestamoInput = optionalValidDate($data['fecha_prestamo'] ?? null, 'fecha_prestamo');
 
 try {
     $pdo = Database::getConnection();
@@ -68,7 +71,7 @@ try {
         errorResponse('La herramienta no está disponible para préstamo.', 409);
     }
 
-    $fechaPrestamo = !empty($data['fecha_prestamo']) ? $data['fecha_prestamo'] . ' ' . date('H:i:s') : date('Y-m-d H:i:s');
+    $fechaPrestamo = $fechaPrestamoInput ? ($fechaPrestamoInput . ' ' . date('H:i:s')) : date('Y-m-d H:i:s');
     $stmt = $pdo->prepare("INSERT INTO prestamos_herramientas
         (id_herramienta, id_empleado, id_usuario_entrega, estado, observaciones_prestamo, fecha_prestamo, id_centro)
         VALUES (:id_herramienta, :id_empleado, :id_usuario_entrega, 'prestada', :observaciones_prestamo, :fecha_prestamo, :id_centro)");

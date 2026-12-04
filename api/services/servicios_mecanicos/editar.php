@@ -32,7 +32,9 @@ if ($idServicio <= 0) {
 
 requireFields($data, ['id_unidad', 'fecha_servicio', 'concepto']);
 
-$idUnidad = (int)$data['id_unidad'];
+$idUnidad = requirePositiveInt($data['id_unidad'], 'id_unidad');
+$fechaServicioValidada = optionalValidDate($data['fecha_servicio'], 'fecha_servicio');
+$proximoServicioFechaValidada = optionalValidDate($data['proximo_servicio_fecha'] ?? null, 'proximo_servicio_fecha');
 $tipo = $data['tipo_mantenimiento'] ?? 'preventivo';
 allowedValue($tipo, ['preventivo', 'correctivo', 'predictivo'], 'tipo_mantenimiento');
 
@@ -701,6 +703,12 @@ try {
 
     successResponse('Servicio mecánico actualizado correctamente.');
 
+} catch (PDOException $e) {
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    error_log("Error SQL en servicios_mecanicos/editar.php: " . $e->getMessage());
+    errorResponse('Error al actualizar el servicio mecánico.', 500);
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();

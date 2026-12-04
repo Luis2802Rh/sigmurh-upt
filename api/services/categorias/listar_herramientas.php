@@ -13,5 +13,5 @@ try {
     successResponse('Categorías de herramientas obtenidas.', $stmt->fetchAll());
 } catch (PDOException $e) {
     error_log($e->getMessage());
-    errorResponse('Error SQL al obtener categorías: ' . $e->getMessage(), 500, $e->getMessage());
+    errorResponse('Error al obtener las categorías de herramientas.', 500);
 }
