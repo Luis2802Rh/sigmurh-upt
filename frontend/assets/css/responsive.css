@@ -19,7 +19,9 @@ body.nav-open {
   input.form-control,
   select.form-control,
   textarea.form-control,
+  .form-control-sm,
   .form-select,
+  .form-select-sm,
   .search-input {
     font-size: 16px !important;
   }
@@ -31,10 +33,18 @@ body.nav-open {
 .dropdown-toggle,
 .modal-close,
 .btn-icon-touch,
+.btn-public-access,
 .tab-btn,
 .combo-option {
   min-height: 44px;
   min-width: 44px;
+}
+
+.modal-close,
+.btn-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Hamburguesa: solo móvil/tablet (< 992px), oculta en escritorio */
@@ -43,14 +53,33 @@ body.nav-open {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    height: 35px !important;
-    width: 35px !important;
-    min-height: 35px !important;
-    min-width: 35px !important;
+    height: 44px !important;
+    width: 44px !important;
+    min-height: 44px !important;
+    min-width: 44px !important;
     padding: 0 !important;
     margin: 0 !important;
     font-size: 1.65rem !important;
     line-height: 1 !important;
+  }
+
+  #notificationsToggle,
+  #profileToggle {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+
+  #centerSwitcherToggle {
+    min-height: 44px !important;
+    height: 44px !important;
+  }
+
+  .modal-close,
+  .btn-close {
+    min-width: 44px !important;
+    min-height: 44px !important;
   }
 }
 
@@ -271,12 +300,64 @@ body.nav-open {
 }
 
 /* Notificaciones y Perfil — paneles utilizables en móvil */
+.navbar-public-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.btn-public-access {
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.7) !important;
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  border-radius: 50px !important;
+  padding: 0.5rem 1rem !important;
+  min-height: 44px;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+  font-weight: 600 !important;
+}
+
+.btn-public-access:hover,
+.btn-public-access:focus {
+  background-color: rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+}
+
 @media (max-width: 991.98px) {
   .navbar-header-actions {
     display: flex !important;
     align-items: center !important;
     margin-left: auto !important;
     flex-shrink: 0 !important;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .navbar-tc .navbar-brand,
+  .navbar .navbar-brand {
+    font-size: 1.05rem !important;
+    gap: 0.35rem !important;
+  }
+
+  .navbar-tc .logo,
+  .navbar .logo {
+    max-height: 32px !important;
+  }
+
+  #centerSwitcher {
+    margin-left: 0.35rem !important;
+  }
+
+  .navbar-header-actions {
+    gap: 0.25rem !important;
+  }
+
+  .btn-public-access {
+    padding: 0.45rem 0.85rem !important;
+    font-size: 0.875rem !important;
   }
 }
 
@@ -350,6 +431,19 @@ body.nav-open {
     pointer-events: auto !important;
   }
 
+  /* Selector de centro en móvil: centrado y contenido dentro del viewport */
+  #centerSwitcher .dropdown-menu {
+    position: fixed !important;
+    top: 62px !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    width: min(360px, calc(100vw - 24px)) !important;
+    max-width: calc(100vw - 24px) !important;
+    margin-top: 0 !important;
+    z-index: 1070 !important;
+  }
+
   .dropdown-menu .dropdown-item {
     color: #4B5563 !important;
     justify-content: flex-start !important;
@@ -370,9 +464,42 @@ body.nav-open {
 
 /* ─── Contenedores y encabezados de página ─── */
 main.container,
+main.container-fluid,
 .container.py-4 {
   padding-left: max(0.75rem, env(safe-area-inset-left));
   padding-right: max(0.75rem, env(safe-area-inset-right));
+}
+
+@media (max-width: 767.98px) {
+  main.container,
+  main.container-fluid {
+    padding-bottom: 5.5rem !important;
+  }
+
+  .btn-action-card,
+  .table-tc .btn.rounded-circle {
+    min-width: 40px !important;
+    min-height: 40px !important;
+  }
+
+  nav[aria-label],
+  nav:has(.pagination) {
+    flex-wrap: wrap !important;
+    gap: 0.75rem !important;
+  }
+
+  .pagination {
+    flex-wrap: wrap !important;
+    gap: 0.25rem !important;
+  }
+
+  .pagination .page-link {
+    min-width: 40px;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
 }
 
 .page-header,
@@ -646,7 +773,8 @@ main .d-flex.justify-content-between.align-items-md-center {
     display: flex !important;
   }
 
-  .modal-overlay.active .modal ,
+  .modal-overlay.active .modal,
+  .modal-overlay.active .modal-container,
   .modal-custom,
   .modal-overlay .modal-dialog {
     width: 100% !important;
@@ -656,9 +784,11 @@ main .d-flex.justify-content-between.align-items-md-center {
     margin: 0 !important;
     border-radius: 0 !important;
     flex-direction: column;
+    overflow: hidden !important;
   }
 
-  .modal-overlay.active .modal {
+  .modal-overlay.active .modal,
+  .modal-overlay.active .modal-container {
     display: flex !important;
   }
 
@@ -668,6 +798,8 @@ main .d-flex.justify-content-between.align-items-md-center {
   }
 
   .modal-overlay .modal-header,
+  .modal-overlay .modal-container > .border-bottom:first-child,
+  .modal-overlay .modal-container > .p-4.border-bottom:first-child,
   .modal-custom .border-bottom:first-child {
     flex-shrink: 0;
     padding: 1rem 1.25rem;
@@ -678,16 +810,21 @@ main .d-flex.justify-content-between.align-items-md-center {
   }
 
   .modal-overlay .modal-body,
+  .modal-overlay .modal-container > .p-4:not(:first-child),
+  .modal-overlay .modal-container > .flex-grow-1,
+  .modal-overlay .modal-container > form,
   .modal-custom > .p-4:last-child,
   .modal-custom form {
-    flex: 1;
-    overflow-y: auto;
+    flex: 1 1 auto !important;
+    overflow-y: auto !important;
+    max-height: none !important;
     -webkit-overflow-scrolling: touch;
     padding: 1rem 1.25rem 1.5rem;
   }
 
   .modal-overlay .modal-body .btn-primary,
   .modal-overlay .modal-body .btn.w-100,
+  .modal-overlay .modal-container .btn-primary.w-100,
   .modal-custom .btn-primary.w-100 {
     min-height: 48px;
     margin-top: 0.5rem;
@@ -696,11 +833,25 @@ main .d-flex.justify-content-between.align-items-md-center {
 
 @media (min-width: 576px) and (max-width: 767.98px) {
   .modal-overlay .modal,
+  .modal-overlay .modal-container,
   .modal-custom {
+    width: calc(100% - 2rem) !important;
     max-width: calc(100% - 2rem) !important;
     max-height: 92dvh !important;
     margin: auto !important;
     border-radius: 12px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  .modal-overlay .modal-container > .modal-body,
+  .modal-overlay .modal-container > .p-4:not(:first-child),
+  .modal-overlay .modal-container > .flex-grow-1,
+  .modal-overlay .modal-container > form {
+    flex: 1 1 auto !important;
+    overflow-y: auto !important;
+    max-height: none !important;
   }
 }
 
@@ -757,6 +908,23 @@ main .d-flex.justify-content-between.align-items-md-center {
   }
 }
 
+@media (max-width: 575.98px) {
+  .input-group:has(input[type="date"]) {
+    flex-wrap: wrap !important;
+    gap: 0.4rem !important;
+  }
+
+  .input-group:has(input[type="date"]) input[type="date"] {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    border-radius: 6px !important;
+  }
+
+  .input-group:has(input[type="date"]) .input-group-text {
+    display: none !important;
+  }
+}
+
 /* ─── Login / consulta pública ─── */
 @media (max-width: 575.98px) {
   .login-container {
@@ -800,6 +968,11 @@ main .d-flex.justify-content-between.align-items-md-center {
     border-radius: 0 !important;
   }
 
+  .login-card .input-group .form-control:last-child {
+    border-top-right-radius: 6px !important;
+    border-bottom-right-radius: 6px !important;
+  }
+
   .login-card .input-group #togglePassword,
   .login-card .input-group .btn {
     flex: 0 0 44px !important;
@@ -807,6 +980,8 @@ main .d-flex.justify-content-between.align-items-md-center {
     min-width: 44px !important;
     max-width: 44px !important;
     padding: 0 !important;
+    border: 1px solid var(--tc-border, #E5E7EB) !important;
+    border-left: 0 !important;
     border-top-left-radius: 0 !important;
     border-bottom-left-radius: 0 !important;
     border-top-right-radius: 6px !important;
@@ -831,6 +1006,16 @@ main .d-flex.justify-content-between.align-items-md-center {
 
   .search-hero {
     padding: 2.5rem 0 1.5rem !important;
+  }
+
+  .search-input {
+    padding: 0.75rem 1rem !important;
+    font-size: 16px !important;
+  }
+
+  #centroPublicoBtn,
+  #authBtn {
+    min-height: 44px !important;
   }
 
   .public-header {
@@ -932,6 +1117,7 @@ main .d-flex.justify-content-between.align-items-md-center {
 
   .nav-pills.mb-4 {
     flex-wrap: nowrap;
+    justify-content: flex-start !important;
     overflow-x: auto;
     padding-bottom: 0.5rem;
   }
@@ -977,12 +1163,6 @@ main .d-flex.justify-content-between.align-items-md-center {
     display: revert !important;
   }
 
-  .hide-desktop {
-    display: none !important;
-  }
-}
-
-@media (max-width: 767.98px) {
   .hide-desktop {
     display: none !important;
   }

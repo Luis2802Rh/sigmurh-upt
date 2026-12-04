@@ -465,9 +465,11 @@ const HybridArchitecture = {
                                 <div class="small text-muted mb-2">
                                     <strong>Rol de MySQL:</strong> Integridad referencial con foreign keys, inventario físico estricto, transacciones y bloqueos de fila (<code>SELECT FOR UPDATE</code>).
                                 </div>
-                                <table class="table-structured">
-                                    <tbody>${sqlFieldsHtml}</tbody>
-                                </table>
+                                <div class="table-responsive">
+                                    <table class="table-structured">
+                                        <tbody>${sqlFieldsHtml}</tbody>
+                                    </table>
+                                </div>
                                 <div class="fw-bold small text-dark mt-2 mb-1"><i class="bi bi-clock-history me-1 text-primary"></i>Últimos Movimientos / Servicios en MySQL:</div>
                                 ${histSqlHtml}
                                 <div class="fw-bold small text-dark mt-2 mb-1"><i class="bi bi-exclamation-diamond me-1 text-warning"></i>Alertas Relacionales:</div>

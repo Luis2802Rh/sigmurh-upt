@@ -79,7 +79,7 @@ function renderPreview(tipo, data) {
         return;
     }
 
-    let html = '<table class="table" style="width: 100%; margin-bottom: 0; font-size: 0.9rem;"><thead><tr style="background: #f8f9fa;">';
+    let html = '<div class="table-responsive"><table class="table" style="width: 100%; margin-bottom: 0; font-size: 0.9rem;"><thead><tr style="background: #f8f9fa;">';
     
     if (tipo === 'mantenimientos') {
         html += '<th>Fecha</th><th>Unidad</th><th>Tipo</th><th>Concepto</th><th>Responsable</th><th>Costo</th></tr></thead><tbody>';
@@ -128,7 +128,7 @@ function renderPreview(tipo, data) {
         });
     }
 
-    html += '</tbody></table>';
+    html += '</tbody></table></div>';
     body.innerHTML = html;
 }
 
