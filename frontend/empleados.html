@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Módulo de gestión de empleados — SIGMURH. Consulta, registro y seguimiento de personal con herramientas asignadas e historial de préstamos.">
+    <title>Empleados - SIGMURH</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="assets/bootstrap-icons/bootstrap-icons.css">
+
+    <!-- Custom Theme (identical to herramientas.html / usuarios.html) -->
+    <style>
+        :root {
+            --tc-primary: #A93720;
+            --tc-primary-hover: #832A1B;
+            --tc-accent: #009D85;
+            --tc-header: #7E2819;
+            --tc-bg-light: #F8F9FA;
+            --tc-border: #E5E7EB;
+            --bs-body-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --bs-body-bg: var(--tc-bg-light);
+            --bs-primary: var(--tc-primary);
+        }
+
+        body {
+            font-family: var(--bs-body-font-family);
+            background-color: var(--bs-body-bg);
+            color: #333;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Navbar ──────────────────────────────────────── */
+        .navbar-tc {
+            background-color: var(--tc-header);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 0.75rem 0;
+            position: relative;
+            z-index: 1040;
+        }
+        .navbar-tc .navbar-brand {
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #fff !important;
+        }
+        .navbar-tc .nav-link {
+            color: rgba(255,255,255,0.85);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .navbar-tc .nav-link:hover,
+        .navbar-tc .nav-link.active {
+            background-color: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        /* ── Dropdowns (ui.js compatibility) ────────────── */
+        .nav-dropdown, .nav-notifications { position: relative; }
+        .dropdown-menu, .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border: 1px solid var(--tc-border);
+            min-width: 240px;
+            z-index: 1000;
+            margin-top: 0.5rem;
+        }
+        .nav-dropdown.active .dropdown-menu,
+        .nav-notifications.active .notification-dropdown { display: block; }
+        .notification-dropdown { min-width: 320px; }
+        .dropdown-item {
+            padding: 0.75rem 1.25rem;
+            color: #4B5563;
+            font-weight: 500;
+            transition: background 0.2s;
+            text-decoration: none;
+            display: block;
+        }
+        .dropdown-item:hover { background-color: #F3F4F6; color: var(--tc-primary); }
+
+        /* ── Mobile Menu ─────────────────────────────────── */
+        @media (max-width: 991.98px) {
+            .nav-menu {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background-color: var(--tc-header);
+                padding: 1rem;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            }
+            .nav-menu.show { display: flex; }
+            .nav-menu .nav-link { width: 100%; }
+        }
+        @media (min-width: 992px) {
+            .nav-menu { display: flex !important; flex-direction: row; align-items: center; gap: 0.5rem; }
+        }
+
+        /* ── Bootstrap overrides ─────────────────────────── */
+        .btn-primary { background-color: var(--tc-primary); border-color: var(--tc-primary); }
+        .btn-primary:hover, .btn-primary:focus { background-color: var(--tc-primary-hover) !important; border-color: var(--tc-primary-hover) !important; }
+        .btn-outline-primary { color: var(--tc-primary); border-color: var(--tc-primary); }
+        .btn-outline-primary:hover, .btn-outline-primary:focus { background-color: var(--tc-primary); border-color: var(--tc-primary); color: #fff; }
+        .text-primary { color: var(--tc-primary) !important; }
+        .bg-primary { background-color: var(--tc-primary) !important; }
+        .border-primary { border-color: var(--tc-primary) !important; }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--tc-primary);
+            box-shadow: 0 0 0 3px rgba(169,55,32,0.1) !important;
+        }
+
+        /* ── Status Badges ───────────────────────────────── */
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .status-activo   { background-color: #d1fae5; color: #065f46; }
+        .status-inactivo { background-color: #fee2e2; color: #991b1b; }
+
+        /* ── Empleado Cards (vista tarjetas) ─────────────── */
+        .empleado-card {
+            border: 1px solid var(--tc-border);
+            border-bottom: 3px solid transparent;
+            border-radius: 10px;
+            background: #fff;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-bottom-color 0.2s ease;
+            overflow: hidden;
+        }
+        .empleado-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 24px rgba(0,0,0,0.07) !important;
+            border-bottom-color: var(--tc-primary);
+        }
+
+        /* ── Avatar initials ─────────────────────────────── */
+        .emp-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--tc-primary), var(--tc-primary-hover));
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            flex-shrink: 0;
+            /* Future-proof: if foto_url is ever added, replace this with <img> */
+        }
+        .emp-avatar-lg {
+            width: 72px;
+            height: 72px;
+            font-size: 1.8rem;
+        }
+
+        /* ── Modal overlay (same pattern as herramientas.html) ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1060;
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-overlay .modal-custom {
+            position: relative;
+            background: #fff;
+            border-radius: 12px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+        }
+        .modal-header-tc {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--tc-border);
+            background: #fff;
+            border-radius: 12px 12px 0 0;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .modal-header-tc h5 { margin: 0; font-weight: 700; color: #111827; }
+        .modal-close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            line-height: 1;
+            color: #9CA3AF;
+            cursor: pointer;
+            padding: 0.25rem;
+            transition: color 0.2s;
+        }
+        .modal-close-btn:hover { color: #111827; }
+
+        /* ── Perfil de Empleado (modal centrado en medio) ── */
+        .perfil-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.55);
+            z-index: 1070;
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+        .perfil-overlay.active { display: flex; }
+        .perfil-panel {
+            background: #fff;
+            width: 100%;
+            max-width: 680px;
+            max-height: 90vh;
+            border-radius: 16px;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+            transform: scale(0.95);
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            margin: auto;
+        }
+        .perfil-overlay.active .perfil-panel { transform: scale(1); }
+
+        .perfil-header {
+            background: linear-gradient(135deg, var(--tc-header), var(--tc-primary));
+            color: #fff;
+            padding: 1.75rem 1.5rem 1.5rem;
+            position: relative;
+            border-radius: 16px 16px 0 0;
+        }
+        .perfil-section {
+            border-left: 3px solid var(--tc-primary);
+            padding-left: 1rem;
+        }
+
+        /* ── Herramienta asignada mini-card ──────────────── */
+        .herramienta-chip {
+            background: #F8F9FA;
+            border: 1px solid var(--tc-border);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            transition: border-color 0.2s;
+        }
+        .herramienta-chip:hover { border-color: var(--tc-primary); }
+
+        /* ── Tabla préstamos ─────────────────────────────── */
+        .table thead th {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #6B7280;
+            font-weight: 600;
+            background: #F8F9FA;
+            border-bottom: 1px solid var(--tc-border);
+        }
+        .table td { vertical-align: middle; font-size: 0.875rem; }
+
+        /* ── State badge for herramienta ─────────────────── */
+        .herr-estado { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; border-radius: 50px; padding: 0.2rem 0.6rem; }
+        .herr-disponible { background: #d1fae5; color: #065f46; }
+        .herr-prestada   { background: #dbeafe; color: #1e40af; }
+        .herr-danada     { background: #fee2e2; color: #991b1b; }
+        .herr-asignada   { background: #fef3c7; color: #92400e; }
+
+        /* ── Skeleton loader ─────────────────────────────── */
+        @keyframes shimmer {
+            0%   { background-position: -800px 0; }
+            100% { background-position: 800px 0; }
+        }
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 37%, #f0f0f0 63%);
+            background-size: 800px 100%;
+            animation: shimmer 1.4s infinite linear;
+            border-radius: 6px;
+        }
+
+        /* ── Stat cards ──────────────────────────────────── */
+        .stat-card {
+            background: #fff;
+            border: 1px solid var(--tc-border);
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            text-align: center;
+        }
+        .stat-number { font-size: 1.75rem; font-weight: 700; line-height: 1; }
+        .stat-label  { font-size: 0.75rem; color: #6B7280; font-weight: 500; margin-top: 0.25rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* ── Empty state ─────────────────────────────────── */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 1rem;
+            color: #9CA3AF;
+        }
+        .empty-state i { font-size: 3.5rem; margin-bottom: 1rem; display: block; opacity: 0.4; }
+
+        /* Quick access clickable cards */
+        .emp-item-card {
+            cursor: pointer !important;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+        }
+        .emp-item-card:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12) !important;
+            border-color: var(--tc-primary, #a93720) !important;
+        }
+
+        .modal-overlay#fichaHerramientaModal,
+        .modal-overlay#fichaUnidadModal {
+            z-index: 1080 !important;
+        }
+
+        /* === Fichas Ligeras === */
+        .ficha-field { margin-bottom: 0.85rem; }
+        .ficha-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; display: block; margin-bottom: 0.2rem; }
+        .ficha-value { font-size: 0.95rem; font-weight: 500; color: #1e293b; }
+        .ficha-photo { width: 100px; height: 100px; object-fit: cover; border-radius: 10px; border: 2px solid #e2e8f0; }
+        .ficha-foto-placeholder { width: 100px; height: 100px; border-radius: 10px; background: linear-gradient(135deg, #f1f5f9, #e2e8f0); display: flex; align-items: center; justify-content: center; border: 2px dashed #cbd5e1; }
+        .ficha-estado-badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+        .ficha-estado-activo, .ficha-estado-activa { background: #dcfce7; color: #15803d; }
+        .ficha-estado-inactivo, .ficha-estado-inactiva { background: #fee2e2; color: #b91c1c; }
+        .ficha-estado-en_mantenimiento { background: #fef3c7; color: #92400e; }
+        .ficha-estado-fuera_servicio, .ficha-estado-baja { background: #f3f4f6; color: #6b7280; }
+        .ficha-ir-modulo-btn { display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0.65rem 1rem; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; color: #475569; font-size: 0.85rem; font-weight: 500; text-decoration: none; transition: background 0.15s, color 0.15s; }
+        .ficha-ir-modulo-btn:hover { background: #f1f5f9; color: #0f172a; }
+
+        .modal-container,
+        .modal-overlay .modal-container {
+            background-color: #ffffff !important;
+            background: #ffffff !important;
+            color: #111827 !important;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+            position: relative;
+        }
+
+        /* Utilities for legacy UI compatibility where needed */
+        .search-container { display: none !important; }
+
+        /* ── Pagination ──────────────────────────────────── */
+        .pagination .page-link { color: var(--tc-primary); border-color: var(--tc-border); }
+        .pagination .page-item.active .page-link { background-color: var(--tc-primary); border-color: var(--tc-primary); }
+        .pagination .page-link:hover { background-color: #FDE8E8; color: var(--tc-primary-hover); }
+        .pagination .page-item.disabled .page-link { color: #9CA3AF; }
+
+        /* ── FAB mobile ──────────────────────────────────── */
+        .fab-emp {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background-color: var(--tc-primary);
+            color: #fff;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            box-shadow: 0 6px 20px rgba(169,55,32,0.35);
+            z-index: 1040;
+            transition: background 0.2s, transform 0.2s;
+        }
+        .fab-emp:hover { background: var(--tc-primary-hover); transform: scale(1.05); }
+
+        /* ── Search bar & view toggle (móvil) ─────────────── */
+        @media (max-width: 767.98px) {
+            #vistaToggle .btn {
+                width: auto !important;
+            }
+        }
+    </style>
+
+    <link rel="stylesheet" href="assets/css/style.css?v=10">
+    <link rel="stylesheet" href="assets/css/responsive.css?v=9">
+</head>
+
+<body>
+    <!-- ════════════════════════════════════════════════════
+         NAVBAR (idéntica al resto de páginas)
+    ════════════════════════════════════════════════════ -->
+    <nav class="navbar-tc">
+        <div class="container-fluid px-3 px-xl-4 d-flex justify-content-between align-items-center">
+
+            <a href="index.html" class="navbar-brand d-flex align-items-center gap-2 text-decoration-none">
+                <img src="assets/img/logo_interno.png" alt="Logo SIGMURH" style="height: 35px; object-fit: contain;">
+                <span class="d-none d-sm-inline-block">SIGMURH</span>
+            </a>
+
+            <!-- Acciones derecha: Notificaciones + Hamburguesa + Perfil -->
+            <div class="navbar-header-actions d-flex align-items-center gap-2 gap-sm-3 ms-auto me-1 me-lg-0">
+                <!-- Notificaciones -->
+                <div class="nav-notifications" id="notificationsDropdown">
+                    <button class="notification-toggle btn btn-link text-white p-0 position-relative d-flex align-items-center justify-content-center"
+                            id="notificationsToggle" style="text-decoration: none; width: 35px; height: 35px;">
+                        <i class="bi bi-bell-fill fs-5"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none"
+                              id="notificationCount" style="font-size: 0.65rem;">0</span>
+                    </button>
+                    <div class="notification-dropdown">
+                        <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0 fw-bold">Notificaciones</h6>
+                            <button id="btnMarkAllRead" class="btn btn-link btn-sm text-decoration-none p-0"
+                                    style="color: var(--tc-primary);">Marcar leídas</button>
+                        </div>
+                        <div class="notification-list p-0" id="notificationList"
+                             style="max-height: 300px; overflow-y: auto;"></div>
+                        <div class="p-2 text-center bg-light border-top rounded-bottom">
+                            <a href="notificaciones.html" class="text-decoration-none fw-semibold small"
+                               style="color: var(--tc-primary);">Ver todas las notificaciones</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hamburguesa (móvil) -->
+                <button class="menu-toggle btn btn-link text-white p-0 border-0 fs-3 d-lg-none"
+                        type="button" aria-label="Abrir menú" aria-expanded="false">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <!-- Perfil dropdown -->
+                <div class="nav-dropdown" id="profileDropdown">
+                    <button class="dropdown-toggle btn btn-link text-white p-0 text-decoration-none d-flex align-items-center justify-content-center" id="profileToggle" type="button" aria-expanded="false" aria-haspopup="true" style="width: 35px; height: 35px; cursor: pointer;">
+                        <div class="rounded-circle bg-white text-dark d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                    </button>
+                    
+                    <div class="dropdown-menu" role="menu">
+                        <div class="p-3 border-bottom bg-light rounded-top">
+                            <div class="fw-bold text-dark" id="dropdownUserName">Usuario</div>
+                            <div class="small text-muted text-uppercase" id="dropdownUserRole">Administrador</div>
+                            <div class="small text-muted text-truncate mt-1" id="dropdownUserEmail" style="font-size: 0.78rem; max-width: 220px;"></div>
+                        </div>
+                        <div class="py-2">
+                            <a href="perfil.html" class="dropdown-item"><i class="bi bi-person-circle me-2"></i>Mi Perfil</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item text-danger logout" id="btnLogout">
+                                <i class="bi bi-box-arrow-right me-2"></i>Cerrar Sesión
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menú de navegación principal -->
+            <div class="nav-menu">
+                <a href="dashboard.html" class="nav-link">Inicio</a>
+                <a href="resumen.html" class="nav-link">Reportes</a>
+                <a href="unidades.html" class="nav-link">Unidades</a>
+                <a href="servicios.html" class="nav-link">Mantenimientos</a>
+                <a href="refacciones.html" class="nav-link">Refacciones</a>
+                <a href="herramientas.html" class="nav-link">Herramientas</a>
+                <a href="empleados.html" class="nav-link active">Empleados</a>
+                <a href="usuarios.html" class="nav-link" id="navUsuarios" style="display: none;">Usuarios</a>
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- ════════════════════════════════════════════════════
+         MAIN CONTENT
+    ════════════════════════════════════════════════════ -->
+    <main class="container py-4">
+
+        <!-- ── Page header ─────────────────────────────── -->
+        <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm mb-4 border-start border-4 border-primary d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h1 class="display-6 fw-bold mb-2" style="color: var(--tc-header);">
+                    <i class="bi bi-people-fill me-2"></i>Empleados
+                </h1>
+                <p class="text-secondary fs-5 mb-0">Gestión de personal, herramientas asignadas e historial de préstamos.</p>
+            </div>
+            <div class="d-none d-md-flex flex-column flex-md-row gap-2">
+                <button class="btn btn-primary px-4 py-2 rounded-pill fw-semibold shadow-sm"
+                        id="btnNuevoEmpleadoDesktop" onclick="abrirModalCrear()">
+                    <i class="bi bi-person-plus-fill me-2"></i>Nuevo Empleado
+                </button>
+            </div>
+        </div>
+
+
+
+        <!-- ── Barra de búsqueda + Filtros ─────────────── -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-12 col-lg-10">
+                <!-- Search bar (misma estructura que las demás secciones) -->
+                <form id="searchForm" onsubmit="event.preventDefault();" class="mb-3">
+                    <div class="input-group input-group-lg shadow-sm"
+                         style="border-radius: 50px; overflow: hidden; border: 1px solid var(--tc-border); background-color: #fff; display: flex; align-items: center;">
+                        <button type="button" class="btn btn-link text-muted border-0 ps-4 pe-2"
+                                id="toggleFiltersBtn" title="Filtros avanzados"
+                                style="box-shadow: none; display: flex; align-items: center; justify-content: center; text-decoration: none;">
+                            <i class="bi bi-sliders fs-5"></i>
+                        </button>
+                        <input type="text" id="searchInput" class="form-control border-0 ps-2"
+                               style="box-shadow: none; background-color: transparent;"
+                               placeholder="Buscar por nombre, puesto o teléfono...">
+                        <span class="input-group-text bg-transparent border-0 text-muted pe-4">
+                            <i class="bi bi-search"></i>
+                        </span>
+                    </div>
+                </form>
+
+                <!-- View toggle (cards / table) -->
+                <div class="d-flex justify-content-end mb-3">
+                    <div class="btn-group border rounded-3 overflow-hidden" id="vistaToggle" style="flex-shrink: 0;">
+                        <button id="btnVistaCards" class="btn btn-white px-3 active" title="Vista tarjetas"
+                                onclick="setVista('cards')" style="border-right: 1px solid var(--tc-border);">
+                            <i class="bi bi-grid-3x3-gap"></i>
+                        </button>
+                        <button id="btnVistaTabla" class="btn btn-white px-3" title="Vista tabla"
+                                onclick="setVista('tabla')">
+                            <i class="bi bi-list-ul"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filtros avanzados -->
+                <div id="filtrosPanel" class="card shadow-sm p-3 mb-3 d-none"
+                     style="border-radius: 12px; border: 1px solid var(--tc-border);">
+                    <h6 class="fw-bold mb-3 text-dark d-flex align-items-center">
+                        <i class="bi bi-filter-left me-2 text-primary"></i>Filtros de búsqueda
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="filtroEstado" class="form-label small fw-semibold text-muted">Estado</label>
+                            <select id="filtroEstado" class="form-select form-select-sm">
+                                <option value="todos">Todos los estados</option>
+                                <option value="activo">Activos</option>
+                                <option value="inactivo">Inactivos</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <button class="btn btn-outline-secondary btn-sm w-100" onclick="limpiarFiltros()">
+                                <i class="bi bi-x-circle me-1"></i>Limpiar filtros
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Contador de resultados ───────────────────── -->
+        <div class="d-flex justify-content-between align-items-center mb-3 px-1">
+            <h5 class="mb-0 text-secondary" style="font-size: 1rem;">
+                <i class="bi bi-list-ul me-2"></i>Resultados: <span id="contadorResultados" class="fw-bold text-dark">0</span>
+            </h5>
+            <span class="text-muted small" id="paginationInfo"></span>
+        </div>
+
+        <!-- ── Lista en tarjetas ────────────────────────── -->
+        <div id="vistaCards">
+            <div id="empleadosList" class="row g-4">
+                <!-- Skeletons mientras carga -->
+                <div class="col-md-6 col-lg-4 skeleton-item" id="sk1">
+                    <div class="empleado-card p-3">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="skeleton" style="width:52px;height:52px;border-radius:50%;"></div>
+                            <div class="flex-grow-1"><div class="skeleton mb-1" style="height:16px;width:70%;"></div><div class="skeleton" style="height:12px;width:50%;"></div></div>
+                        </div>
+                        <div class="skeleton mb-2" style="height:12px;width:80%;"></div>
+                        <div class="skeleton" style="height:12px;width:60%;"></div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 skeleton-item" id="sk2">
+                    <div class="empleado-card p-3">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="skeleton" style="width:52px;height:52px;border-radius:50%;"></div>
+                            <div class="flex-grow-1"><div class="skeleton mb-1" style="height:16px;width:70%;"></div><div class="skeleton" style="height:12px;width:50%;"></div></div>
+                        </div>
+                        <div class="skeleton mb-2" style="height:12px;width:80%;"></div>
+                        <div class="skeleton" style="height:12px;width:60%;"></div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 skeleton-item" id="sk3">
+                    <div class="empleado-card p-3">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="skeleton" style="width:52px;height:52px;border-radius:50%;"></div>
+                            <div class="flex-grow-1"><div class="skeleton mb-1" style="height:16px;width:70%;"></div><div class="skeleton" style="height:12px;width:50%;"></div></div>
+                        </div>
+                        <div class="skeleton mb-2" style="height:12px;width:80%;"></div>
+                        <div class="skeleton" style="height:12px;width:60%;"></div>
+                    </div>
+                </div>
+            </div>
+            <!-- Empty state (oculto) -->
+            <div id="emptyState" class="empty-state d-none">
+                <i class="bi bi-people"></i>
+                <h5 class="fw-semibold mb-1">Sin resultados</h5>
+                <p class="text-muted small">No se encontraron empleados con los filtros actuales.</p>
+                <button class="btn btn-outline-primary btn-sm mt-2" onclick="limpiarFiltros()">
+                    <i class="bi bi-x-circle me-1"></i>Limpiar filtros
+                </button>
+            </div>
+        </div>
+
+        <!-- ── Vista tabla ──────────────────────────────── -->
+        <div id="vistaTabla" class="d-none">
+            <div class="bg-white rounded-3 shadow-sm border overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Empleado</th>
+                                <th>Puesto</th>
+                                <th class="d-none d-md-table-cell">Teléfono</th>
+                                <th>Estado</th>
+                                <th class="d-none d-lg-table-cell">Unidad(es)</th>
+                                <th class="pe-3 text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="empleadosTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Paginación ────────────────────────────────── -->
+        <nav class="mt-4 d-flex justify-content-center" id="paginationContainer" aria-label="Paginación empleados">
+            <ul class="pagination" id="paginationList"></ul>
+        </nav>
+
+    </main>
+
+    <!-- ════════════════════════════════════════════════════
+         FAB Móvil
+    ════════════════════════════════════════════════════ -->
+    <button class="fab-emp d-md-none" onclick="abrirModalCrear()" title="Nuevo Empleado" aria-label="Nuevo Empleado">
+        <i class="bi bi-person-plus-fill"></i>
+    </button>
+
+    <!-- ════════════════════════════════════════════════════
+         MODAL: CREAR / EDITAR EMPLEADO
+    ════════════════════════════════════════════════════ -->
+    <div class="modal-overlay" id="modalEmpleado">
+        <div class="modal-custom" style="max-width: 520px;">
+            <div class="modal-header-tc">
+                <h5 id="modalEmpleadoTitulo">Nuevo Empleado</h5>
+                <button class="modal-close-btn" onclick="cerrarModalEmpleado()" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="p-4">
+                <form id="formEmpleado" novalidate>
+                    <input type="hidden" id="fe_id_empleado">
+
+                    <!-- Nombre -->
+                    <div class="mb-3">
+                        <label for="fe_nombre" class="form-label fw-semibold">
+                            Nombre completo <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" id="fe_nombre" class="form-control" required
+                               placeholder="Ej: Juan Pérez López" autocomplete="name">
+                        <div class="invalid-feedback">El nombre es obligatorio.</div>
+                    </div>
+
+                    <!-- Puesto -->
+                    <div class="mb-3">
+                        <label for="fe_puesto" class="form-label fw-semibold">Puesto</label>
+                        <input type="text" id="fe_puesto" class="form-control"
+                               placeholder="Ej: Operador, Mecánico, Auxiliar">
+                    </div>
+
+                    <!-- Teléfono -->
+                    <div class="mb-3">
+                        <label for="fe_telefono" class="form-label fw-semibold">Teléfono</label>
+                        <input type="tel" id="fe_telefono" class="form-control"
+                               placeholder="Ej: 555-123-4567">
+                    </div>
+
+                    <!-- Estado -->
+                    <div class="mb-4">
+                        <label for="fe_estado" class="form-label fw-semibold">Estado</label>
+                        <select id="fe_estado" class="form-select">
+                            <option value="activo">Activo</option>
+                            <option value="inactivo">Inactivo</option>
+                        </select>
+                    </div>
+
+                    <!-- Unidades Asignadas (Buscador + Chips) -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold d-flex justify-content-between align-items-center mb-1">
+                            <span><i class="bi bi-truck me-1 text-primary"></i>Unidades Asignadas</span>
+                            <span class="badge bg-light text-dark border" id="fe_unidades_count">0</span>
+                        </label>
+                        <div class="position-relative mb-2">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                                <input type="text" id="fe_buscar_unidad" class="form-control form-control-sm"
+                                       placeholder="Buscar unidad por nombre, eco o placas..." autocomplete="off">
+                            </div>
+                            <div id="fe_unidades_results" class="list-group position-absolute w-100 shadow-lg d-none"
+                                 style="z-index: 1050; max-height: 200px; overflow-y: auto; top: 100%;"></div>
+                        </div>
+                        <div id="fe_unidades_chips" class="d-flex flex-wrap gap-2 min-vh-0"></div>
+                    </div>
+
+                    <!-- Herramientas Asignadas (Buscador + Chips) -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold d-flex justify-content-between align-items-center mb-1">
+                            <span><i class="bi bi-tools me-1 text-primary"></i>Herramientas Asignadas</span>
+                            <span class="badge bg-light text-dark border" id="fe_herramientas_count">0</span>
+                        </label>
+                        <div class="position-relative mb-2">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                                <input type="text" id="fe_buscar_herramienta" class="form-control form-control-sm"
+                                       placeholder="Buscar herramienta por nombre, marca o medida..." autocomplete="off">
+                            </div>
+                            <div id="fe_herramientas_results" class="list-group position-absolute w-100 shadow-lg d-none"
+                                 style="z-index: 1050; max-height: 200px; overflow-y: auto; top: 100%;"></div>
+                        </div>
+                        <div id="fe_herramientas_chips" class="d-flex flex-wrap gap-2 min-vh-0"></div>
+                    </div>
+
+                    <!-- Zona fotografía de perfil -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Fotografía de Perfil (Opcional)</label>
+                        <div class="p-3 border rounded-3 bg-light text-center" style="border-style: dashed !important;">
+                            <div id="fe_foto_preview_placeholder">
+                                <i class="bi bi-person-bounding-box text-secondary" style="font-size: 2.2rem; opacity: 0.5;"></i>
+                                <p class="small text-muted mt-1 mb-2">Tomar foto o elegir de la galería</p>
+                            </div>
+                            <div id="fe_foto_preview_container" class="d-none mb-2 position-relative d-inline-block">
+                                <img id="fe_foto_preview_img" src="" alt="Vista previa" class="rounded-circle border shadow-sm object-fit-cover" style="width: 90px; height: 90px; aspect-ratio: 1/1;">
+                                <button type="button" class="btn btn-danger btn-sm rounded-circle position-absolute top-0 start-100 translate-middle p-0 d-flex align-items-center justify-content-center"
+                                        id="btn_fe_foto_remove" style="width: 24px; height: 24px;" title="Quitar foto">
+                                    &times;
+                                </button>
+                            </div>
+                            <div class="d-flex justify-content-center gap-2 mt-2">
+                                <button type="button" class="btn btn-sm btn-outline-primary fw-semibold" id="btn_fe_foto_camera">
+                                    <i class="bi bi-camera-fill me-1"></i>Tomar foto
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold" id="btn_fe_foto_gallery">
+                                    <i class="bi bi-image me-1"></i>Galería
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-light flex-grow-1" onclick="cerrarModalEmpleado()">Cancelar</button>
+                        <button type="submit" class="btn btn-primary flex-grow-1 fw-semibold" id="btnGuardarEmpleado">
+                            <i class="bi bi-check-lg me-1"></i>Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════
+         MODAL: CONFIRMAR ELIMINACIÓN
+    ════════════════════════════════════════════════════ -->
+    <div class="modal-overlay" id="modalEliminar" style="z-index: 1100;">
+        <div class="modal-custom" style="max-width: 420px;">
+            <div class="p-4 border-bottom d-flex align-items-center gap-3"
+                 style="background: #FEF2F2; border-radius: 12px 12px 0 0;">
+                <i class="bi bi-exclamation-triangle-fill text-danger fs-3"></i>
+                <div>
+                    <h5 class="mb-0 fw-bold text-danger">Eliminar Empleado</h5>
+                </div>
+                <button class="modal-close-btn ms-auto" onclick="cerrarModalEliminar()" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="p-4">
+                <p class="text-secondary small mb-3">
+                    Esta acción es <strong>permanente e irreversible</strong>. Se eliminará el empleado y todas sus relaciones de la base de datos central.
+                </p>
+                <p class="fw-semibold text-dark small mb-2">
+                    Para confirmar, escribe la palabra <span class="text-danger fw-bold">ELIMINAR</span>:
+                </p>
+                <input type="text" id="inputConfirmEliminar" class="form-control mb-3"
+                       placeholder="Escribe ELIMINAR" autocomplete="off">
+                <div class="d-flex gap-2">
+                    <button class="btn btn-light w-50" onclick="cerrarModalEliminar()">Cancelar</button>
+                    <button class="btn btn-danger w-50 fw-bold" id="btnConfirmEliminar" disabled
+                            onclick="ejecutarEliminar()">
+                        <i class="bi bi-trash me-1"></i>Confirmar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════
+         PANEL LATERAL: PERFIL DEL EMPLEADO
+    ════════════════════════════════════════════════════ -->
+    <div class="perfil-overlay" id="perfilOverlay" onclick="cerrarPerfil(event)">
+        <div class="perfil-panel" id="perfilPanel">
+
+            <!-- Header del perfil -->
+            <div class="perfil-header position-relative">
+                <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3 fs-5"
+                        onclick="cerrarPerfilBtn()" aria-label="Cerrar"></button>
+                <div class="d-flex align-items-center gap-3 pe-4">
+                    <div class="emp-avatar emp-avatar-lg" id="perfilAvatar">?</div>
+                    <div>
+                        <h4 class="fw-bold mb-1 text-white" id="perfilNombre">—</h4>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="small opacity-75 text-white" id="perfilPuesto">—</span>
+                            <span id="perfilEstadoBadge"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Acciones rápidas del perfil -->
+            <div class="p-3 border-bottom d-flex gap-2">
+                <button class="btn btn-sm btn-outline-primary flex-grow-1 fw-semibold"
+                        id="btnPerfilEditar" onclick="editarDesdePerfilActual()">
+                    <i class="bi bi-pencil me-1"></i>Editar
+                </button>
+                <button class="btn btn-sm btn-outline-danger flex-grow-1 fw-semibold"
+                        id="btnPerfilEliminar" onclick="eliminarDesdePerfilActual()">
+                    <i class="bi bi-trash me-1"></i>Eliminar
+                </button>
+            </div>
+
+            <!-- Cuerpo del perfil con secciones en acordeón -->
+            <div class="p-4">
+
+                <!-- 1. Información general -->
+                <div class="mb-4">
+                    <div class="perfil-section mb-3">
+                        <h6 class="fw-bold text-dark mb-0">Información General</h6>
+                    </div>
+                    <div class="bg-light rounded-3 p-3">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="small text-muted fw-semibold text-uppercase" style="font-size: 0.68rem; letter-spacing: 0.5px;">Nombre</div>
+                                <div class="fw-semibold text-dark" id="perfilInfoNombre">—</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="small text-muted fw-semibold text-uppercase" style="font-size: 0.68rem; letter-spacing: 0.5px;">Puesto</div>
+                                <div class="fw-semibold text-dark" id="perfilInfoPuesto">—</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="small text-muted fw-semibold text-uppercase" style="font-size: 0.68rem; letter-spacing: 0.5px;">Teléfono</div>
+                                <div class="fw-semibold text-dark" id="perfilInfoTelefono">—</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="small text-muted fw-semibold text-uppercase" style="font-size: 0.68rem; letter-spacing: 0.5px;">Estado</div>
+                                <div id="perfilInfoEstado">—</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Unidades asignadas -->
+                <div class="mb-4">
+                    <div class="perfil-section mb-3">
+                        <h6 class="fw-bold text-dark mb-0">
+                            Unidades Asignadas
+                            <span class="badge ms-1" style="background:#f1f5f9; color:#64748b; font-size:0.7rem;" id="badgeUnidades">0</span>
+                        </h6>
+                    </div>
+                    <div id="perfilUnidades">
+                        <div class="text-muted small">Sin unidades asignadas.</div>
+                    </div>
+                </div>
+
+                <!-- 3. Herramientas asignadas -->
+                <div class="mb-4">
+                    <div class="perfil-section mb-3">
+                        <h6 class="fw-bold text-dark mb-0">
+                            Herramientas Asignadas
+                            <span class="badge ms-1" style="background:#f1f5f9; color:#64748b; font-size:0.7rem;" id="badgeHerramientas">0</span>
+                        </h6>
+                    </div>
+                    <div id="perfilHerramientas">
+                        <div class="d-flex justify-content-center py-3">
+                            <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Historial de préstamos -->
+                <div class="mb-2">
+                    <div class="perfil-section mb-3">
+                        <h6 class="fw-bold text-dark mb-0">
+                            Historial de Préstamos
+                            <span class="badge ms-1" style="background:#f1f5f9; color:#64748b; font-size:0.7rem;" id="badgePrestamos">0</span>
+                        </h6>
+                    </div>
+                    <div id="perfilPrestamos">
+                        <div class="d-flex justify-content-center py-3">
+                            <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         FICHA LIGERA INTERACTIVA: Herramienta
+    ══════════════════════════════════════════════ -->
+    <div class="modal-overlay" id="fichaHerramientaModal">
+        <div class="modal-container" style="max-width: 520px; width: 95%;">
+            <div class="p-4 border-bottom d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #1e293b 0%, #334155 100%); border-radius: 12px 12px 0 0;">
+                <div class="d-flex align-items-center gap-3">
+                    <div style="width:36px;height:36px;background:rgba(255,255,255,0.1);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                        <i class="bi bi-tools text-white"></i>
+                    </div>
+                    <h5 class="mb-0 fw-bold text-white" style="font-size:1rem;">Gestión de Herramienta Asignada</h5>
+                </div>
+                <button class="btn-close btn-close-white shadow-none" onclick="EmpModule.cerrarFichaHerramienta()" aria-label="Cerrar"></button>
+            </div>
+            <div class="p-4" id="fichaHerramientaBody" style="max-height: 75vh; overflow-y: auto;">
+                <!-- Cargando -->
+                <div class="text-center py-5" id="fichaHerramientaLoading">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="text-muted small mt-2">Cargando información...</p>
+                </div>
+                <!-- Contenido -->
+                <div id="fichaHerramientaContent" style="display:none;">
+                    <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                        <div id="fh_foto_wrapper">
+                            <div class="ficha-foto-placeholder" id="fh_foto_placeholder"><i class="bi bi-tools text-muted" style="font-size:2rem;"></i></div>
+                            <img id="fh_foto" src="" alt="" class="ficha-photo d-none">
+                        </div>
+                        <div>
+                            <h6 class="mb-1 fw-bold fs-5" id="fh_nombre"></h6>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="badge bg-light text-dark border" id="fh_codigo" style="font-size:0.7rem;"></span>
+                                <span class="ficha-estado-badge" id="fh_estado_badge"></span>
+                            </div>
+                            <div class="text-muted small" style="font-size:0.75rem;"><i class="bi bi-building me-1"></i><span id="fh_centro"></span></div>
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6 ficha-field">
+                            <span class="ficha-label">Categoría</span>
+                            <span class="ficha-value" id="fh_categoria"></span>
+                        </div>
+                        <div class="col-6 ficha-field">
+                            <span class="ficha-label">Marca / Medida</span>
+                            <span class="ficha-value" id="fh_marca_medida"></span>
+                        </div>
+                        <div class="col-6 ficha-field">
+                            <span class="ficha-label">Responsable Actual</span>
+                            <span class="ficha-value text-primary font-weight-bold" id="fh_responsable"></span>
+                        </div>
+                        <div class="col-6 ficha-field">
+                            <span class="ficha-label">Fecha Asignación</span>
+                            <span class="ficha-value" id="fh_fecha_asignacion"></span>
+                        </div>
+                        <div class="col-12 ficha-field">
+                            <span class="ficha-label">Ubicación</span>
+                            <span class="ficha-value" id="fh_ubicacion"></span>
+                        </div>
+                        <div class="col-12 ficha-field" id="fh_desc_wrapper">
+                            <span class="ficha-label">Descripción</span>
+                            <p class="ficha-value text-muted small mb-0" id="fh_descripcion"></p>
+                        </div>
+                    </div>
+
+                    <!-- Botones de Acción Rápida -->
+                    <div class="mt-4 pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <a id="fh_action_ver" href="herramientas.html" target="_blank" class="btn btn-outline-primary btn-sm flex-fill">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>Ver Ficha Completa
+                        </a>
+                        <a id="fh_action_editar" href="#" target="_blank" class="btn btn-outline-success btn-sm flex-fill" style="display: none;">
+                            <i class="bi bi-pencil me-1"></i>Editar
+                        </a>
+                        <button id="fh_action_desasignar" type="button" class="btn btn-danger btn-sm flex-fill">
+                            <i class="bi bi-trash me-1"></i>Desasignar
+                        </button>
+                    </div>
+                </div>
+                <!-- Error -->
+                <div id="fichaHerramientaError" class="text-center py-4" style="display:none;">
+                    <i class="bi bi-exclamation-circle text-danger" style="font-size:2.5rem;"></i>
+                    <p class="text-muted mt-2 small" id="fh_error_msg">No se pudo cargar la información de la herramienta.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         FICHA LIGERA INTERACTIVA: Unidad
+    ══════════════════════════════════════════════ -->
+    <div class="modal-overlay" id="fichaUnidadModal">
+        <div class="modal-container" style="max-width: 520px; width: 95%;">
+            <div class="p-4 border-bottom d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #1e3a5f 0%, #1e5799 100%); border-radius: 12px 12px 0 0;">
+                <div class="d-flex align-items-center gap-3">
+                    <div style="width:36px;height:36px;background:rgba(255,255,255,0.1);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                        <i class="bi bi-truck text-white"></i>
+                    </div>
+                    <h5 class="mb-0 fw-bold text-white" style="font-size:1rem;">Gestión de Unidad Asignada</h5>
+                </div>
+                <button class="btn-close btn-close-white shadow-none" onclick="EmpModule.cerrarFichaUnidad()" aria-label="Cerrar"></button>
+            </div>
+            <div class="p-4" id="fichaUnidadBody" style="max-height: 75vh; overflow-y: auto;">
+                <!-- Cargando -->
+                <div class="text-center py-5" id="fichaUnidadLoading">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="text-muted small mt-2">Cargando información...</p>
+                </div>
+                <!-- Contenido -->
+                <div id="fichaUnidadContent" style="display:none;">
+                    <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                        <div id="fu_foto_wrapper">
+                            <div class="ficha-foto-placeholder" id="fu_foto_placeholder"><i class="bi bi-truck text-muted" style="font-size:2rem;"></i></div>
+                            <img id="fu_foto" src="" alt="" class="ficha-photo d-none">
+                        </div>
+                        <div>
+                            <h6 class="mb-1 fw-bold fs-5" id="fu_nombre"></h6>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="text-muted small" id="fu_numero_economico"></span>
+                                <span class="ficha-estado-badge" id="fu_estado_badge"></span>
+                            </div>
+                            <div class="text-muted small" style="font-size:0.75rem;"><i class="bi bi-building me-1"></i><span id="fu_centro"></span></div>
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6 ficha-field">
+                            <span class="ficha-label">Marca / Modelo</span>
+                            <span class="ficha-value" id="fu_marca_modelo"></span>
+                        </div>
+                        <div class="col-6 ficha-field">
+                            <span class="ficha-label">Tipo de Unidad</span>
+                            <span class="ficha-value" id="fu_tipo_unidad"></span>
+                        </div>
+                        <div class="col-6 ficha-field">
+                            <span class="ficha-label">Placas</span>
+                            <span class="ficha-value" id="fu_placas"></span>
+                        </div>
+                        <div class="col-6 ficha-field">
+                            <span class="ficha-label">Horas / Lectura</span>
+                            <span class="ficha-value" id="fu_horas"></span>
+                        </div>
+                        <div class="col-6 ficha-field">
+                            <span class="ficha-label">Asignada A</span>
+                            <span class="ficha-value text-primary font-weight-bold" id="fu_responsable"></span>
+                        </div>
+                        <div class="col-6 ficha-field">
+                            <span class="ficha-label">Fecha Asignación</span>
+                            <span class="ficha-value" id="fu_fecha_asignacion"></span>
+                        </div>
+                        <div class="col-12 ficha-field" id="fu_desc_wrapper">
+                            <span class="ficha-label">Descripción</span>
+                            <p class="ficha-value text-muted small mb-0" id="fu_descripcion"></p>
+                        </div>
+                    </div>
+
+                    <!-- Botones de Acción Rápida -->
+                    <div class="mt-4 pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <a id="fu_action_ver" href="unidades.html" target="_blank" class="btn btn-outline-primary btn-sm flex-fill">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>Ver Ficha Completa
+                        </a>
+                        <a id="fu_action_editar" href="#" target="_blank" class="btn btn-outline-success btn-sm flex-fill" style="display: none;">
+                            <i class="bi bi-pencil me-1"></i>Editar
+                        </a>
+                        <button id="fu_action_desasignar" type="button" class="btn btn-danger btn-sm flex-fill">
+                            <i class="bi bi-trash me-1"></i>Desasignar
+                        </button>
+                    </div>
+                </div>
+                <!-- Error -->
+                <div id="fichaUnidadError" class="text-center py-4" style="display:none;">
+                    <i class="bi bi-exclamation-circle text-danger" style="font-size:2.5rem;"></i>
+                    <p class="text-muted mt-2 small" id="fu_error_msg">No se pudo cargar la información de la unidad.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ════════════════════════════════════════════════════
+         SCRIPTS
+    ════════════════════════════════════════════════════ -->
+    <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/image_manager.js?v=1.5"></script>
+    <script src="assets/js/ui.js?v=9.5"></script>
+    <script src="assets/js/config.js?v=1.5"></script>
+    <script src="assets/js/api.js?v=3"></script>
+    <script src="assets/js/auth.js?v=3"></script>
+    <script src="assets/js/center-switcher.js?v=1"></script>
+    <script src="assets/js/notifications.js?v=10"></script>
+    <!-- unidades.js y herramientas.js ya no se cargan en empleados.html.
+         Las fichas ligeras usan endpoints propios optimizados. -->
+    <script src="assets/js/empleados.js?v=9.0"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            Auth.checkRoleAccess(['administrador', 'administrador_sistema', 'mecanico']);
+            EmpModule.init();
+
+            document.getElementById('btnLogout').addEventListener('click', (e) => {
+                e.preventDefault();
+                Auth.logout();
+            });
+        });
+    </script>
+</body>
+</html>

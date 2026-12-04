@@ -1,0 +1,96 @@
+# ============================================================
+# SIGMURH Web & Backend — .gitignore
+# ============================================================
+
+# --- Credenciales / Secretos (NUNCA versionar) ---
+.env
+.env.*
+!.env.example
+**/secrets.php
+**/secrets.local.php
+api/config/secrets.php
+api/config/secrets.local.php
+api/config/mongodb.php
+api/config/.env
+sigmurh_private/
+sigmurh_secrets/
+
+# --- Firebase / Cuentas de Servicio ---
+api/config/firebase-service-account.json
+api/config/*-service-account.json
+api/config/**/firebase*.json
+!api/config/firebase-service-account.example.json
+*firebase-service-account*.json
+!**/firebase-service-account.example.json
+firebase-config.json
+service-account*.json
+
+# --- Claves autogeneradas locales y Logs ---
+*.log
+*.key
+api/logs/*
+!api/logs/.htaccess
+!api/logs/index.html
+!api/logs/.gitkeep
+
+# --- Archivos subidos por usuarios / evidencias / APKs ---
+uploads/*
+!uploads/.htaccess
+!uploads/index.html
+uploads/apks/*
+!uploads/apks/.gitkeep
+uploads/centros/*
+!uploads/centros/.gitkeep
+uploads/empleados/*
+!uploads/empleados/.gitkeep
+uploads/evidencias/*
+!uploads/evidencias/.gitkeep
+uploads/herramientas/*
+!uploads/herramientas/.gitkeep
+uploads/refacciones/*
+!uploads/refacciones/.gitkeep
+uploads/unidades/*
+!uploads/unidades/.gitkeep
+uploads/usuarios/*
+!uploads/usuarios/.gitkeep
+
+api/uploads/*
+!api/uploads/.htaccess
+api/uploads/centros/*
+!api/uploads/centros/.gitkeep
+api/uploads/empleados/*
+!api/uploads/empleados/.gitkeep
+
+*.apk
+*.ipa
+*.aab
+*.zip
+*.tar.gz
+*.rar
+
+# --- Respaldos y archivos temporales ---
+backups/
+_backups_*/
+**/backups/*.sql
+*.sql.bak
+*.sql.old
+*.bak
+*.tmp
+*.temp
+*.cache
+.tmp
+
+# --- Dependencias ---
+vendor/
+composer.lock
+node_modules/
+package-lock.json
+
+# --- IDEs y Sistema Operativo ---
+.idea/
+.vscode/
+.agents/
+*.code-workspace
+Thumbs.db
+.DS_Store
+desktop.ini

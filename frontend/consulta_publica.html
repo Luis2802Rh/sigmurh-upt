@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta de Unidades - SIGMURH</title>
+    <!-- Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <img src="assets/img/logo.png" alt="Logo SIGMURH" class="logo">
+            SIGMURH
+        </div>
+        <div class="nav-menu show">
+            <a href="login.html" class="btn btn-outline" style="padding: 0.5rem 1rem;">Acceso Personal</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="mt-4 mb-4 text-center">
+            <h1>Consulta de Unidades</h1>
+            <p class="text-secondary">Busque una unidad para verificar su estado de manera rápida.</p>
+        </div>
+
+        <div class="search-container">
+            <input type="text" id="searchInput" class="form-control search-input" placeholder="Buscar por nombre, placas o No. económico..." autocomplete="off">
+        </div>
+
+        <div id="unidadesList" class="grid-cards">
+            <div class="card" id="initialState">
+                <div class="card-body text-center text-secondary">
+                    Escriba en el buscador para encontrar unidades.
+                </div>
+            </div>
+            <!-- Cards will be populated here by JS -->
+        </div>
+    </main>
+
+    <!-- Modal Form: Detail Unidad -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="detailTitle">Detalle de Unidad</h2>
+                <button class="modal-close" onclick="closeDetailModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="detailContent">
+                <!-- Content populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/ui.js"></script>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js?v=3"></script>
+    <script src="assets/js/consulta_publica.js"></script>
+</body>
+</html>
+

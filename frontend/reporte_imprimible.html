@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <title>Reporte Digital - SIGMURH</title>
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="assets/bootstrap-icons/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --tc-primary: #A93720;
+            --bs-body-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        body {
+            font-family: var(--bs-body-font-family);
+            color: #333;
+            background-color: #fff;
+        }
+
+        /* Print Specific Adjustments */
+        @media print {
+            body {
+                background-color: #fff;
+            }
+            .container {
+                max-width: 100% !important;
+                padding: 0 !important;
+            }
+            .table {
+                font-size: 0.85rem !important;
+            }
+            .badge {
+                border: 1px solid #ccc !important;
+                color: #000 !important;
+            }
+            /* Force exact colors to print */
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+
+        .report-header {
+            border-bottom: 4px solid var(--tc-primary);
+        }
+
+        .tc-text-primary {
+            color: var(--tc-primary);
+        }
+        
+        .tc-bg-primary {
+            background-color: var(--tc-primary);
+        }
+
+        .table > :not(caption) > * > * {
+            padding: 0.75rem;
+            vertical-align: middle;
+        }
+        
+        .table thead th {
+            background-color: #F8F9FA !important;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            color: #6B7280;
+            border-bottom: 2px solid #DEE2E6;
+        }
+        
+        .table tbody td {
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- Print Action Button (Hidden on Print) -->
+    <div class="d-print-none bg-light border-bottom p-3 mb-4 text-end sticky-top shadow-sm">
+        <div class="container">
+            <button onclick="window.print()" class="btn text-white fw-bold shadow-sm" style="background-color: var(--tc-primary);">
+                <i class="bi bi-printer-fill me-2"></i> Imprimir o Guardar PDF
+            </button>
+            <button onclick="window.close()" class="btn btn-outline-secondary ms-2 fw-bold">
+                Cerrar
+            </button>
+        </div>
+    </div>
+
+    <div class="container pb-5">
+        
+        <!-- Header Section -->
+        <div class="row report-header pb-4 mb-4 align-items-center">
+            <div class="col-sm-7 d-flex align-items-center gap-3">
+                <img src="assets/img/logo_interno.png" alt="SIGMURH" style="height: 60px; object-fit: contain;" id="reportLogo">
+                <div>
+                    <h2 class="mb-0 fw-bold tc-text-primary" style="letter-spacing: -0.5px;">SIGMURH</h2>
+                    <h6 class="text-muted text-uppercase mb-0" style="letter-spacing: 1px; font-size: 0.8rem;">SIGMURH</h6>
+                </div>
+            </div>
+            <div class="col-sm-5 text-sm-end mt-3 mt-sm-0">
+                <h4 id="reportTitle" class="fw-bold text-dark mb-1">Reporte Digital</h4>
+                <div id="reportDates" class="fw-semibold text-secondary mb-1">Rango de fechas</div>
+                <div class="text-muted small">Generado el: <span id="genDate" class="fw-medium"></span></div>
+            </div>
+        </div>
+
+        <!-- Content Section -->
+        <div id="reportContent" class="mb-5">
+            <!-- Data tables go here -->
+            <div class="text-center p-5 text-muted">
+                <div class="spinner-border text-secondary mb-3" role="status"></div>
+                <p>Generando reporte...</p>
+            </div>
+        </div>
+
+        <!-- Footer Section -->
+        <div class="text-center pt-4 border-top">
+            <p class="text-muted small mb-0">
+                Este documento es un reporte digital generado automáticamente por el SIGMURH.
+            </p>
+            <p class="text-muted" style="font-size: 0.7rem;">
+                Documento de control interno.
+            </p>
+        </div>
+
+    </div>
+
+    <script>
+        const esc = (v) => {
+            if (v === null || v === undefined) return '';
+            return String(v)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        };
+
+        function initReport(tipo, data, inicio, fin) {
+            const titles = {
+                'mantenimientos': 'Reporte de Mantenimientos Realizados',
+                'refacciones': 'Reporte de Movimientos de Refacciones',
+                'herramientas': 'Reporte de Préstamos de Herramientas',
+                'historial_general': 'Historial General de Actividades'
+            };
+
+            document.getElementById('reportTitle').textContent = titles[tipo] || 'Reporte Operativo';
+            document.getElementById('reportDates').innerHTML = `<i class="bi bi-calendar-range me-2"></i>Periodo: ${esc(inicio)} al ${esc(fin)}`;
+            document.getElementById('genDate').textContent = new Date().toLocaleString();
+            document.title = `${titles[tipo]} - ${inicio}_${fin}`;
+
+            renderContent(tipo, data);
+        }
+
+        function renderContent(tipo, data) {
+            const container = document.getElementById('reportContent');
+            if (!data || data.length === 0) {
+                container.innerHTML = `
+                    <div class="alert alert-light border text-center p-5 rounded-4">
+                        <i class="bi bi-inbox text-muted display-4 d-block mb-3 opacity-50"></i>
+                        <h5 class="fw-bold text-dark">No hay datos</h5>
+                        <p class="text-muted mb-0">No se encontraron registros en el periodo seleccionado.</p>
+                    </div>`;
+                return;
+            }
+
+            let html = '<div class="table-responsive"><table class="table table-bordered table-striped table-hover mb-0"><thead><tr>';
+            
+            if (tipo === 'mantenimientos') {
+                html += '<th>Fecha</th><th>Unidad</th><th>Tipo</th><th>Concepto</th><th>Responsable</th><th class="text-end">Costos</th></tr></thead><tbody>';
+                data.forEach(item => {
+                    html += `<tr>
+                        <td class="text-nowrap">${esc(item.fecha_servicio)}</td>
+                        <td><span class="badge bg-light text-dark border mb-1">${esc(item.numero_economico || 'N/A')}</span><br><span class="fw-medium">${esc(item.nombre_unidad)}</span></td>
+                        <td><span class="badge" style="background-color: rgba(169, 55, 32, 0.1); color: var(--tc-primary);">${esc(String(item.tipo_mantenimiento || '').toUpperCase())}</span></td>
+                        <td>${esc(item.concepto)}</td>
+                        <td>${item.responsable_nombre ? esc(item.responsable_nombre) : '<span class="text-muted">N/D</span>'}</td>
+                        <td class="text-end fw-bold">Total: $${parseFloat(item.costo_total || 0).toLocaleString()}</td>
+                    </tr>`;
+                });
+            } else if (tipo === 'refacciones') {
+                html += '<th>Fecha</th><th>Refacción</th><th>Movimiento</th><th>Cant.</th><th>Motivo / Unidad</th><th>Responsable</th></tr></thead><tbody>';
+                data.forEach(item => {
+                    const isSalida = item.tipo_movimiento === 'salida';
+                    const movBadge = isSalida ? '<span class="badge bg-danger">SALIDA</span>' : '<span class="badge bg-success">ENTRADA</span>';
+html += `<tr>
+                        <td class="text-nowrap">${esc(item.fecha_movimiento)}</td>
+                        <td><span class="badge bg-light text-dark border mb-1">NP: ${esc(item.numero_parte || 'N/A')}</span><br><span class="fw-medium tc-text-primary">${esc(item.refaccion_nombre)}</span></td>
+                        <td>${movBadge}</td>
+                        <td class="fs-6 fw-bold text-center">${esc(item.cantidad)}</td>
+                        <td>${esc(item.motivo || '-')}${item.nombre_unidad ? `<br><small class="text-muted"><i class="bi bi-truck me-1"></i>Unidad: ${esc(item.nombre_unidad)}</small>` : ''}</td>
+                        <td>${item.usuario_nombre ? esc(item.usuario_nombre) : '<span class="text-muted">N/D</span>'}</td>
+                    </tr>`;
+                });
+            } else if (tipo === 'herramientas') {
+                html += '<th>Fecha Préstamo</th><th>Devolución</th><th>Herramienta</th><th>Solicitante (Emp)</th><th>Autorizó</th></tr></thead><tbody>';
+                data.forEach(item => {
+                    const devuelta = item.fecha_devolucion ? esc(item.fecha_devolucion) : '<span class="badge bg-warning text-dark border"><i class="bi bi-clock-history me-1"></i> Pendiente</span>';
+                    html += `<tr>
+                        <td class="text-nowrap">${esc(item.fecha_prestamo)}</td>
+                        <td class="text-nowrap">${devuelta}</td>
+                        <td><span class="badge bg-light text-dark border mb-1">COD: ${esc(item.herramienta_codigo || 'N/A')}</span><br><span class="fw-medium" style="color: #6f42c1;">${esc(item.herramienta_nombre)}</span></td>
+                        <td><i class="bi bi-person-badge me-1 text-muted"></i> ${esc(item.empleado_nombre || 'N/D')}</td>
+                        <td>${item.usuario_entrega_nombre ? esc(item.usuario_entrega_nombre) : '<span class="text-muted">N/D</span>'}</td>
+                    </tr>`;
+                });
+            } else if (tipo === 'historial_general') {
+                html += '<th>Fecha</th><th>Evento</th><th>Descripción</th><th>Usuario</th></tr></thead><tbody>';
+                data.forEach(item => {
+                    html += `<tr>
+                        <td class="text-nowrap">${esc(item.fecha)}</td>
+                        <td><span class="badge bg-secondary">${esc(String(item.tipo_evento || '').toUpperCase())}</span></td>
+                        <td>${esc(item.descripcion)}</td>
+                        <td><i class="bi bi-person-circle me-1 text-muted"></i> ${esc(item.usuario || 'N/D')}</td>
+                    </tr>`;
+                });
+            }
+
+            html += '</tbody></table></div>';
+            container.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
+

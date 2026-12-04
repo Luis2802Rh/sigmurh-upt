@@ -1,0 +1,23 @@
+{
+    "name": "sigmurh/sigmurh-web",
+    "description": "Backend REST y Plataforma Web SIGMURH (PHP >= 7.4 / 8.x + MySQL/MariaDB)",
+    "type": "project",
+    "private": true,
+    "require": {
+        "php": ">=7.4",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*",
+        "ext-curl": "*",
+        "ext-openssl": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*"
+    },
+    "suggest": {
+        "ext-mongodb": "Opcional: habilita escritura directa a MongoDB Atlas",
+        "mongodb/mongodb": "Opcional: driver oficial de Composer para integración documental híbrida"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}

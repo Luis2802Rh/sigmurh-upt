@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta Pública - SIGMURH</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="assets/bootstrap-icons/bootstrap-icons.css">
+
+    <!-- Custom Theme & Structural Styles for Bootstrap -->
+    <style>
+        :root {
+            /* SIGMURH Theme Variables */
+            --tc-primary: #A93720;
+            --tc-primary-hover: #832A1B;
+            --tc-header: #7E2819;
+            --tc-accent: #009D85;
+            --tc-bg-light: #F8F9FA;
+            --tc-bg-form: #F3F3F3;
+            --tc-border: #E5E7EB;
+
+            /* Overriding Bootstrap Variables where applicable via standard CSS */
+            --bs-body-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --bs-body-bg: var(--tc-bg-light);
+        }
+
+        body {
+            font-family: var(--bs-body-font-family);
+            background-color: var(--bs-body-bg);
+            color: #333;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Minimalist & Industrial Base */
+        .btn {
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            border-radius: 6px;
+            padding: 0.6rem 1.2rem;
+            box-shadow: none !important;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--tc-primary);
+            border-color: var(--tc-primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover,
+        .btn-primary:focus {
+            background-color: var(--tc-primary-hover) !important;
+            border-color: var(--tc-primary-hover) !important;
+        }
+
+        .btn-outline-primary {
+            color: var(--tc-primary);
+            border-color: var(--tc-primary);
+        }
+
+        .btn-outline-primary:hover,
+        .btn-outline-primary.active {
+            background-color: var(--tc-primary);
+            color: #fff;
+        }
+
+        /* Modern Form Inputs */
+        .form-control {
+            border-radius: 6px;
+            border: 1px solid var(--tc-border);
+            padding: 0.8rem 1.2rem;
+            background-color: #fff;
+            box-shadow: none !important;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--tc-primary);
+            box-shadow: 0 0 0 3px rgba(169, 55, 32, 0.1) !important;
+        }
+
+        /* Hero Section */
+        .search-hero {
+            background-color: #fff;
+            background-image: radial-gradient(#E5E7EB 0.5px, transparent 0.5px);
+            background-size: 20px 20px;
+            border-bottom: 1px solid var(--tc-border);
+            padding: 6rem 0 4rem 0;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .search-hero::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 100px;
+            background: linear-gradient(to top, var(--tc-bg-light), transparent);
+            pointer-events: none;
+        }
+
+        /* Card Styles */
+        .card {
+            border: 1px solid var(--tc-border);
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            background-color: #fff;
+        }
+
+        .card.hoverable:hover {
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+            cursor: pointer;
+        }
+
+        /* Table Styles */
+        .table-responsive {
+            border: 1px solid var(--tc-border);
+            border-radius: 8px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table th {
+            background-color: #F9FAFB;
+            color: #6B7280;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+            border-bottom: 1px solid var(--tc-border);
+            padding: 1rem;
+        }
+
+        .table td {
+            padding: 1rem;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--tc-border);
+            color: #374151;
+        }
+
+        /* Result Types Borders */
+        .border-type-unidad {
+            border-left: 4px solid var(--tc-primary) !important;
+        }
+
+        .border-type-refaccion {
+            border-left: 4px solid var(--tc-accent) !important;
+        }
+
+        .border-type-herramienta {
+            border-left: 4px solid #6f42c1 !important;
+        }
+
+        .border-type-mantenimiento {
+            border-left: 4px solid #f59e0b !important;
+        }
+
+        /* Badges */
+        .badge {
+            font-weight: 600;
+            padding: 0.4em 0.8em;
+            border-radius: 6px;
+            letter-spacing: 0.3px;
+        }
+
+        .bg-unidad {
+            background-color: rgba(169, 55, 32, 0.1);
+            color: var(--tc-primary);
+        }
+
+        .bg-refaccion {
+            background-color: rgba(0, 157, 133, 0.1);
+            color: var(--tc-accent);
+        }
+
+        .bg-herramienta {
+            background-color: rgba(111, 66, 193, 0.1);
+            color: #6f42c1;
+        }
+
+        .bg-mantenimiento {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: #d97706;
+        }
+
+        /* Detail Items */
+        .detail-item-label {
+            font-size: 0.75rem;
+            color: #6B7280;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-item-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .detail-card-bg {
+            background-color: #F9FAFB;
+            border: 1px solid var(--tc-border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            height: 100%;
+            transition: all 0.2s;
+        }
+
+        /* Footer */
+        .public-footer {
+            background-color: #fff;
+            border-top: 1px solid var(--tc-border);
+            padding: 3rem 0;
+            margin-top: 5rem;
+            color: #6B7280;
+        }
+
+        /* Quick Access */
+        .quick-access-card {
+            background: #fff;
+            border-radius: 16px;
+            border: 1px solid var(--tc-border);
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            height: 100%;
+        }
+
+        .quick-access-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--tc-primary);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        .quick-access-icon {
+            width: 56px;
+            height: 56px;
+            background: var(--tc-bg-light);
+            color: var(--tc-primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin: 0 auto 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .quick-access-card:hover .quick-access-icon {
+            background: var(--tc-primary);
+            color: #fff;
+        }
+
+        /* Empty State */
+        .empty-state {
+            padding: 4rem 2rem;
+            text-align: center;
+            background: #fff;
+            border-radius: 8px;
+            border: 1px dashed #D1D5DB;
+        }
+
+        /* Header Top Actions */
+        .public-header {
+            position: absolute;
+            top: 0;
+            right: 0;
+            padding: 1rem 2rem;
+            z-index: 100; /* Higher z-index for the auth button */
+            pointer-events: none; /* Don't block elements below */
+        }
+
+        .public-header .btn {
+            pointer-events: auto; /* Re-enable clicks for the button itself */
+        }
+
+        .result-image {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            background: #F9FAFB;
+            border-radius: 6px;
+            border: 1px solid var(--tc-border);
+        }
+
+        /* Custom Styles for Form Select & Collapsible Panel */
+        .form-select {
+            border-radius: 6px;
+            border: 1px solid var(--tc-border);
+            padding: 0.5rem 1rem;
+            background-color: #fff;
+            box-shadow: none !important;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-select:focus {
+            border-color: var(--tc-primary);
+            box-shadow: 0 0 0 3px rgba(169, 55, 32, 0.1) !important;
+        }
+
+        #advancedFiltersPanel {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Selector visual de centros públicos */
+        #centroPublicoDropdown {
+            pointer-events: auto;
+        }
+
+        .centro-option {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            width: 100%;
+            text-align: left;
+            border: 0;
+            background: none;
+            padding: 0.6rem 1rem;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .centro-option:hover {
+            background-color: #F3F4F6;
+        }
+
+        .centro-option.is-active {
+            background-color: rgba(169, 55, 32, 0.07);
+        }
+
+        .centro-thumb {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: #F3F4F6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--tc-border);
+        }
+
+        .centro-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .centro-thumb-circle {
+            width: 100% !important;
+            height: 100% !important;
+            border-radius: 50% !important;
+            border: 0 !important;
+            background: #fff;
+        }
+
+        .centro-thumb-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .centro-option .centro-name {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #111827;
+            line-height: 1.2;
+        }
+
+        .centro-option .centro-dir {
+            font-size: 0.72rem;
+            color: #6B7280;
+            margin-top: 1px;
+            line-height: 1.2;
+        }
+
+        @media (max-width: 575.98px) {
+            .public-header {
+                gap: 0.5rem;
+            }
+
+            #centroPublicoBtn {
+                max-width: 200px;
+            }
+
+            #centroPublicoBtn .text-truncate {
+                max-width: 110px;
+            }
+        }
+
+        /* En vista móvil, ocultar el selector de centro al entrar en una
+           información seleccionada (detalle). En escritorio siempre visible. */
+        @media (max-width: 767.98px) {
+            body.detail-open #centroPublicoSelector {
+                display: none !important;
+            }
+
+            /* Al ocultar el selector en móvil, el botón Acceder queda siempre
+               anclado al lado derecho. */
+            body.detail-open .public-header {
+                justify-content: flex-end !important;
+            }
+        }
+    </style>
+    <!-- Original Styles (Included as fallback, though structural styles above take precedence) -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+
+<body>
+    <!-- Top Action Bar -->
+    <div class="public-header d-flex justify-content-between align-items-center w-100 px-3 px-md-4 pt-3">
+        <!-- Selector de Centro de Información PÚBLICO -->
+        <div id="centroPublicoSelector" class="position-relative d-flex align-items-center">
+            <button id="centroPublicoBtn" type="button" class="btn bg-white text-dark shadow-sm rounded-pill px-3 py-1 d-inline-flex align-items-center gap-2" style="border: 1px solid var(--tc-border); cursor: pointer; max-width: 320px;">
+                <span id="centroPublicoThumb" class="flex-shrink-0" style="width: 28px; height: 28px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #F3F4F6;"><i class="bi bi-building" style="color: #6B7280;"></i></span>
+                <span id="centroPublicoLabel" class="text-truncate fw-semibold small" style="max-width: 210px;">Cargando centros...</span>
+                <i class="bi bi-chevron-down small text-muted flex-shrink-0"></i>
+            </button>
+
+            <!-- Lista desplegable de centros con imagen -->
+            <div id="centroPublicoDropdown" class="shadow rounded-3 border mt-1" style="display: none; position: absolute; top: 100%; left: 0; z-index: 1050; min-width: 320px; max-height: 400px; overflow-y: auto; background: #fff;">
+                <div class="p-3 border-bottom bg-light rounded-top">
+                    <div class="fw-bold text-dark small mb-1"><i class="bi bi-buildings me-1 text-primary"></i>Centro de Información Pública</div>
+                    <div class="small text-muted">Selecciona el centro que deseas consultar</div>
+                </div>
+                <div id="centroPublicoList" class="py-1">
+                    <div class="px-3 py-3 text-muted small text-center">
+                        <div class="spinner-border spinner-border-sm text-primary me-2 align-middle" role="status"></div>
+                        Cargando centros...
+                    </div>
+                </div>
+            </div>
+        </div>
+        <a href="#" id="authBtn" class="btn btn-primary shadow-sm rounded-pill px-3 py-1 d-inline-flex align-items-center gap-1" title="Acceder"><i
+                class="bi bi-box-arrow-in-right"></i><span class="d-none d-sm-inline ms-1">Acceder</span></a>
+    </div>
+
+    <!-- Search Hero Section -->
+    <section class="search-hero">
+        <div class="container">
+            <div class="text-center mb-4 mb-md-5">
+                <img src="assets/img/logo.png" alt="SIGMURH Logo" class="img-fluid hero-logo" style="max-height: 80px;">
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-8 col-md-10">
+                    <form id="searchForm" onsubmit="event.preventDefault(); triggerSearch();" class="mb-3">
+                        <div class="input-group input-group-lg shadow-sm"
+                            style="border-radius: 50px; overflow: hidden; border: 1px solid var(--tc-border); background-color: #fff; display: flex; align-items: center; flex-wrap: nowrap; width: 100%;">
+                            <button type="button" class="btn btn-link text-muted border-0 ps-3 pe-2 flex-shrink-0 d-flex align-items-center justify-content-center" id="toggleFiltersBtn" title="Filtros avanzados" style="box-shadow: none; text-decoration: none; min-width: 44px; min-height: 44px; flex: 0 0 auto;">
+                                <i class="bi bi-sliders fs-5"></i>
+                            </button>
+                            <input type="text" id="searchInput" class="form-control border-0 ps-2"
+                                style="box-shadow: none; background-color: transparent; width: 100%; flex: 1 1 0%; min-width: 0;"
+                                placeholder="Buscar unidades, refacciones, herramientas...">
+                            <span class="input-group-text bg-transparent border-0 text-muted pe-3 flex-shrink-0" style="flex: 0 0 auto;"><i
+                                    class="bi bi-search"></i></span>
+                        </div>
+                    </form>
+
+                    <!-- Advanced Filters Panel (Collapsible) -->
+                    <div id="advancedFiltersPanel" class="card shadow-sm border border-light p-3 mb-4 d-none" style="border-radius: 12px; transition: all 0.3s ease;">
+                        <h6 class="fw-bold mb-3 text-dark d-flex align-items-center">
+                            <i class="bi bi-filter-left me-2 text-primary"></i> Filtros de búsqueda
+                        </h6>
+                        <div class="row g-3" id="filtersRow">
+                            <!-- Filtro de Unidades -->
+                            <div class="col-md-3" id="filtroUnidadesContainer">
+                                <label for="filterEstadoUnidad" class="form-label small fw-semibold text-muted">Estado de Unidad</label>
+                                <select id="filterEstadoUnidad" class="form-select form-select-sm">
+                                    <option value="">Cualquier estado</option>
+                                    <option value="activa">Activa</option>
+                                    <option value="inactiva">Inactiva</option>
+                                    <option value="en_mantenimiento">En mantenimiento</option>
+                                    <option value="fuera_servicio">Fuera de servicio</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Filtro de Herramientas - Estado -->
+                            <div class="col-md-3" id="filtroHerramientasEstadoContainer">
+                                <label for="filterEstadoHerramienta" class="form-label small fw-semibold text-muted">Estado de Herramienta</label>
+                                <select id="filterEstadoHerramienta" class="form-select form-select-sm">
+                                    <option value="">Cualquier estado</option>
+                                    <option value="disponible">Disponible</option>
+                                    <option value="prestada">Prestada</option>
+                                    <option value="mantenimiento">En mantenimiento</option>
+                                </select>
+                            </div>
+
+                            <!-- Filtro de Herramientas - Categoría -->
+                            <div class="col-md-3" id="filtroHerramientasCategoriaContainer">
+                                <label for="filterCategoriaHerramienta" class="form-label small fw-semibold text-muted">Categoría de Herramienta</label>
+                                <select id="filterCategoriaHerramienta" class="form-select form-select-sm">
+                                    <option value="">Todas las categorías</option>
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+
+                            <!-- Filtro de Refacciones - Stock -->
+                            <div class="col-md-3" id="filtroRefaccionesContainer">
+                                <label for="filterStockRefaccion" class="form-label small fw-semibold text-muted">Disponibilidad / Stock</label>
+                                <select id="filterStockRefaccion" class="form-select form-select-sm">
+                                    <option value="">Cualquier stock</option>
+                                    <option value="normal">Stock Normal</option>
+                                    <option value="bajo">Stock Bajo (Crítico)</option>
+                                    <option value="agotado">Sin stock (Agotado)</option>
+                                </select>
+                            </div>
+
+                            <!-- Filtro de Mantenimientos - Tipo -->
+                            <div class="col-md-3" id="filtroMantenimientosContainer">
+                                <label for="filterTipoMantenimiento" class="form-label small fw-semibold text-muted">Tipo de Mantenimiento</label>
+                                <select id="filterTipoMantenimiento" class="form-select form-select-sm">
+                                    <option value="">Cualquier tipo</option>
+                                    <option value="preventivo">Preventivo</option>
+                                    <option value="correctivo">Correctivo</option>
+                                </select>
+                            </div>
+
+                            <!-- Mensaje de no filtros -->
+                            <div class="col-12 text-center py-2 text-muted small d-none" id="noFiltersNotice">
+                                <i class="bi bi-info-circle me-1"></i> No hay filtros adicionales para esta categoría de búsqueda.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-center gap-2" id="filtersContainer">
+                        <button type="button" class="btn btn-primary rounded-pill px-4" data-type="todo">Todo</button>
+                        <button type="button" class="btn btn-outline-secondary rounded-pill px-3 bg-white"
+                            data-type="unidades">Unidades</button>
+                        <button type="button" class="btn btn-outline-secondary rounded-pill px-3 bg-white"
+                            data-type="refacciones">Refacciones</button>
+                        <button type="button" class="btn btn-outline-secondary rounded-pill px-3 bg-white"
+                            data-type="herramientas">Herramientas</button>
+                        <button type="button" class="btn btn-outline-secondary rounded-pill px-3 bg-white"
+                            data-type="mantenimientos">Mantenimientos</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <main class="container mb-5 pb-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div id="loadingIndicator" class="empty-state shadow-sm" style="display: none; border-style: solid;">
+                    <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
+                        <span class="visually-hidden">Buscando...</span>
+                    </div>
+                    <h5 class="text-muted fw-normal">Buscando información...</h5>
+                </div>
+
+                <div id="resultsList">
+                    <!-- Results populated by JS -->
+                </div>
+
+                <!-- Estado Inicial (Se oculta al buscar) -->
+                <div id="initialState">
+                    <!-- Banner amigable de inicio de sesión requerido si no hay sesión activa -->
+                    <div id="authNoticeBanner" class="alert alert-warning border-0 shadow-sm align-items-center justify-content-between flex-wrap gap-3 p-3 p-md-4 mb-4 rounded-3 text-start d-none" style="display: none !important; background-color: #FFFBEB; border-left: 5px solid #D97706 !important;">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="d-inline-flex align-items-center justify-content-center bg-warning bg-opacity-25 rounded-circle p-2 flex-shrink-0" style="width: 48px; height: 48px;">
+                                <i class="bi bi-shield-lock-fill text-warning fs-4"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold text-dark mb-1">Se requiere iniciar sesión para acceder a la información</h6>
+                                <p class="text-muted small mb-0">Para consultar unidades, refacciones, herramientas y mantenimientos, ingresa con tu cuenta al sistema.</p>
+                            </div>
+                        </div>
+                        <a href="login.html" class="btn btn-primary rounded-pill px-4 py-2 shadow-sm d-inline-flex align-items-center gap-2 fw-semibold">
+                            <i class="bi bi-box-arrow-in-right"></i>
+                            <span>Iniciar Sesión</span>
+                        </a>
+                    </div>
+
+                    <div class="empty-state shadow-sm mb-5" style="border-style: solid;">
+                        <i class="bi bi-search display-1 text-muted mb-3 opacity-25 d-block"></i>
+                        <h4 class="fw-bold text-dark">Consulta Pública SIGMURH</h4>
+                        <p class="text-muted mb-0">Escriba para localizar unidades, verificar mantenimientos o consultar existencias.</p>
+                    </div>
+
+                    <div class="row g-4 mb-5">
+                        <div class="col-md-4">
+                            <div class="quick-access-card" onclick="setSearchFilter('unidades')">
+                                <div class="quick-access-icon"><i class="bi bi-truck"></i></div>
+                                <h6 class="fw-bold text-dark">Unidades</h6>
+                                <p class="small text-muted mb-0">Estado de flota y placas</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="quick-access-card" onclick="setSearchFilter('refacciones')">
+                                <div class="quick-access-icon"><i class="bi bi-box-seam"></i></div>
+                                <h6 class="fw-bold text-dark">Inventario</h6>
+                                <p class="small text-muted mb-0">Disponibilidad de piezas</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="quick-access-card" onclick="setSearchFilter('mantenimientos')">
+                                <div class="quick-access-icon"><i class="bi bi-tools"></i></div>
+                                <h6 class="fw-bold text-dark">Servicios</h6>
+                                <p class="small text-muted mb-0">Historial preventivo</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Promo App Móvil -->
+                    <div class="mt-4 mt-md-5 p-3 p-sm-4 p-md-5 rounded-4 border-0 shadow-lg text-white d-flex align-items-center justify-content-between flex-wrap gap-3 gap-md-4" 
+                         style="background: linear-gradient(135deg, #111827 0%, #1F2937 100%); position: relative; overflow: hidden;">
+                        <div style="position: absolute; top: -20px; right: -20px; opacity: 0.1; font-size: 15rem; transform: rotate(15deg); pointer-events: none;">
+                            <i class="bi bi-phone"></i>
+                        </div>
+                        <div class="d-flex align-items-center gap-3 gap-md-4" style="position: relative; z-index: 1;">
+                            <div class="bg-white bg-opacity-10 p-2.5 p-sm-3 rounded-4 border border-white border-opacity-10 shadow-sm flex-shrink-0">
+                                <i class="bi bi-phone-vibrate fs-2 fs-sm-1 text-primary"></i>
+                            </div>
+                            <div>
+                                <h4 class="fw-bold mb-1 fs-5 fs-sm-4">SIGMURH Mobile</h4>
+                                <p class="mb-0 opacity-75 fs-6">Lleva el control de mantenimiento en la palma de tu mano.</p>
+                                <div class="mt-2 small text-primary fw-bold" id="appVersionStatus">Próximamente disponible para dispositivos Android</div>
+                            </div>
+                        </div>
+                        <button id="btnDownloadAPK" class="btn btn-primary rounded-pill px-4 px-md-5 py-2.5 py-md-3 fw-bold shadow-lg w-100 w-md-auto" style="position: relative; z-index: 1; display: none;">
+                            <i class="bi bi-download me-2"></i> Descargar Aplicación
+                        </button>
+                    </div>
+                </div>
+
+                <div id="detailView" style="display: none;"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="public-footer">
+        <div class="container text-center">
+            <img src="assets/img/logo.png" alt="Logo SIGMURH" style="height: 40px; filter: grayscale(1); opacity: 0.5; margin-bottom: 1.5rem;">
+            <div class="fw-bold text-dark mb-1">SIGMURH</div>
+            <div class="small mb-4">Sistema para la Gestión de Mantenimiento de Unidades, Refacciones y Herramientas</div>
+            <p class="small mb-0">&copy; 2026 SIGMURH. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/ui.js"></script>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js?v=3"></script>
+    <script src="assets/js/auth.js?v=3"></script>
+    <script>
+        let currentType = 'todo';
+        const esc = (v) => UI.escapeHtml(v);
+
+        function syncAuthUI() {
+            const isAuth = (typeof Auth !== 'undefined' && typeof Auth.isAuthenticated === 'function')
+                ? Auth.isAuthenticated()
+                : (!!localStorage.getItem('token') && localStorage.getItem('token') !== 'null' && localStorage.getItem('token') !== 'undefined');
+            const authBtn = document.getElementById('authBtn');
+            const authNoticeBanner = document.getElementById('authNoticeBanner');
+
+            if (isAuth) {
+                if (authBtn) {
+                    authBtn.innerHTML = '<i class="bi bi-grid-1x2-fill"></i><span class="d-none d-sm-inline ms-1">Ir al Panel</span>';
+                    authBtn.href = 'dashboard.html';
+                    authBtn.title = 'Ir al Panel de Control';
+                    authBtn.className = 'btn btn-primary shadow-sm rounded-pill px-3 py-1 d-inline-flex align-items-center';
+                }
+                if (authNoticeBanner) {
+                    authNoticeBanner.classList.add('d-none');
+                    authNoticeBanner.classList.remove('d-flex');
+                    authNoticeBanner.style.setProperty('display', 'none', 'important');
+                }
+            } else {
+                if (authBtn) {
+                    authBtn.innerHTML = '<i class="bi bi-box-arrow-in-right"></i><span class="d-none d-sm-inline ms-1">Acceder</span>';
+                    authBtn.href = 'login.html';
+                    authBtn.title = 'Acceder al sistema';
+                    authBtn.className = 'btn btn-primary shadow-sm rounded-pill px-3 py-1 d-inline-flex align-items-center';
+                }
+                if (authNoticeBanner) {
+                    authNoticeBanner.classList.remove('d-none');
+                    authNoticeBanner.classList.add('d-flex');
+                    authNoticeBanner.style.setProperty('display', 'flex', 'important');
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check auth state for button and banner
+            syncAuthUI();
+
+            // Filter binding (top level tabs)
+            const filters = document.querySelectorAll('#filtersContainer .btn');
+            filters.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    filters.forEach(f => {
+                        f.className = 'btn btn-outline-secondary rounded-pill px-3 bg-white';
+                    });
+                    e.target.className = 'btn btn-primary rounded-pill px-3 shadow-sm';
+                    currentType = e.target.getAttribute('data-type');
+                    updateFiltersVisibility();
+                    triggerSearch();
+                });
+            });
+
+            // Toggle filter drawer button
+            const toggleFiltersBtn = document.getElementById('toggleFiltersBtn');
+            const advancedFiltersPanel = document.getElementById('advancedFiltersPanel');
+            toggleFiltersBtn.addEventListener('click', () => {
+                advancedFiltersPanel.classList.toggle('d-none');
+            });
+
+            // Cargar Centros Operativos Públicos para el Selector
+            loadCentrosPublicos();
+
+            // Load tool categories
+            loadHerramientaCategorias();
+
+            // Bind change events to filters so they auto-search
+            document.getElementById('filterEstadoUnidad').addEventListener('change', triggerSearch);
+            document.getElementById('filterEstadoHerramienta').addEventListener('change', triggerSearch);
+            document.getElementById('filterCategoriaHerramienta').addEventListener('change', triggerSearch);
+            document.getElementById('filterStockRefaccion').addEventListener('change', triggerSearch);
+            document.getElementById('filterTipoMantenimiento').addEventListener('change', triggerSearch);
+
+            // App Version Check (Public)
+            API.getPublic('/app_movil/get_activa.php').then(res => {
+                if (res && res.success && res.data) {
+                    const btn = document.getElementById('btnDownloadAPK');
+                    const status = document.getElementById('appVersionStatus');
+                    if (btn) {
+                        btn.style.display = 'block';
+                        btn.onclick = () => {
+                            // Link to API base (handling the relative path from index.html)
+                            window.location.href = '../' + res.data.archivo_path;
+                        };
+                    }
+                    if (status) {
+                        status.innerHTML = `<span class="badge bg-primary me-2">v${esc(res.data.version)}</span> Disponible para Android`;
+                    }
+                }
+            }).catch(e => console.log("No active APK version found."));
+
+            // Search in Initial State function
+            window.setSearchFilter = (type) => {
+                const btn = document.querySelector(`[data-type="${type}"]`);
+                if (btn) btn.click();
+                document.getElementById('searchInput').focus();
+            };
+
+            // Input binding
+            let debounceTimer;
+            document.getElementById('searchInput').addEventListener('input', () => {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(triggerSearch, 1000); // 1000ms (1 segundo) debounce
+            });
+
+            // Initialize visibility of filters
+            updateFiltersVisibility();
+        });
+
+        // Carga de centros operativos públicos activos (Filtro Multi-Centro Público)
+        let currentPublicCentroId = null;
+        let currentPublicCentros = [];
+
+        // Miniatura de un centro (imagen o ícono si no tiene)
+        function centroThumbHtml(centro, circle) {
+            const extraStyle = circle ? 'border-radius:50%; border:0;' : '';
+            if (centro && centro.imagen) {
+                const url = (typeof getImageUrl === 'function')
+                    ? getImageUrl(centro.imagen)
+                    : (centro.imagen.startsWith('http') ? centro.imagen : '../' + centro.imagen);
+                const urlAttr = esc(String(url)).replace(/\\/g, '/');
+                return `<span class="centro-thumb" style="${esc(extraStyle)}"><img src="${urlAttr}" alt="" onerror="this.style.display='none'; this.parentNode.innerHTML='&lt;i class=&quot;bi bi-building&quot;&gt;&lt;/i&gt;'"></span>`;
+            }
+            return `<span class="centro-thumb" style="${esc(extraStyle)}"><i class="bi bi-building"></i></span>`;
+        }
+
+        async function loadCentrosPublicos() {
+            const dropdown = document.getElementById('centroPublicoDropdown');
+            const listEl = document.getElementById('centroPublicoList');
+            const thumbEl = document.getElementById('centroPublicoThumb');
+            const labelEl = document.getElementById('centroPublicoLabel');
+            const btn = document.getElementById('centroPublicoBtn');
+            if (!dropdown || !listEl) return;
+
+            // Abrir / cerrar lista
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+            });
+            document.addEventListener('click', (e) => {
+                const sel = document.getElementById('centroPublicoSelector');
+                if (sel && !sel.contains(e.target)) dropdown.style.display = 'none';
+            });
+
+            const renderToggle = (centro) => {
+                if (!centro) return;
+                if (labelEl) labelEl.textContent = centro.nombre || 'Centro';
+                if (thumbEl) thumbEl.innerHTML = centroThumbHtml(centro, true).replace('centro-thumb', 'centro-thumb centro-thumb-circle');
+            };
+
+            const renderList = (centros) => {
+                if (centros.length === 0) {
+                    listEl.innerHTML = '<div class="px-3 py-3 text-muted small text-center">Sin centros activos.</div>';
+                    return;
+                }
+                listEl.innerHTML = centros.map(c => {
+                    const isActive = String(c.id_centro) === String(currentPublicCentroId);
+                    const dir = c.direccion ? `<div class="centro-dir text-truncate">${esc(c.direccion)}</div>` : '';
+                    return `
+                        <button type="button" class="centro-option${isActive ? ' is-active' : ''}" data-id="${esc(c.id_centro)}">
+                            ${centroThumbHtml(c)}
+                            <span style="flex-grow: 1; min-width: 0;">
+                                <span class="centro-name d-block text-truncate">${esc(c.nombre || ('Centro ' + c.id_centro))}</span>
+                                ${dir}
+                            </span>
+                            ${isActive ? '<i class="bi bi-check-circle-fill text-success flex-shrink-0"></i>' : ''}
+                        </button>
+                    `;
+                }).join('');
+            };
+
+            try {
+                let response = await API.getPublic('/centros/publicos.php');
+                if (!response || !response.success) {
+                    response = await API.getPublic('/consulta_publica/centros.php');
+                }
+
+                if (response && response.success && Array.isArray(response.data)) {
+                    const centros = response.data;
+                    currentPublicCentros = centros;
+                    if (centros.length === 0) {
+                        renderList(centros);
+                        return;
+                    }
+
+                    // Validar parámetro URL ?id_centro=X
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const urlCentroId = urlParams.get('id_centro');
+                    const savedCentroId = localStorage.getItem('centro_publico');
+
+                    let activeTargetId = null;
+                    if (urlCentroId) {
+                        const foundInUrl = centros.find(c => String(c.id_centro) === String(urlCentroId));
+                        if (!foundInUrl) {
+                            if (typeof UI !== 'undefined' && UI.showToast) {
+                                UI.showToast('El Centro Operativo solicitado no existe o no está activo (404).', 'error');
+                            }
+                        } else {
+                            activeTargetId = String(foundInUrl.id_centro);
+                        }
+                    }
+
+                    // Si está autenticado y no vino id_centro en URL, sincronizar con el centro activo de su sesión
+                    if (!activeTargetId && typeof Auth !== 'undefined' && Auth.isAuthenticated()) {
+                        try {
+                            const activeRes = await API.get('/auth/actualizar_centro.php', { _silent: true });
+                            if (activeRes && activeRes.success && activeRes.data && activeRes.data.id_centro) {
+                                const foundInAuth = centros.find(c => String(c.id_centro) === String(activeRes.data.id_centro));
+                                if (foundInAuth) {
+                                    activeTargetId = String(foundInAuth.id_centro);
+                                    const u = Auth.getUser() || {};
+                                    u.id_centro_activo = Number(foundInAuth.id_centro);
+                                    u.nombre_centro = foundInAuth.nombre;
+                                    localStorage.setItem('usuario', JSON.stringify(u));
+                                }
+                            }
+                        } catch (errAuth) {
+                            const u = Auth.getUser() || {};
+                            const authCentroId = u.id_centro_activo || u.id_centro;
+                            if (authCentroId) {
+                                const foundInUser = centros.find(c => String(c.id_centro) === String(authCentroId));
+                                if (foundInUser) {
+                                    activeTargetId = String(foundInUser.id_centro);
+                                }
+                            }
+                        }
+                    }
+
+                    if (!activeTargetId && savedCentroId) {
+                        const foundInSaved = centros.find(c => String(c.id_centro) === String(savedCentroId));
+                        if (foundInSaved) {
+                            activeTargetId = String(foundInSaved.id_centro);
+                        }
+                    }
+
+                    if (!activeTargetId && centros.length > 0) {
+                        activeTargetId = String(centros[0].id_centro);
+                    }
+
+                    currentPublicCentroId = activeTargetId;
+                    if (currentPublicCentroId) {
+                        localStorage.setItem('centro_publico', currentPublicCentroId);
+                    }
+
+                    renderList(currentPublicCentros);
+                    renderToggle(centros.find(c => String(c.id_centro) === String(currentPublicCentroId)) || centros[0]);
+
+                    listEl.onclick = async (e) => {
+                        const opt = e.target.closest('.centro-option');
+                        if (!opt) return;
+                        const id = opt.getAttribute('data-id');
+                        const numId = Number(id);
+                        currentPublicCentroId = id;
+                        localStorage.setItem('centro_publico', id);
+
+                        // Si el usuario está autenticado, sincronizar el centro activo con el backend y sesión
+                        if (typeof Auth !== 'undefined' && Auth.isAuthenticated()) {
+                            const user = Auth.getUser() || {};
+                            const rol = (user.rol || '').toLowerCase().trim();
+                            if (rol === 'administrador_sistema') {
+                                try {
+                                    const res = await API.post('/auth/actualizar_centro.php', { id_centro: numId });
+                                    if (res && res.success) {
+                                        user.id_centro_activo = numId;
+                                        user.nombre_centro = (res.data && res.data.nombre) ? res.data.nombre : (opt.querySelector('.centro-name')?.textContent || user.nombre_centro);
+                                        localStorage.setItem('usuario', JSON.stringify(user));
+                                        if (typeof UI !== 'undefined' && UI.showToast) {
+                                            UI.showToast(res.message || 'Centro operativo actualizado.', 'success');
+                                        }
+                                    }
+                                } catch (errPost) {
+                                    console.warn('[index.html] Error actualizando centro en sesión:', errPost);
+                                }
+                            }
+                        }
+
+                        renderList(currentPublicCentros);
+                        renderToggle(centros.find(c => String(c.id_centro) === String(id)));
+                        dropdown.style.display = 'none';
+                        if (document.getElementById('detailView') && document.getElementById('detailView').style.display === 'block') {
+                            closeDetail();
+                        }
+                        triggerSearch();
+                    };
+
+                    triggerSearch();
+                }
+            } catch (e) {
+                console.error("Error al cargar centros públicos:", e);
+                listEl.innerHTML = '<div class="px-3 py-3 text-danger small text-center">Error al cargar los centros.</div>';
+            }
+        }
+
+        // Dynamic filters visibility
+        function updateFiltersVisibility() {
+            const containerUnidades = document.getElementById('filtroUnidadesContainer');
+            const containerHerramientasEstado = document.getElementById('filtroHerramientasEstadoContainer');
+            const containerHerramientasCategoria = document.getElementById('filtroHerramientasCategoriaContainer');
+            const containerRefacciones = document.getElementById('filtroRefaccionesContainer');
+            const containerMantenimientos = document.getElementById('filtroMantenimientosContainer');
+            const noFiltersNotice = document.getElementById('noFiltersNotice');
+            
+            // Hide all by default
+            containerUnidades.classList.add('d-none');
+            containerHerramientasEstado.classList.add('d-none');
+            containerHerramientasCategoria.classList.add('d-none');
+            containerRefacciones.classList.add('d-none');
+            containerMantenimientos.classList.add('d-none');
+            noFiltersNotice.classList.add('d-none');
+            
+            if (currentType === 'todo') {
+                noFiltersNotice.classList.remove('d-none');
+            } else if (currentType === 'unidades') {
+                containerUnidades.classList.remove('d-none');
+                containerUnidades.className = 'col-md-12';
+            } else if (currentType === 'herramientas') {
+                containerHerramientasEstado.classList.remove('d-none');
+                containerHerramientasCategoria.classList.remove('d-none');
+                
+                containerHerramientasEstado.className = 'col-md-6';
+                containerHerramientasCategoria.className = 'col-md-6';
+            } else if (currentType === 'refacciones') {
+                containerRefacciones.classList.remove('d-none');
+                containerRefacciones.className = 'col-md-12';
+            } else if (currentType === 'mantenimientos') {
+                containerMantenimientos.classList.remove('d-none');
+                containerMantenimientos.className = 'col-md-12';
+            }
+            
+            updateFilterButtonActiveState();
+        }
+
+        // Change button visual state if filters are active
+        function updateFilterButtonActiveState() {
+            const estadoUnidad = document.getElementById('filterEstadoUnidad').value;
+            const estadoHerramienta = document.getElementById('filterEstadoHerramienta').value;
+            const categoriaHerramienta = document.getElementById('filterCategoriaHerramienta').value;
+            const stockRefaccion = document.getElementById('filterStockRefaccion').value;
+            const tipoMantenimiento = document.getElementById('filterTipoMantenimiento').value;
+            
+            const toggleFiltersBtn = document.getElementById('toggleFiltersBtn');
+            let hasActiveFilter = false;
+            
+            if (currentType === 'todo') {
+                hasActiveFilter = false;
+            } else if (currentType === 'unidades') {
+                hasActiveFilter = estadoUnidad;
+            } else if (currentType === 'herramientas') {
+                hasActiveFilter = estadoHerramienta || categoriaHerramienta;
+            } else if (currentType === 'refacciones') {
+                hasActiveFilter = stockRefaccion;
+            } else if (currentType === 'mantenimientos') {
+                hasActiveFilter = tipoMantenimiento;
+            }
+            
+            if (hasActiveFilter) {
+                toggleFiltersBtn.classList.remove('text-muted');
+                toggleFiltersBtn.classList.add('text-primary');
+                toggleFiltersBtn.style.transform = 'scale(1.1)';
+            } else {
+                toggleFiltersBtn.classList.remove('text-primary');
+                toggleFiltersBtn.classList.add('text-muted');
+                toggleFiltersBtn.style.transform = 'none';
+            }
+        }
+
+        // Load categories from backend API
+        async function loadHerramientaCategorias() {
+            try {
+                const response = await API.getPublic('/categorias/listar_herramientas.php');
+                if (response && response.success && Array.isArray(response.data)) {
+                    const select = document.getElementById('filterCategoriaHerramienta');
+                    select.innerHTML = '<option value="">Todas las categorías</option>';
+                    response.data.forEach(cat => {
+                        const opt = document.createElement('option');
+                        opt.value = cat.id_categoria_herramienta;
+                        opt.textContent = cat.nombre;
+                        select.appendChild(opt);
+                    });
+                }
+            } catch (e) {
+                console.error("Error al cargar categorías de herramientas:", e);
+            }
+        }
+
+        function isAuthError(error) {
+            if (!error) return false;
+            if (error.status === 401 || error.status === 403) return true;
+            const msg = (error.message || '').toLowerCase();
+            return msg.includes('token') || msg.includes('sesión') || msg.includes('sesion') || msg.includes('iniciar sesión') || msg.includes('autentic');
+        }
+
+        function renderAuthRequiredAlert(container, showBackBtn = false) {
+            container.style.display = 'block';
+            container.innerHTML = `
+                <div class="empty-state shadow-sm border-warning my-3" style="border-style: solid; background-color: #FEFCE8; border-color: #FDE047 !important; border-radius: 12px; padding: 3rem 1.5rem;">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-warning bg-opacity-25 rounded-circle mb-3" style="width: 72px; height: 72px;">
+                        <i class="bi bi-shield-lock-fill fs-1 text-warning"></i>
+                    </div>
+                    <h4 class="fw-bold text-dark mb-2">Se requiere iniciar sesión para acceder a la información</h4>
+                    <p class="text-muted mb-4 fs-6" style="max-width: 520px; margin: 0 auto;">Debes ingresar al sistema con tus credenciales para consultar los datos de unidades, refacciones, herramientas y servicios de mantenimiento.</p>
+                    <div class="d-flex justify-content-center gap-2 flex-wrap">
+                        <a href="login.html" class="btn btn-primary rounded-pill px-4 py-2 shadow-sm d-inline-flex align-items-center gap-2 fw-semibold">
+                            <i class="bi bi-box-arrow-in-right fs-5"></i>
+                            <span>Iniciar Sesión</span>
+                        </a>
+                        ${showBackBtn ? `<button class="btn btn-outline-secondary rounded-pill px-4 py-2" onclick="closeDetail()"><i class="bi bi-arrow-left me-1"></i>Volver a buscar</button>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        async function triggerSearch() {
+            const query = document.getElementById('searchInput').value.trim();
+            const resultsList = document.getElementById('resultsList');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+
+            // Update active state visual style of filter button
+            updateFilterButtonActiveState();
+
+            if (query.length === 0 && currentType === 'todo') {
+                resultsList.style.display = 'none';
+                document.getElementById('initialState').style.display = 'block';
+                syncAuthUI();
+                return;
+            }
+
+            // Show loading
+            document.getElementById('initialState').style.display = 'none';
+            resultsList.style.display = 'none';
+            resultsList.innerHTML = '';
+
+            // Si no hay sesión iniciada, mostrar directamente la alerta amigable con botón de acceso
+            const isAuth = (typeof Auth !== 'undefined' && typeof Auth.isAuthenticated === 'function')
+                ? Auth.isAuthenticated()
+                : (!!localStorage.getItem('token') && localStorage.getItem('token') !== 'null' && localStorage.getItem('token') !== 'undefined');
+            if (!isAuth) {
+                renderAuthRequiredAlert(resultsList, false);
+                return;
+            }
+
+            loadingIndicator.style.display = 'block';
+
+            try {
+                // Get filter values
+                const estadoUnidad = document.getElementById('filterEstadoUnidad').value;
+                const estadoHerramienta = document.getElementById('filterEstadoHerramienta').value;
+                const categoriaHerramienta = document.getElementById('filterCategoriaHerramienta').value;
+                const stockRefaccion = document.getElementById('filterStockRefaccion').value;
+                const tipoMantenimiento = document.getElementById('filterTipoMantenimiento').value;
+
+                // Build query params
+                let queryParams = `q=${encodeURIComponent(query)}&tipo=${encodeURIComponent(currentType)}`;
+                if (currentPublicCentroId) {
+                    queryParams += `&id_centro=${encodeURIComponent(currentPublicCentroId)}`;
+                }
+                
+                if (currentType === 'unidades') {
+                    if (estadoUnidad) {
+                        queryParams += `&estado_unidad=${encodeURIComponent(estadoUnidad)}`;
+                    }
+                }
+                if (currentType === 'herramientas') {
+                    if (estadoHerramienta) {
+                        queryParams += `&estado_herramienta=${encodeURIComponent(estadoHerramienta)}`;
+                    }
+                    if (categoriaHerramienta) {
+                        queryParams += `&categoria_herramienta=${encodeURIComponent(categoriaHerramienta)}`;
+                    }
+                }
+                if (currentType === 'refacciones') {
+                    if (stockRefaccion) {
+                        queryParams += `&stock_refaccion=${encodeURIComponent(stockRefaccion)}`;
+                    }
+                }
+                if (currentType === 'mantenimientos') {
+                    if (tipoMantenimiento) {
+                        queryParams += `&tipo_mantenimiento=${encodeURIComponent(tipoMantenimiento)}`;
+                    }
+                }
+
+                // Consulta general
+                const endpoint = `/consulta_publica/buscar_general.php?${queryParams}`;
+                const response = await API.get(endpoint, { _silent: true });
+
+                loadingIndicator.style.display = 'none';
+                resultsList.style.display = 'block';
+
+                if (response && response.success && Array.isArray(response.data) && response.data.length > 0) {
+                    renderResults(response.data);
+                } else {
+                    showNoResults();
+                }
+
+            } catch (error) {
+                loadingIndicator.style.display = 'none';
+                resultsList.style.display = 'block';
+
+                if (isAuthError(error)) {
+                    renderAuthRequiredAlert(resultsList, false);
+                    return;
+                }
+
+                // Show graceful error or 404
+                resultsList.innerHTML = `
+                    <div class="empty-state shadow-sm border-danger" style="border-style: solid; background-color: #FEF2F2;">
+                        <i class="bi bi-exclamation-triangle display-1 text-danger mb-3 opacity-50 d-block"></i>
+                        <h4 class="fw-bold text-danger">Información no disponible</h4>
+                        <p class="text-muted mb-0">${esc(error.message || 'El servicio de consulta general aún no está disponible o hubo un error de conexión.')}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function formatIntervaloDashboard(u) {
+            if (!u.tipo_control) return '-';
+            const parts = [];
+            const ctrl = u.tipo_control.toLowerCase().trim();
+            if (ctrl === 'horas') {
+                if (u.intervalo_horas) parts.push(`${u.intervalo_horas} hs`);
+            } else if (ctrl === 'kilometraje' || ctrl === 'kilometros' || ctrl === 'km') {
+                if (u.intervalo_km) parts.push(`${u.intervalo_km} km`);
+            } else if (ctrl === 'tiempo') {
+                if (u.intervalo_dias) parts.push(`${u.intervalo_dias} días`);
+            } else if (ctrl === 'mixto') {
+                if (u.intervalo_horas) parts.push(`${u.intervalo_horas} hs`);
+                if (u.intervalo_km) parts.push(`${u.intervalo_km} km`);
+                if (u.intervalo_dias) parts.push(`${u.intervalo_dias} días`);
+            }
+            return parts.length > 0 ? parts.join(' / ') : '-';
+        }
+
+        function renderResults(data) {
+            const resultsList = document.getElementById('resultsList');
+            resultsList.innerHTML = '';
+
+            data.forEach(item => {
+                if (item.tipo === 'empleado') return;
+                const card = document.createElement('div');
+                const tipoLower = item.tipo.toLowerCase();
+                const typeClass = `border-type-${tipoLower}`;
+                const badgeClass = `bg-${tipoLower}`;
+
+                card.className = `card hoverable mb-3 border-0 border-start border-4 ${typeClass} shadow-sm text-decoration-none`;
+
+                if (item.tipo === 'unidad') {
+                    card.onclick = () => showUnidadDetail(item.id);
+                    card.title = "Haz clic para ver detalles de la unidad";
+                } else if (item.tipo === 'herramienta') {
+                    card.onclick = () => showHerramientaDetail(item.id);
+                    card.title = "Haz clic para ver detalles de la herramienta";
+                } else if (item.tipo === 'refaccion') {
+                    card.onclick = () => showRefaccionDetail(item.id);
+                    card.title = "Haz clic para ver detalles de la refacción";
+                } else if (item.tipo === 'mantenimiento') {
+                    card.onclick = () => showMantenimientoDetail(item.id);
+                    card.title = "Haz clic para ver detalles del mantenimiento";
+                } else if (item.tipo === 'empleado') {
+                    card.title = "Empleado del Centro Operativo";
+                }
+
+                const titulo = item.titulo || item.nombre || 'Sin título';
+                let descripcion = item.descripcion || 'Sin descripción detallada';
+                if (tipoLower === 'unidad' && item.tipo_control) {
+                    descripcion += ` | Control: ${item.tipo_control} (${formatIntervaloDashboard(item)})`;
+                }
+                const tipoDisplay = item.tipo.charAt(0).toUpperCase() + item.tipo.slice(1);
+
+                // Determine image source
+                let imgSrc = '';
+                if (item.tipo === 'unidad') {
+                    imgSrc = item.foto ? `../${item.foto}` : 'assets/img/icon_unidades.png';
+                } else if (item.tipo === 'herramienta') {
+                    imgSrc = item.foto ? `../${item.foto}` : 'assets/img/icon_herramientas.png';
+                } else if (item.tipo === 'refaccion') {
+                    imgSrc = item.foto ? `../${item.foto}` : 'assets/img/icon_refacciones.png';
+                } else if (item.tipo === 'mantenimiento') {
+                    imgSrc = 'assets/img/icon_servicios.png';
+                } else if (item.tipo === 'empleado') {
+                    imgSrc = item.foto ? `../${item.foto}` : 'assets/img/logo_interno.png';
+                }
+
+                card.innerHTML = `
+                    <div class="card-body p-3 p-md-4">
+                        <div class="d-flex gap-2 gap-sm-3 align-items-start">
+                            <img src="${esc(imgSrc)}" alt="${esc(tipoDisplay)}" class="result-image flex-shrink-0" onerror="this.style.display='none'">
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="d-flex flex-wrap justify-content-between align-items-start gap-1 mb-1 mb-sm-2">
+                                    <h5 class="fw-bold mb-0 text-dark text-break me-2 fs-6 fs-sm-5">${esc(titulo)}</h5>
+                                    <span class="badge ${esc(badgeClass)} border flex-shrink-0">${esc(tipoDisplay)}</span>
+                                </div>
+                                <p class="text-muted mb-0 small" style="line-height: 1.4;">${esc(descripcion)}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                resultsList.appendChild(card);
+            });
+        }
+
+        function showNoResults() {
+            const resultsList = document.getElementById('resultsList');
+            resultsList.innerHTML = `
+                <div class="empty-state shadow-sm" style="border-style: solid;">
+                    <i class="bi bi-file-earmark-x display-1 text-muted mb-3 opacity-25 d-block"></i>
+                    <h4 class="fw-bold text-dark">No se encontraron resultados</h4>
+                    <p class="text-muted mb-0">No hay coincidencias para tu búsqueda. Intenta con otros términos.</p>
+                </div>
+            `;
+        }
+
+        // --- Detail Views ---
+
+        async function showUnidadDetail(id) {
+            window.scrollTo(0, 0);
+            document.body.classList.add('detail-open');
+            document.querySelector('.search-hero').style.display = 'none';
+            document.getElementById('resultsList').style.display = 'none';
+
+            const detailView = document.getElementById('detailView');
+            detailView.style.display = 'block';
+            detailView.innerHTML = `
+                <div class="empty-state shadow-sm border-0">
+                    <div class="spinner-border text-primary mb-3" role="status"></div>
+                    <h5 class="text-muted fw-normal">Cargando detalles de la unidad...</h5>
+                </div>
+            `;
+
+            try {
+                const cIdParam = currentPublicCentroId ? '&id_centro=' + encodeURIComponent(currentPublicCentroId) : '';
+                const response = await API.getPublic('/consulta_publica/detalle_unidad.php?id_unidad=' + id + cIdParam);
+                if (response.success && response.data) {
+                    const data = response.data;
+                    const u = data.unidad;
+                    const servicios = data.ultimos_servicios || [];
+                    const refacciones = data.refacciones_compatibles || [];
+
+                    let html = `
+                        <div class="card shadow-sm border-0 mb-5">
+                            <div class="card-header bg-white border-bottom p-3 p-md-4 d-flex align-items-center gap-2 gap-sm-3">
+                                <button class="btn btn-outline-secondary btn-sm rounded-pill px-2.5 py-1 d-inline-flex align-items-center flex-shrink-0 btn-back-compact" onclick="closeDetail()" title="Volver" style="width: auto !important;"><i class="bi bi-arrow-left"></i><span class="d-none d-sm-inline ms-1">Volver</span></button>
+                                <h3 class="mb-0 fw-bold fs-5 fs-sm-3 text-truncate" style="color: var(--tc-primary);">${esc(u.nombre_unidad)}</h3>
+                            </div>
+
+                            <div class="card-body p-4 p-md-5">
+                                <h5 class="fw-bold text-dark mb-4 pb-2 border-bottom"><i class="bi bi-info-circle me-2 text-muted"></i>Información General</h5>
+                                
+                                <div class="row g-4 mb-5 align-items-start">
+                                    ${u.foto ? `<div class="col-md-5 col-lg-4"><img src="${esc('../' + u.foto)}" alt="Foto de ${esc(u.nombre_unidad)}" class="img-fluid rounded border shadow-sm w-100 bg-light" onerror="this.style.display='none'"></div>` : ''}
+                                    <div class="col-md-${u.foto ? '7' : '12'} col-lg-${u.foto ? '8' : '12'}">
+                                        <div class="row g-3">
+                                            <div class="col-sm-6 col-lg-4"><div class="detail-card-bg"><div class="detail-item-label">No. Económico</div><div class="detail-item-value">${esc(u.numero_economico || 'N/A')}</div></div></div>
+                                            <div class="col-sm-6 col-lg-4"><div class="detail-card-bg"><div class="detail-item-label">Placas</div><div class="detail-item-value">${esc(u.placas || 'N/A')}</div></div></div>
+                                            <div class="col-sm-6 col-lg-4"><div class="detail-card-bg"><div class="detail-item-label">Marca</div><div class="detail-item-value">${esc(u.marca || 'N/A')}</div></div></div>
+                                            <div class="col-sm-6 col-lg-4"><div class="detail-card-bg"><div class="detail-item-label">Modelo</div><div class="detail-item-value">${esc(u.modelo || 'N/A')}</div></div></div>
+                                            <div class="col-sm-6 col-lg-4"><div class="detail-card-bg"><div class="detail-item-label">Tipo</div><div class="detail-item-value">${esc(u.tipo_unidad || 'N/A')}</div></div></div>
+                                            <div class="col-sm-6 col-lg-4"><div class="detail-card-bg"><div class="detail-item-label">Estado</div><div class="detail-item-value">${esc(u.estado || 'N/A')}</div></div></div>
+                                            <div class="col-12"><div class="detail-card-bg"><div class="detail-item-label">Tipo de Control / Intervalo</div><div class="detail-item-value" style="text-transform: capitalize;">${esc(u.tipo_control || 'N/A')} (${esc(formatIntervaloDashboard(u))})</div></div></div>
+                                        </div>
+                                    </div>
+                                </div>
+                    `;
+
+                    html += `
+                                <h5 class="fw-bold text-dark mb-4 pb-2 border-bottom"><i class="bi bi-tools me-2 text-muted"></i>Últimos Mantenimientos</h5>
+                    `;
+                    if (servicios.length > 0) {
+                        html += `
+                                <div class="table-responsive mb-5">
+                                    <table class="table table-hover align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th>Fecha</th>
+                                                <th>Concepto</th>
+                                                <th>Tipo</th>
+                                                <th>Kilometraje/Horas</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${servicios.map(s => `
+                                                <tr>
+                                                    <td>${esc(s.fecha_servicio)}</td>
+                                                    <td class="fw-medium">${esc(s.concepto)}</td>
+                                                    <td><span class="badge bg-light text-dark border">${esc(s.tipo_mantenimiento)}</span></td>
+                                                    <td>${s.kilometraje ? esc(s.kilometraje + ' km') : (s.horas_trabajo ? esc(s.horas_trabajo + ' hrs') : 'N/A')}</td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                        `;
+                    } else {
+                        html += `<p class="text-muted mb-5 bg-light p-3 rounded border">No hay mantenimientos registrados para esta unidad.</p>`;
+                    }
+
+                    html += `
+                                <h5 class="fw-bold text-dark mb-4 pb-2 border-bottom"><i class="bi bi-gear me-2 text-muted"></i>Refacciones Compatibles</h5>
+                    `;
+                    if (refacciones.length > 0) {
+                        html += `
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th>Nombre</th>
+                                                <th>No. Parte</th>
+                                                <th>Marca</th>
+                                                <th>Categoría</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${refacciones.map(r => `
+                                                <tr>
+                                                    <td class="fw-medium">${esc(r.nombre)}</td>
+                                                    <td>${esc(r.numero_parte || 'N/A')}</td>
+                                                    <td>${esc(r.marca || 'N/A')}</td>
+                                                    <td><span class="badge bg-light text-dark border">${esc(r.categoria || 'N/A')}</span></td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                        `;
+                    } else {
+                        html += `<p class="text-muted bg-light p-3 rounded border mb-0">No hay refacciones compatibles registradas.</p>`;
+                    }
+
+                    html += `
+                            </div>
+                        </div>
+                    `;
+                    detailView.innerHTML = html;
+                } else {
+                    detailView.innerHTML = `
+                        <div class="empty-state shadow-sm border-danger">
+                            <i class="bi bi-exclamation-triangle display-1 text-danger mb-3 d-block opacity-50"></i>
+                            <h4 class="fw-bold text-danger">Error</h4>
+                            <p class="text-muted">No se pudo cargar la información de la unidad.</p>
+                            <button class="btn btn-outline-secondary mt-3 rounded-pill btn-back-compact" onclick="closeDetail()" style="width: auto !important;"><i class="bi bi-arrow-left me-2"></i>Volver a buscar</button>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                if (isAuthError(error)) {
+                    renderAuthRequiredAlert(detailView, true);
+                    return;
+                }
+                detailView.innerHTML = `
+                    <div class="empty-state shadow-sm border-danger">
+                        <i class="bi bi-exclamation-triangle display-1 text-danger mb-3 d-block opacity-50"></i>
+                        <h4 class="fw-bold text-danger">Error de Conexión</h4>
+                        <p class="text-muted">${esc(error.message || 'Hubo un error de conexión.')}</p>
+                        <button class="btn btn-outline-secondary mt-3 rounded-pill btn-back-compact" onclick="closeDetail()" style="width: auto !important;"><i class="bi bi-arrow-left me-2"></i>Volver a buscar</button>
+                    </div>
+                `;
+            }
+        }
+
+        async function showHerramientaDetail(id) {
+            window.scrollTo(0, 0);
+            document.body.classList.add('detail-open');
+            document.querySelector('.search-hero').style.display = 'none';
+            document.getElementById('resultsList').style.display = 'none';
+
+            const detailView = document.getElementById('detailView');
+            detailView.style.display = 'block';
+            detailView.innerHTML = `
+                <div class="empty-state shadow-sm border-0">
+                    <div class="spinner-border text-primary mb-3" role="status"></div>
+                    <h5 class="text-muted fw-normal">Cargando detalles de la herramienta...</h5>
+                </div>
+            `;
+
+            try {
+                const cIdParam = currentPublicCentroId ? '&id_centro=' + encodeURIComponent(currentPublicCentroId) : '';
+                const response = await API.getPublic('/consulta_publica/detalle_herramienta.php?id_herramienta=' + id + cIdParam);
+                if (response.success && response.data) {
+                    const data = response.data;
+                    const h = data.herramienta;
+                    const prestamos = data.ultimos_prestamos || [];
+
+                    let html = `
+                        <div class="card shadow-sm border-0 mb-5">
+                            <div class="card-header bg-white border-bottom p-3 p-md-4 d-flex align-items-center gap-2 gap-sm-3">
+                                <button class="btn btn-outline-secondary btn-sm rounded-pill px-2.5 py-1 d-inline-flex align-items-center flex-shrink-0 btn-back-compact" onclick="closeDetail()" title="Volver" style="width: auto !important;"><i class="bi bi-arrow-left"></i><span class="d-none d-sm-inline ms-1">Volver</span></button>
+                                <h3 class="mb-0 fw-bold fs-5 fs-sm-3 text-truncate" style="color: #6f42c1;">${esc(h.nombre)}</h3>
+                            </div>
+
+                            <div class="card-body p-4 p-md-5">
+                                <h5 class="fw-bold text-dark mb-4 pb-2 border-bottom"><i class="bi bi-info-circle me-2 text-muted"></i>Información General</h5>
+                                
+                                <div class="row g-4 mb-5 align-items-start">
+                                    <div class="col-md-4 col-lg-3">
+                                        <img src="${esc(h.foto ? `../${h.foto}` : 'assets/img/icon_herramientas.png')}" alt="Foto de ${esc(h.nombre)}" class="img-fluid rounded border shadow-sm w-100 bg-light p-2" style="max-height: 250px; object-fit: contain;">
+                                    </div>
+                                    <div class="col-md-8 col-lg-9">
+                                        <div class="row g-3">
+                                            <div class="col-sm-6 col-lg-4"><div class="detail-card-bg"><div class="detail-item-label">Nombre</div><div class="detail-item-value">${esc(h.nombre || 'N/A')}</div></div></div>
+                                            <div class="col-sm-6 col-lg-4"><div class="detail-card-bg"><div class="detail-item-label">Categoría</div><div class="detail-item-value">${esc(h.categoria || 'N/A')}</div></div></div>
+                                            <div class="col-sm-6 col-lg-4"><div class="detail-card-bg"><div class="detail-item-label">Marca</div><div class="detail-item-value">${esc(h.marca || 'N/A')}</div></div></div>
+                                            <div class="col-sm-6 col-lg-4"><div class="detail-card-bg"><div class="detail-item-label">Medida</div><div class="detail-item-value">${esc(h.medida || 'N/A')}</div></div></div>
+                                            <div class="col-sm-6 col-lg-4"><div class="detail-card-bg"><div class="detail-item-label">Ubicación</div><div class="detail-item-value">${esc(h.ubicacion || 'N/A')}</div></div></div>
+                                            <div class="col-sm-6 col-lg-4"><div class="detail-card-bg"><div class="detail-item-label">Estado</div><div class="detail-item-value">${esc(h.estado || 'N/A')}</div></div></div>
+                                        </div>
+                                    </div>
+                                </div>
+                    `;
+
+                    html += `
+                                <h5 class="fw-bold text-dark mb-4 pb-2 border-bottom"><i class="bi bi-person-lines-fill me-2 text-muted"></i>Últimos Préstamos</h5>
+                    `;
+                    if (prestamos.length > 0) {
+                        html += `
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Fecha de Préstamo</th>
+                                                <th>Empleado</th>
+                                                <th>Estado</th>
+                                                <th>Fecha Devolución</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${prestamos.map(p => {
+                            const pEstado = String(p.estado || '');
+                            let isPrestado = pEstado.toLowerCase() === 'prestada';
+                            let estadoClass = isPrestado ? 'bg-warning text-dark border' : 'bg-success text-white';
+                            return `
+                                                <tr>
+                                                    <td>${esc(p.fecha_prestamo)}</td>
+                                                    <td class="fw-medium">${esc(p.empleado || 'N/A')}</td>
+                                                    <td><span class="badge ${esc(estadoClass)}">${pEstado ? esc(pEstado.charAt(0).toUpperCase() + pEstado.slice(1)) : 'N/A'}</span></td>
+                                                    <td>${p.fecha_devolucion ? esc(p.fecha_devolucion) : '<span class="text-muted fst-italic">Pendiente</span>'}</td>
+                                                </tr>
+                                            `}).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                        `;
+                    } else {
+                        html += `<p class="text-muted bg-light p-3 rounded border mb-0">No hay préstamos registrados para esta herramienta.</p>`;
+                    }
+
+                    html += `
+                            </div>
+                        </div>
+                    `;
+                    detailView.innerHTML = html;
+                } else {
+                    detailView.innerHTML = `
+                        <div class="empty-state shadow-sm border-danger">
+                            <i class="bi bi-exclamation-triangle display-1 text-danger mb-3 d-block opacity-50"></i>
+                            <h4 class="fw-bold text-danger">Error</h4>
+                            <p class="text-muted">No se pudo cargar la información de la herramienta.</p>
+                            <button class="btn btn-outline-secondary mt-3 rounded-pill" onclick="closeDetail()"><i class="bi bi-arrow-left me-2"></i>Volver a buscar</button>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                if (isAuthError(error)) {
+                    renderAuthRequiredAlert(detailView, true);
+                    return;
+                }
+                detailView.innerHTML = `
+                    <div class="empty-state shadow-sm border-danger">
+                        <i class="bi bi-exclamation-triangle display-1 text-danger mb-3 d-block opacity-50"></i>
+                        <h4 class="fw-bold text-danger">Error de Conexión</h4>
+                        <p class="text-muted">${esc(error.message || 'Hubo un error de conexión.')}</p>
+                        <button class="btn btn-outline-secondary mt-3 rounded-pill" onclick="closeDetail()"><i class="bi bi-arrow-left me-2"></i>Volver a buscar</button>
+                    </div>
+                `;
+            }
+        }
+
+        async function showRefaccionDetail(id) {
+            window.scrollTo(0, 0);
+            document.body.classList.add('detail-open');
+            document.querySelector('.search-hero').style.display = 'none';
+            document.getElementById('resultsList').style.display = 'none';
+
+            const detailView = document.getElementById('detailView');
+            detailView.style.display = 'block';
+            detailView.innerHTML = `
+                <div class="empty-state shadow-sm border-0">
+                    <div class="spinner-border text-primary mb-3" role="status"></div>
+                    <h5 class="text-muted fw-normal">Cargando detalles de la refacción...</h5>
+                </div>
+            `;
+
+            try {
+                const cIdParam = currentPublicCentroId ? '&id_centro=' + encodeURIComponent(currentPublicCentroId) : '';
+                const response = await API.getPublic('/consulta_publica/detalle_refaccion.php?id_refaccion=' + id + cIdParam);
+                if (response.success && response.data) {
+                    const data = response.data;
+                    const r = data.refaccion;
+                    const unidades = data.unidades_compatibles || [];
+                    const movimientos = data.ultimos_movimientos || [];
+
+                    let html = `
+                        <div class="card shadow-sm border-0 mb-5">
+                            <div class="card-header bg-white border-bottom p-3 p-md-4 d-flex align-items-center gap-2 gap-sm-3">
+                                <button class="btn btn-outline-secondary btn-sm rounded-pill px-2.5 py-1 d-inline-flex align-items-center flex-shrink-0 btn-back-compact" onclick="closeDetail()" title="Volver" style="width: auto !important;"><i class="bi bi-arrow-left"></i><span class="d-none d-sm-inline ms-1">Volver</span></button>
+                                <h3 class="mb-0 fw-bold fs-5 fs-sm-3 text-truncate" style="color: var(--tc-accent);">${esc(r.nombre)}</h3>
+                            </div>
+
+                            <div class="card-body p-4 p-md-5">
+                                <h5 class="fw-bold text-dark mb-4 pb-2 border-bottom"><i class="bi bi-info-circle me-2 text-muted"></i>Información General</h5>
+                                
+                                <div class="row g-4 mb-4 align-items-start">
+                                    <div class="col-md-4 col-lg-3">
+                                        <img src="${esc(r.foto ? `../${r.foto}` : 'assets/img/icon_refacciones.png')}" alt="Foto de ${esc(r.nombre)}" class="img-fluid rounded border shadow-sm w-100 bg-light p-2" style="max-height: 250px; object-fit: contain;">
+                                    </div>
+                                    <div class="col-md-8 col-lg-9">
+                                        <div class="row g-3">
+                                            <div class="col-sm-6 col-lg-4"><div class="detail-card-bg"><div class="detail-item-label">No. de Parte</div><div class="detail-item-value">${esc(r.numero_parte || 'N/A')}</div></div></div>
+                                            <div class="col-sm-6 col-lg-4"><div class="detail-card-bg"><div class="detail-item-label">Marca</div><div class="detail-item-value">${esc(r.marca || 'N/A')}</div></div></div>
+                                            <div class="col-sm-6 col-lg-4"><div class="detail-card-bg"><div class="detail-item-label">Categoría</div><div class="detail-item-value">${esc(r.categoria || 'N/A')}</div></div></div>
+                                            <div class="col-sm-6 col-lg-4"><div class="detail-card-bg"><div class="detail-item-label">No. Interno</div><div class="detail-item-value">${esc(r.numero_interno || 'N/A')}</div></div></div>
+                                            <div class="col-sm-6 col-lg-4"><div class="detail-card-bg"><div class="detail-item-label">Ubicación</div><div class="detail-item-value">${esc(r.ubicacion || 'N/A')}</div></div></div>
+                                            <div class="col-sm-6 col-lg-4"><div class="detail-card-bg"><div class="detail-item-label">Stock Actual</div><div class="detail-item-value ${r.stock_actual > 0 ? 'text-success' : 'text-danger'} fs-4">${esc(r.stock_actual)}</div></div></div>
+                                            <div class="col-12"><div class="detail-card-bg"><div class="detail-item-label">Estado</div><div class="detail-item-value">${esc(r.estado || 'N/A')}</div></div></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                ${r.descripcion ? `<div class="bg-light p-3 rounded border mb-5"><div class="detail-item-label">Descripción</div><p class="mb-0 text-dark">${esc(r.descripcion)}</p></div>` : '<div class="mb-5"></div>'}
+                    `;
+
+                    html += `
+                                <h5 class="fw-bold text-dark mb-4 pb-2 border-bottom"><i class="bi bi-truck me-2 text-muted"></i>Unidades Compatibles</h5>
+                    `;
+                    if (unidades.length > 0) {
+                        html += `
+                                <div class="table-responsive mb-5">
+                                    <table class="table table-hover align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th>Unidad</th>
+                                                <th>No. Económico</th>
+                                                <th>Placas</th>
+                                                <th>Marca / Modelo</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${unidades.map(u => `
+                                                <tr>
+                                                    <td class="fw-medium">${esc(u.nombre_unidad)}</td>
+                                                    <td>${esc(u.numero_economico || 'N/A')}</td>
+                                                    <td><span class="badge bg-light text-dark border">${esc(u.placas || 'N/A')}</span></td>
+                                                    <td>${esc(u.marca || 'N/A')} / ${esc(u.modelo || 'N/A')}</td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                        `;
+                    } else {
+                        html += `<p class="text-muted bg-light p-3 rounded border mb-5">No hay unidades específicas vinculadas a esta refacción.</p>`;
+                    }
+
+                    html += `
+                                <h5 class="fw-bold text-dark mb-4 pb-2 border-bottom"><i class="bi bi-arrow-left-right me-2 text-muted"></i>Últimos Movimientos</h5>
+                    `;
+                    if (movimientos.length > 0) {
+                        html += `
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Fecha</th>
+                                                <th>Tipo</th>
+                                                <th>Cantidad</th>
+                                                <th>Unidad Destino</th>
+                                                <th>Motivo</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${movimientos.map(m => {
+                            const mTipo = String(m.tipo_movimiento || '');
+                            let isEntrada = mTipo.toLowerCase() === 'entrada';
+                            let tipoClass = isEntrada ? 'bg-success text-white' : 'bg-warning text-dark border';
+
+                            return `
+                                                <tr>
+                                                    <td>${esc(m.fecha_movimiento)}</td>
+                                                    <td><span class="badge ${esc(tipoClass)}">${mTipo !== '' ? esc(mTipo.charAt(0).toUpperCase() + mTipo.slice(1)) : 'N/A'}</span></td>
+                                                    <td class="fw-bold ${isEntrada ? 'text-success' : 'text-danger'}">${isEntrada ? '+' : '-'}${esc(m.cantidad)}</td>
+                                                    <td>${m.nombre_unidad ? esc(m.nombre_unidad) : '<span class="text-muted">-</span>'}</td>
+                                                    <td>${esc(m.motivo || 'N/A')}</td>
+                                                </tr>
+                                            `}).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                        `;
+                    } else {
+                        html += `<p class="text-muted bg-light p-3 rounded border mb-0">No hay movimientos registrados para esta refacción.</p>`;
+                    }
+
+                    html += `
+                            </div>
+                        </div>
+                    `;
+                    detailView.innerHTML = html;
+                } else {
+                    detailView.innerHTML = `
+                        <div class="empty-state shadow-sm border-danger">
+                            <i class="bi bi-exclamation-triangle display-1 text-danger mb-3 d-block opacity-50"></i>
+                            <h4 class="fw-bold text-danger">Error</h4>
+                            <p class="text-muted">No se pudo cargar la información de la refacción.</p>
+                            <button class="btn btn-outline-secondary mt-3 rounded-pill" onclick="closeDetail()"><i class="bi bi-arrow-left me-2"></i>Volver a buscar</button>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                if (isAuthError(error)) {
+                    renderAuthRequiredAlert(detailView, true);
+                    return;
+                }
+                detailView.innerHTML = `
+                    <div class="empty-state shadow-sm border-danger">
+                        <i class="bi bi-exclamation-triangle display-1 text-danger mb-3 d-block opacity-50"></i>
+                        <h4 class="fw-bold text-danger">Error de Conexión</h4>
+                        <p class="text-muted">${esc(error.message || 'Hubo un error de conexión.')}</p>
+                        <button class="btn btn-outline-secondary mt-3 rounded-pill" onclick="closeDetail()"><i class="bi bi-arrow-left me-2"></i>Volver a buscar</button>
+                    </div>
+                `;
+            }
+        }
+
+        async function showMantenimientoDetail(id) {
+            window.scrollTo(0, 0);
+            document.body.classList.add('detail-open');
+            document.querySelector('.search-hero').style.display = 'none';
+            document.getElementById('resultsList').style.display = 'none';
+
+            const detailView = document.getElementById('detailView');
+            detailView.style.display = 'block';
+            detailView.innerHTML = `
+                <div class="empty-state shadow-sm border-0">
+                    <div class="spinner-border text-primary mb-3" role="status"></div>
+                    <h5 class="text-muted fw-normal">Cargando detalles del mantenimiento...</h5>
+                </div>
+            `;
+
+            try {
+                const cIdParam = currentPublicCentroId ? '&id_centro=' + encodeURIComponent(currentPublicCentroId) : '';
+                const response = await API.getPublic('/consulta_publica/detalle_mantenimiento.php?id_servicio=' + id + cIdParam);
+                if (response.success && response.data) {
+                    const data = response.data;
+                    const s = data.servicio;
+                    const refacciones = data.refacciones_usadas || [];
+
+                    let html = `
+                        <div class="card shadow-sm border-0 mb-5">
+                            <div class="card-header bg-white border-bottom p-3 p-md-4 d-flex align-items-center gap-2 gap-sm-3">
+                                <button class="btn btn-outline-secondary btn-sm rounded-pill px-2.5 py-1 d-inline-flex align-items-center flex-shrink-0 btn-back-compact" onclick="closeDetail()" title="Volver" style="width: auto !important;"><i class="bi bi-arrow-left"></i><span class="d-none d-sm-inline ms-1">Volver</span></button>
+                                <h3 class="mb-0 fw-bold fs-5 fs-sm-3 text-truncate" style="color: #d97706 !important;">Detalles de Mantenimiento</h3>
+                            </div>
+
+                            <div class="card-body p-4 p-md-5">
+                                <h5 class="fw-bold text-dark mb-4 pb-2 border-bottom"><i class="bi bi-clipboard-data me-2 text-muted"></i>Información del Servicio</h5>
+                                
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-6 col-lg-8"><div class="detail-card-bg"><div class="detail-item-label">Unidad</div><div class="detail-item-value text-primary">${esc(s.nombre_unidad || 'N/A')} <span class="badge bg-light text-dark border ms-2">No. ${esc(s.numero_economico || 'N/A')}</span></div></div></div>
+                                    <div class="col-md-6 col-lg-4"><div class="detail-card-bg"><div class="detail-item-label">Fecha</div><div class="detail-item-value">${esc(s.fecha_servicio || 'N/A')}</div></div></div>
+                                    <div class="col-12"><div class="detail-card-bg"><div class="detail-item-label">Concepto</div><div class="detail-item-value">${esc(s.concepto || 'N/A')}</div></div></div>
+                                    <div class="col-sm-6 col-lg-4"><div class="detail-card-bg"><div class="detail-item-label">Tipo</div><div class="detail-item-value">${esc(s.tipo_mantenimiento || 'N/A')}</div></div></div>
+                                    <div class="col-sm-6 col-lg-4"><div class="detail-card-bg"><div class="detail-item-label">Horas de Trabajo</div><div class="detail-item-value">${esc(s.horas_trabajo || 'N/A')}</div></div></div>
+                                    <div class="col-sm-6 col-lg-4"><div class="detail-card-bg"><div class="detail-item-label">Kilometraje</div><div class="detail-item-value">${s.kilometraje ? esc(s.kilometraje + ' km') : 'N/A'}</div></div></div>
+                                </div>
+                                
+                                ${s.observaciones ? `<div class="bg-light p-3 rounded border mb-5"><div class="detail-item-label">Observaciones</div><p class="mb-0 text-dark">${esc(s.observaciones)}</p></div>` : '<div class="mb-5"></div>'}
+                    `;
+
+                    html += `
+                                <h5 class="fw-bold text-dark mb-4 pb-2 border-bottom"><i class="bi bi-box-seam me-2 text-muted"></i>Refacciones Utilizadas</h5>
+                    `;
+                    if (refacciones.length > 0) {
+                        html += `
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center" style="width: 80px;">Cant.</th>
+                                                <th>Refacción</th>
+                                                <th>No. de Parte</th>
+                                                <th>Marca</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${refacciones.map(r => `
+                                                <tr>
+                                                    <td class="text-center fw-bold fs-5">${esc(r.cantidad)}</td>
+                                                    <td class="fw-medium" style="color: var(--tc-accent);">${esc(r.nombre)}</td>
+                                                    <td>${esc(r.numero_parte || 'N/A')}</td>
+                                                    <td>${esc(r.marca || 'N/A')}</td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                        `;
+                    } else {
+                        html += `<p class="text-muted bg-light p-3 rounded border mb-0">No se registraron refacciones para este mantenimiento.</p>`;
+                    }
+
+                    html += `
+                            </div>
+                        </div>
+                    `;
+                    detailView.innerHTML = html;
+                } else {
+                    detailView.innerHTML = `
+                        <div class="empty-state shadow-sm border-danger">
+                            <i class="bi bi-exclamation-triangle display-1 text-danger mb-3 d-block opacity-50"></i>
+                            <h4 class="fw-bold text-danger">Error</h4>
+                            <p class="text-muted">No se pudo cargar la información del mantenimiento.</p>
+                            <button class="btn btn-outline-secondary mt-3 rounded-pill" onclick="closeDetail()"><i class="bi bi-arrow-left me-2"></i>Volver a buscar</button>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                if (isAuthError(error)) {
+                    renderAuthRequiredAlert(detailView, true);
+                    return;
+                }
+                detailView.innerHTML = `
+                    <div class="empty-state shadow-sm border-danger">
+                        <i class="bi bi-exclamation-triangle display-1 text-danger mb-3 d-block opacity-50"></i>
+                        <h4 class="fw-bold text-danger">Error de Conexión</h4>
+                        <p class="text-muted">${esc(error.message || 'Hubo un error de conexión.')}</p>
+                        <button class="btn btn-outline-secondary mt-3 rounded-pill" onclick="closeDetail()"><i class="bi bi-arrow-left me-2"></i>Volver a buscar</button>
+                    </div>
+                `;
+            }
+        }
+
+        function closeDetail() {
+            document.getElementById('detailView').style.display = 'none';
+            document.body.classList.remove('detail-open');
+            document.querySelector('.search-hero').style.display = 'block';
+            const query = (document.getElementById('searchInput')?.value || '').trim();
+            if (query.length === 0 && currentType === 'todo') {
+                document.getElementById('resultsList').style.display = 'none';
+                document.getElementById('initialState').style.display = 'block';
+                syncAuthUI();
+            } else {
+                document.getElementById('resultsList').style.display = 'block';
+                document.getElementById('initialState').style.display = 'none';
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+
+</html>

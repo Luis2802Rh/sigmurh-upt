@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trazabilidad de Inventario - SIGMURH</title>
+  
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="assets/bootstrap-icons/bootstrap-icons.css">
+  
+  <!-- Custom Theme & Structural Styles -->
+  <style>
+    :root {
+      --tc-primary: #A93720;
+      --tc-primary-hover: #832A1B;
+      --tc-accent: #009D85;
+      --tc-header: #7E2819;
+      --tc-bg-light: #F8F9FA;
+      --tc-border: #E5E7EB;
+      --bs-body-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --bs-body-bg: var(--tc-bg-light);
+    }
+    body {
+      font-family: var(--bs-body-font-family);
+      background-color: var(--bs-body-bg);
+      color: #333;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.3s, color 0.3s;
+    }
+    .navbar-tc {
+      background-color: var(--tc-header);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      padding: 0.75rem 0;
+      position: relative;
+      z-index: 1040;
+    }
+    .navbar-tc .navbar-brand {
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: #fff !important;
+    }
+    .navbar-tc .nav-link {
+      color: rgba(255, 255, 255, 0.85);
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+    .navbar-tc .nav-link:hover {
+      color: #fff;
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+    .navbar-tc .nav-link.active {
+      color: #fff !important;
+      background-color: rgba(255, 255, 255, 0.15);
+      font-weight: 600;
+    }
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    @media (max-width: 991.98px) {
+      .nav-menu {
+        display: none;
+        flex-direction: column;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background-color: var(--tc-header);
+        padding: 1rem;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        z-index: 1000;
+      }
+      .nav-menu.show { display: flex; }
+      .nav-menu .nav-link { width: 100%; }
+    }
+    
+    /* Semantic Trace Badges with Icons */
+    .badge-trace {
+      font-weight: 600;
+      font-size: 0.7rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.65rem;
+      border-radius: 50px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    
+    .badge-trace-alta_inicial { background-color: #E1EFFE; color: #1E429F; }
+    .badge-trace-entrada { background-color: #DEF7EC; color: #03543F; }
+    .badge-trace-salida { background-color: #FDE8E8; color: #9B1C1C; }
+    .badge-trace-mantenimiento { background-color: #FEF3C7; color: #92400E; }
+    .badge-trace-devolucion { background-color: #E6FFFA; color: #047857; }
+    .badge-trace-edicion_mantenimiento { background-color: #F3E8FF; color: #6B21A8; }
+    .badge-trace-correccion_administrativa { background-color: #F3F4F6; color: #374151; }
+    .badge-trace-ajuste_positivo { background-color: #D1FAE5; color: #065F46; }
+    .badge-trace-ajuste_negativo { background-color: #FEE2E2; color: #991B1B; }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 1060;
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-container {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 650px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+      position: relative;
+    }
+    
+    /* Table Enhancements */
+    .table-responsive {
+      max-height: 700px;
+      overflow-y: auto;
+    }
+    .table-trace thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background-color: #f9fafb !important;
+      border-bottom: 2px solid var(--tc-border);
+      font-weight: 600;
+      color: #4b5563;
+      font-size: 0.78rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .table-trace tbody tr {
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+    .table-trace tbody tr:nth-of-type(even) {
+      background-color: rgba(0, 0, 0, 0.015);
+    }
+    .table-trace tbody tr:hover {
+      background-color: rgba(0, 0, 0, 0.04) !important;
+    }
+    
+    /* Premium Avatar Badge */
+    .avatar-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: #fff;
+      text-transform: uppercase;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .badge-role {
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 0.2rem 0.5rem;
+      border-radius: 50px;
+    }
+    .badge-role-admin-sistema { background-color: #F3E8FF; color: #6B21A8; }
+    .badge-role-admin { background-color: #E1EFFE; color: #1E429F; }
+    .badge-role-mecanico { background-color: #E6FFFA; color: #047857; }
+    .badge-role-sistema { background-color: #F3F4F6; color: #374151; }
+
+    /* Quick Filter Pills */
+    .bg-light-alt {
+      background-color: #f9fafb;
+    }
+    .quick-filter-pill {
+      border: 1px solid var(--tc-border);
+      padding: 0.4rem 1rem;
+      border-radius: 50px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #4b5563;
+    }
+    .quick-filter-pill:hover {
+      background: #f3f4f6;
+    }
+    .quick-filter-pill.active {
+      background: var(--tc-primary);
+      color: #fff;
+      border-color: var(--tc-primary);
+      box-shadow: 0 2px 4px rgba(169, 55, 32, 0.2);
+    }
+
+    /* KPI Cards Styling */
+    .kpi-card {
+      transition: transform 0.2s, box-shadow 0.2s;
+      border: 1px solid var(--tc-border) !important;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08) !important;
+    }
+
+    /* Timeline Styling */
+    .timeline-container {
+      position: relative;
+      padding-left: 2.5rem;
+      margin-top: 0.5rem;
+    }
+    .timeline-container::before {
+      content: '';
+      position: absolute;
+      left: 1.125rem;
+      top: 0.5rem;
+      bottom: 0.5rem;
+      width: 2px;
+      background: var(--tc-border);
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 2rem;
+    }
+    .timeline-item:last-child {
+      margin-bottom: 0;
+    }
+    .timeline-circle {
+      position: absolute;
+      left: -1.875rem;
+      top: 0.25rem;
+      width: 1.05rem;
+      height: 1.05rem;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--tc-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+    .timeline-card {
+      border-radius: 12px;
+      border: 1px solid var(--tc-border);
+      background: #fff;
+      padding: 1.25rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .timeline-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+
+
+    /* Segmented Tabs Custom Styles (Light mode guaranteed) */
+    #traceTabs {
+      background-color: #f3f4f6;
+      border-radius: 12px 12px 0 0;
+      padding: 0.5rem 0.5rem 0 0.5rem !important;
+    }
+    #traceTabs .nav-item {
+      margin-bottom: 0;
+    }
+    #traceTabs .nav-link {
+      color: #4b5563 !important;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.6rem 1.25rem;
+      border: 0 !important;
+      border-bottom: 3px solid transparent !important;
+      background-color: transparent !important;
+      border-radius: 8px 8px 0 0;
+      transition: all 0.15s ease-in-out;
+    }
+    #traceTabs .nav-link:hover {
+      color: #1f2937 !important;
+      background-color: rgba(0, 0, 0, 0.03) !important;
+    }
+    #traceTabs .nav-link.active {
+      color: var(--tc-primary) !important;
+      background-color: #fff !important;
+      border-bottom: 3px solid var(--tc-primary) !important;
+      box-shadow: 0 -2px 6px rgba(0,0,0,0.02);
+    }
+    #traceTabs #tab-auditoria.nav-link.active {
+      color: #dc3545 !important;
+      border-bottom: 3px solid #dc3545 !important;
+    }
+  </style>
+  <link rel="stylesheet" href="assets/css/style.css?v=10">
+  <link rel="stylesheet" href="assets/css/responsive.css?v=9">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar-tc">
+    <div class="container-fluid px-3 px-xl-4 d-flex justify-content-between align-items-center">
+      <a href="index.html" class="navbar-brand d-flex align-items-center gap-2 text-decoration-none">
+        <img src="assets/img/logo_interno.png" alt="Logo SIGMURH" style="height: 35px; object-fit: contain;">
+        <span class="d-none d-sm-inline-block">SIGMURH</span>
+      </a>
+      
+      <button class="menu-toggle btn btn-link text-white p-0 border-0 fs-3 d-lg-none" type="button">
+        <i class="bi bi-list"></i>
+      </button>
+      
+      <div class="nav-menu">
+        <a href="dashboard.html" class="nav-link">Inicio</a>
+        <a href="resumen.html" class="nav-link">Reportes</a>
+        <a href="unidades.html" class="nav-link">Unidades</a>
+        <a href="servicios.html" class="nav-link">Mantenimientos</a>
+        <a href="refacciones.html" class="nav-link">Refacciones</a>
+        <a href="herramientas.html" class="nav-link">Herramientas</a>
+        <a href="empleados.html" class="nav-link">Empleados</a>
+                <a href="centros.html" class="nav-link" id="navCentros" style="display: none;">Centros Operativos</a>
+        <a href="usuarios.html" class="nav-link" id="navUsuarios" style="display: none;">Usuarios</a>
+        
+        <!-- Profile Dropdown -->
+        <div class="nav-dropdown ms-lg-3 mt-3 mt-lg-0" id="profileDropdown">
+          <button class="dropdown-toggle btn btn-link text-white p-0 text-decoration-none d-flex align-items-center gap-2" id="profileToggle">
+            <div class="rounded-circle bg-white text-dark d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+              <i class="bi bi-person-fill"></i>
+            </div>
+          </button>
+          
+          <div class="dropdown-menu">
+            <div class="p-3 border-bottom bg-light rounded-top">
+              <div class="fw-bold text-dark" id="dropdownUserName">Usuario</div>
+              <div class="small text-muted text-uppercase" id="dropdownUserRole">Rol</div>
+            </div>
+            <div class="py-2">
+              <a href="perfil.html" class="dropdown-item"><i class="bi bi-person-circle me-2"></i> Mi Perfil</a>
+              <div class="dropdown-divider"></div>
+              <a href="#" class="dropdown-item text-danger logout" id="btnLogout"><i class="bi bi-box-arrow-right me-2"></i> Cerrar Sesión</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container py-4">
+    <!-- Header -->
+    <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm mb-4 border-start border-4 border-primary d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <div>
+        <h1 class="display-6 fw-bold mb-2" style="color: var(--tc-header);"><i class="bi bi-clock-history me-2"></i>Trazabilidad de Inventario</h1>
+        <p class="text-secondary fs-5 mb-0">Bitácora inmutable de auditoría para todos los movimientos del stock de refacciones.</p>
+      </div>
+      <!-- Self-healing audit button (only visible to administrador_sistema) -->
+      <button class="btn btn-outline-danger px-4 py-2 shadow-sm rounded-pill d-none" id="btnRunAudit" onclick="runInventoryAudit()">
+        <i class="bi bi-shield-check me-2"></i>Auditar Inventario
+      </button>
+    </div>
+
+    <!-- Panel de Indicadores (KPIs) Actualizado -->
+    <div class="row g-3 mb-4">
+      <!-- Total de Movimientos -->
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="card shadow-sm border border-light p-3 rounded-4 bg-white h-100 kpi-card">
+          <div class="d-flex align-items-center gap-2">
+            <div class="rounded-circle bg-primary-light d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px; background-color: #E1EFFE; color: #1E429F;">
+              <i class="bi bi-activity fs-5"></i>
+            </div>
+            <div class="overflow-hidden">
+              <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.55rem; letter-spacing: 0.03em;">Total</small>
+              <span class="h5 fw-bold text-dark mb-0 text-truncate" id="statTotal">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Entradas -->
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="card shadow-sm border border-light p-3 rounded-4 bg-white h-100 kpi-card">
+          <div class="d-flex align-items-center gap-2">
+            <div class="rounded-circle bg-success-light d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px; background-color: #DEF7EC; color: #03543F;">
+              <i class="bi bi-arrow-down-left-circle fs-5"></i>
+            </div>
+            <div class="overflow-hidden">
+              <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.55rem; letter-spacing: 0.03em;">Entradas</small>
+              <span class="h5 fw-bold text-dark mb-0 text-truncate" id="statEntradas">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Salidas -->
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="card shadow-sm border border-light p-3 rounded-4 bg-white h-100 kpi-card">
+          <div class="d-flex align-items-center gap-2">
+            <div class="rounded-circle bg-danger-light d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px; background-color: #FDE8E8; color: #9B1C1C;">
+              <i class="bi bi-arrow-up-right-circle fs-5"></i>
+            </div>
+            <div class="overflow-hidden">
+              <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.55rem; letter-spacing: 0.03em;">Salidas</small>
+              <span class="h5 fw-bold text-dark mb-0 text-truncate" id="statSalidas">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Ajustes -->
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="card shadow-sm border border-light p-3 rounded-4 bg-white h-100 kpi-card">
+          <div class="d-flex align-items-center gap-2">
+            <div class="rounded-circle bg-purple-light d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px; background-color: #EDEBFE; color: #5521B5;">
+              <i class="bi bi-sliders fs-5"></i>
+            </div>
+            <div class="overflow-hidden">
+              <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.55rem; letter-spacing: 0.03em;">Ajustes</small>
+              <span class="h5 fw-bold text-dark mb-0 text-truncate" id="statAjustes">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Devoluciones -->
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="card shadow-sm border border-light p-3 rounded-4 bg-white h-100 kpi-card">
+          <div class="d-flex align-items-center gap-2">
+            <div class="rounded-circle bg-teal-light d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px; background-color: #E6FFFA; color: #047857;">
+              <i class="bi bi-arrow-counterclockwise fs-5"></i>
+            </div>
+            <div class="overflow-hidden">
+              <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.55rem; letter-spacing: 0.03em;">Devoluciones</small>
+              <span class="h5 fw-bold text-dark mb-0 text-truncate" id="statDevoluciones">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Último Movimiento -->
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="card shadow-sm border border-light p-3 rounded-4 bg-white h-100 kpi-card">
+          <div class="d-flex align-items-center gap-2">
+            <div class="rounded-circle bg-warning-light d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px; background-color: #FEF3C7; color: #D97706;">
+              <i class="bi bi-clock fs-5"></i>
+            </div>
+            <div class="overflow-hidden">
+              <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.55rem; letter-spacing: 0.03em;">Último Mov.</small>
+              <span class="h6 fw-bold text-dark mb-0 text-truncate" style="font-size: 0.8rem;" id="statUltimoMov">--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Categorías y Filtros Panel -->
+    <div class="card shadow-sm border border-light mb-4 rounded-4 bg-white overflow-hidden">
+      
+      <!-- Pestañas (Segmented Buttons) -->
+      <div class="border-bottom bg-light">
+        <ul class="nav nav-tabs border-0" id="traceTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="tab-refacciones" data-bs-toggle="tab" data-bs-target="#panel-refacciones" type="button" role="tab" onclick="setCategory('refacciones')">
+              <i class="bi bi-box-seam me-1"></i>Refacciones
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-usuarios" data-bs-toggle="tab" data-bs-target="#panel-usuarios" type="button" role="tab" onclick="setCategory('usuarios')">
+              <i class="bi bi-people me-1"></i>Usuarios
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-unidades" data-bs-toggle="tab" data-bs-target="#panel-unidades" type="button" role="tab" onclick="setCategory('unidades')">
+              <i class="bi bi-truck me-1"></i>Unidades
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-mantenimientos" data-bs-toggle="tab" data-bs-target="#panel-mantenimientos" type="button" role="tab" onclick="setCategory('mantenimientos')">
+              <i class="bi bi-tools me-1"></i>Mantenimientos
+            </button>
+          </li>
+          <li class="nav-item d-none" role="presentation" id="tabContainerAuditoria">
+            <button class="nav-link text-danger" id="tab-auditoria" data-bs-toggle="tab" data-bs-target="#panel-auditoria" type="button" role="tab" onclick="setCategory('auditoria')">
+              <i class="bi bi-shield-lock me-1"></i>Auditoría
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <div class="p-4">
+        <form id="filterForm" onsubmit="event.preventDefault(); applyFilters();">
+          <div class="row g-3 align-items-end" id="dynamicFiltersContainer">
+            
+            <!-- Text Search (Always visible) -->
+            <div class="col-md-4 filter-group" data-groups="all">
+              <label for="searchQuery" class="form-label small fw-semibold text-muted text-uppercase">Buscador</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" id="searchQuery" class="form-control bg-light border-start-0" placeholder="Buscar texto o folio...">
+              </div>
+            </div>
+            
+            <!-- Refaccion Filter -->
+            <div class="col-md-4 filter-group" data-groups="refacciones">
+              <label for="filterRefaccion" class="form-label small fw-semibold text-muted text-uppercase">Refacción</label>
+              <select id="filterRefaccion" class="form-select bg-light">
+                <option value="">Todas las refacciones</option>
+              </select>
+            </div>
+            
+            <!-- Usuario Filter -->
+            <div class="col-md-4 filter-group" data-groups="usuarios,auditoria">
+              <label for="filterUsuario" class="form-label small fw-semibold text-muted text-uppercase">Usuario</label>
+              <select id="filterUsuario" class="form-select bg-light">
+                <option value="">Todos los usuarios</option>
+              </select>
+            </div>
+
+            <!-- Tipo Filter -->
+            <div class="col-md-4 filter-group" data-groups="refacciones,usuarios,auditoria">
+              <label for="filterTipo" class="form-label small fw-semibold text-muted text-uppercase">Tipo de Movimiento</label>
+              <select id="filterTipo" class="form-select bg-light">
+                <option value="">Todos los tipos</option>
+                <option value="ALTA_INICIAL">Alta Inicial</option>
+                <option value="ENTRADA">Entrada manual</option>
+                <option value="SALIDA">Salida manual</option>
+                <option value="MANTENIMIENTO">Uso en Mantenimiento</option>
+                <option value="DEVOLUCION">Devolución de stock</option>
+                <option value="AJUSTE_POSITIVO">Ajuste Positivo</option>
+                <option value="AJUSTE_NEGATIVO">Ajuste Negativo</option>
+                <option value="EDICION_MANTENIMIENTO">Edición de Mantenimiento</option>
+                <option value="ELIMINACION_MANTENIMIENTO">Eliminación de Mantenimiento</option>
+                <option value="CORRECCION_ADMINISTRATIVA">Corrección Administrativa</option>
+              </select>
+            </div>
+
+            <!-- Unidad Filter -->
+            <div class="col-md-4 filter-group" data-groups="unidades">
+              <label for="filterUnidad" class="form-label small fw-semibold text-muted text-uppercase">Unidad</label>
+              <select id="filterUnidad" class="form-select bg-light">
+                <option value="">Todas las unidades</option>
+              </select>
+            </div>
+
+            <!-- Dates (Always visible) -->
+            <div class="col-md-5 filter-group" data-groups="refacciones,usuarios,unidades,mantenimientos,auditoria">
+              <label class="form-label small fw-semibold text-muted text-uppercase">Rango de Fechas</label>
+              <div class="input-group">
+                <input type="date" id="fechaInicio" class="form-control bg-light" title="Fecha Inicio">
+                <span class="input-group-text bg-light text-muted">a</span>
+                <input type="date" id="fechaFin" class="form-control bg-light" title="Fecha Fin">
+              </div>
+            </div>
+
+            <!-- Sort (Always visible) -->
+            <div class="col-md-3 filter-group" data-groups="all">
+              <label for="orderBy" class="form-label small fw-semibold text-muted text-uppercase">Ordenar por</label>
+              <select id="orderBy" class="form-select bg-light">
+                <option value="fecha_desc">Más reciente</option>
+                <option value="fecha_asc">Más antiguo</option>
+                <option value="qty_desc">Mayor cantidad</option>
+                <option value="qty_asc">Menor cantidad</option>
+              </select>
+            </div>
+
+            <!-- Action Buttons (Always visible) -->
+            <div class="col-md-4 filter-group" data-groups="all">
+              <div class="d-flex gap-2 w-100">
+                <button type="button" class="btn btn-light border rounded-pill py-2 flex-grow-1" onclick="resetFilters()">
+                  Limpiar
+                </button>
+                <button type="submit" class="btn btn-primary rounded-pill py-2 flex-grow-1">
+                  Filtrar
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Trace List Container -->
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden mb-4 bg-white">
+      <div class="p-3 border-bottom bg-light d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+          <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-list-ul me-2 text-primary"></i>Historial de Movimientos</h5>
+          <span class="badge bg-dark rounded-pill fw-semibold fs-7" id="totalRecords">0 registros</span>
+        </div>
+        
+        <!-- View Toggle & Export Dropdown -->
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+          <div class="btn-group btn-group-sm rounded-pill border overflow-hidden bg-white shadow-sm" role="group">
+            <button type="button" class="btn btn-light active py-2 px-3 fw-semibold border-0" id="btnViewTable" onclick="toggleView('table')">
+              <i class="bi bi-table me-1"></i>Tabla
+            </button>
+            <button type="button" class="btn btn-light py-2 px-3 fw-semibold border-0" id="btnViewTimeline" onclick="toggleView('timeline')">
+              <i class="bi bi-clock-history me-1"></i>Línea de Tiempo
+            </button>
+          </div>
+          <div class="dropdown">
+            <button class="btn btn-primary btn-sm dropdown-toggle rounded-pill px-3 py-2 fw-semibold shadow-sm" type="button" id="exportDropdown" aria-expanded="false">
+              <i class="bi bi-download me-1"></i>Exportar
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="exportDropdown" style="z-index: 1050;">
+              <li><button class="dropdown-item py-2" onclick="exportData('csv')"><i class="bi bi-filetype-csv text-success me-2"></i>Exportar a CSV</button></li>
+              <li><button class="dropdown-item py-2" onclick="exportData('excel')"><i class="bi bi-filetype-xls text-primary me-2"></i>Exportar a Excel</button></li>
+              <li><button class="dropdown-item py-2" onclick="exportData('pdf')"><i class="bi bi-filetype-pdf text-danger me-2"></i>Imprimir / PDF</button></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+
+
+      <!-- Table View wrapper -->
+      <div id="tableViewWrapper" class="table-responsive">
+        <table class="table table-hover table-trace align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th scope="col" class="ps-3" style="width: 80px;">Folio</th>
+              <th scope="col" style="width: 140px;">Fecha/Hora</th>
+              <th scope="col">Refacción</th>
+              <th scope="col" style="width: 180px;">Tipo de Movimiento</th>
+              <th scope="col" style="text-align: right; width: 100px;">Cantidad</th>
+              <th scope="col" style="width: 160px;">Stock Antes → Después</th>
+              <th scope="col" style="width: 180px;">Usuario</th>
+              <th scope="col" class="text-center" style="width: 70px;">Ver</th>
+            </tr>
+          </thead>
+          <tbody id="traceListBody">
+            <!-- Populated dynamically by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Timeline View wrapper (Hidden by default) -->
+      <div id="timelineViewWrapper" class="p-4 d-none">
+        <div class="timeline-container" id="timelineContainerBody">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <nav class="d-flex justify-content-between align-items-center mb-5" aria-label="Navegación de historial">
+      <div class="text-secondary small">
+        Mostrando de <span id="pagStart">0</span> a <span id="pagEnd">0</span> de <span id="pagTotal">0</span> movimientos
+      </div>
+      <ul class="pagination pagination-sm mb-0" id="paginationControls">
+        <!-- Dynamic paginator -->
+      </ul>
+    </nav>
+  </main>
+
+  <!-- Modal: Detail Trace View -->
+  <div class="modal-overlay" id="movimientoDetailModal">
+    <div class="modal-container">
+      <div class="p-4 border-bottom bg-light d-flex justify-content-between align-items-center rounded-top">
+        <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-info-circle-fill me-2 text-primary"></i>Detalle de Movimiento #<span id="detId">0</span></h5>
+        <button type="button" class="btn-close" onclick="closeDetailModal()"></button>
+      </div>
+      <div class="p-4">
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="form-label-tc text-uppercase">Fecha y Hora</label>
+            <div class="fw-semibold text-dark" id="detFechaHora">--</div>
+          </div>
+          <div class="col-6">
+            <label class="form-label-tc text-uppercase">Tipo de Movimiento</label>
+            <div id="detTipoBadge">--</div>
+          </div>
+          
+          <div class="col-12">
+            <hr class="my-1">
+          </div>
+
+          <div class="col-12">
+            <label class="form-label-tc text-uppercase">Refacción</label>
+            <div class="fw-bold text-primary fs-5" id="detRefaccion">--</div>
+            <div class="text-secondary small" id="detRefDetail">--</div>
+          </div>
+          
+          <div class="col-6">
+            <label class="form-label-tc text-uppercase">Cantidad Afectada</label>
+            <div class="fw-bold text-dark fs-5" id="detCantidad">--</div>
+          </div>
+          <div class="col-6">
+            <label class="form-label-tc text-uppercase">Auditoría de Stock</label>
+            <div class="fw-semibold text-dark" id="detStockAntesDespues">--</div>
+          </div>
+
+          <div class="col-12">
+            <hr class="my-1">
+          </div>
+
+          <div class="col-6">
+            <label class="form-label-tc text-uppercase">Usuario / Ejecutor</label>
+            <div class="fw-semibold text-dark" id="detUsuario">--</div>
+            <div class="text-secondary small text-uppercase" id="detRol">--</div>
+          </div>
+          <div class="col-6">
+            <label class="form-label-tc text-uppercase">Origen / Módulo</label>
+            <div class="fw-semibold text-dark" id="detOrigenModulo">--</div>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label-tc text-uppercase">Unidad Relacionada</label>
+            <div class="fw-semibold text-dark" id="detUnidad">Ninguna</div>
+          </div>
+
+          <div class="col-12" id="detServicioContainer">
+            <label class="form-label-tc text-uppercase">Mantenimiento Relacionado</label>
+            <div class="fw-semibold text-dark" id="detServicio">Ninguno</div>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label-tc text-uppercase">Observaciones / Motivo</label>
+            <div class="p-3 bg-light rounded-3 text-secondary border fs-7" style="white-space: pre-wrap;" id="detObservaciones">--</div>
+          </div>
+        </div>
+        <div class="mt-4 text-end">
+          <button type="button" class="btn btn-secondary px-4 py-2 rounded-pill" onclick="closeDetailModal()">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Scripts -->
+  <script src="assets/js/ui.js?v=9.5"></script>
+  <script src="assets/js/config.js?v=1.5"></script>
+  <script src="assets/js/api.js?v=3"></script>
+  <script src="assets/js/auth.js?v=3"></script>
+  <script src="assets/js/center-switcher.js?v=1"></script>
+  <script src="assets/js/notifications.js?v=10"></script>
+  <script src="assets/js/trazabilidad.js?v=1.5"></script>
+</body>
+</html>

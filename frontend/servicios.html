@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mantenimientos - SIGMURH</title>
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="assets/bootstrap-icons/bootstrap-icons.css">
+
+    <!-- Custom Theme & Structural Styles -->
+    <style>
+        :root {
+            --tc-primary: #A93720;
+            --tc-primary-hover: #832A1B;
+            --tc-accent: #009D85;
+            --tc-header: #7E2819;
+            --tc-bg-light: #F8F9FA;
+            --tc-border: #E5E7EB;
+            --bs-body-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --bs-body-bg: var(--tc-bg-light);
+        }
+
+        body {
+            font-family: var(--bs-body-font-family);
+            background-color: var(--bs-body-bg);
+            color: #333;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .navbar-tc {
+            background-color: var(--tc-header);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 0.75rem 0;
+            position: relative;
+            z-index: 1040;
+        }
+
+        .navbar-tc .navbar-brand {
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #fff !important;
+        }
+
+        .navbar-tc .nav-link {
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .navbar-tc .nav-link:hover,
+        .navbar-tc .nav-link.active {
+            background-color: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        .nav-dropdown, .nav-notifications { position: relative; }
+
+        .dropdown-menu, .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border: 1px solid var(--tc-border);
+            min-width: 240px;
+            z-index: 1000;
+            margin-top: 0.5rem;
+        }
+
+        .nav-dropdown.active .dropdown-menu,
+        .nav-notifications.active .notification-dropdown { display: block; }
+
+        .notification-dropdown { min-width: 320px; }
+
+        .dropdown-item {
+            padding: 0.75rem 1.25rem;
+            color: #4B5563;
+            font-weight: 500;
+            transition: background 0.2s;
+            text-decoration: none;
+            display: block;
+        }
+
+        .dropdown-item:hover {
+            background-color: #F3F4F6;
+            color: var(--tc-primary);
+        }
+
+        @media (max-width: 991.98px) {
+            .nav-menu {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background-color: var(--tc-header);
+                padding: 1rem;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            }
+            .nav-menu.show { display: flex; }
+            .nav-menu .nav-link { width: 100%; }
+        }
+
+        @media (min-width: 992px) {
+            .nav-menu {
+                display: flex !important;
+                flex-direction: row;
+                align-items: center;
+                gap: 0.5rem;
+            }
+        }
+
+        .module-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+            border: 1px solid var(--tc-border) !important;
+            border-bottom: 3px solid transparent !important;
+        }
+
+        .module-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05) !important;
+            border-bottom-color: var(--tc-primary) !important;
+        }
+
+        .service-entry-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+            border: 1px solid var(--tc-border) !important;
+            border-bottom: 3px solid transparent !important;
+            background: #fff;
+            border-radius: 0.5rem;
+            padding: 1.25rem;
+        }
+
+        .service-entry-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05) !important;
+            border-bottom-color: var(--tc-primary) !important;
+        }
+
+        .fab {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--tc-primary);
+            color: white;
+            font-size: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            z-index: 1030;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .fab:hover {
+            background-color: var(--tc-primary-hover);
+            transform: scale(1.1);
+        }
+
+        @media (min-width: 992px) { .fab { display: none; } }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1060;
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal-container {
+            background: #fff;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        #addServicioModal .modal-container { max-width: 900px; }
+        #detailModal .modal-container { max-width: 650px; }
+
+        .badge-tc {
+            padding: 0.35rem 0.65rem;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-activa { background-color: var(--tc-accent); color: #fff; }
+        .badge-inactiva { background-color: #6B7280; color: #fff; }
+        .badge-en_mantenimiento { background-color: #F59E0B; color: #fff; }
+        .badge-fuera_servicio { background-color: #EF4444; color: #fff; }
+
+        .search-input-group .form-control {
+            border-radius: 50px 0 0 50px;
+            padding-left: 1.5rem;
+        }
+
+        .search-input-group .input-group-text {
+            border-radius: 0 50px 50px 0;
+            padding-right: 1.5rem;
+            background-color: #fff;
+            border-left: none;
+        }
+
+        .form-label-tc {
+            font-size: inherit;
+            font-weight: 600;
+            color: #6B7280;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.02em;
+            margin-bottom: 0.35rem;
+        }
+
+        .btn-tc-primary {
+            background-color: var(--tc-primary);
+            color: #fff;
+            border: none;
+        }
+
+        .btn-tc-primary:hover {
+            background-color: var(--tc-primary-hover);
+            color: #fff;
+        }
+
+        .combo-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background: #fff;
+            border: 1px solid var(--tc-border);
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1050;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .combo-item {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            border-bottom: 1px solid var(--tc-border);
+        }
+
+        .combo-item:hover { background-color: #F3F4F6; }
+    </style>
+    <link rel="stylesheet" href="assets/css/style.css?v=10">
+    <link rel="stylesheet" href="assets/css/responsive.css?v=9">
+</head>
+
+<body>
+    <!-- Navbar Bootstrap 5 Hybrid -->
+    <nav class="navbar-tc">
+        <div class="container-fluid px-3 px-xl-4 d-flex justify-content-between align-items-center">
+            
+            <a href="index.html" class="navbar-brand d-flex align-items-center gap-2 text-decoration-none">
+                <img src="assets/img/logo_interno.png" alt="Logo SIGMURH" style="height: 35px; object-fit: contain;">
+                <span class="d-none d-sm-inline-block">SIGMURH</span>
+            </a>
+            
+            <!-- Acciones Derecha Header -->
+            <div class="navbar-header-actions d-flex align-items-center gap-2 gap-sm-3 ms-auto me-1 me-lg-0">
+                <!-- Notificaciones -->
+                <div class="nav-notifications" id="notificationsDropdown">
+                    <button class="notification-toggle btn btn-link text-white p-0 position-relative d-flex align-items-center justify-content-center" id="notificationsToggle" style="text-decoration: none; width: 35px; height: 35px;">
+                        <i class="bi bi-bell-fill fs-5"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="notificationCount" style="font-size: 0.65rem;">0</span>
+                    </button>
+                    
+                    <div class="notification-dropdown">
+                        <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0 fw-bold">Notificaciones</h6>
+                            <button id="btnMarkAllRead" class="btn btn-link btn-sm text-decoration-none p-0" style="color: var(--tc-primary);">Marcar leídas</button>
+                        </div>
+                        <div class="notification-list p-0" id="notificationList" style="max-height: 300px; overflow-y: auto;"></div>
+                        <div class="p-2 text-center bg-light border-top rounded-bottom">
+                            <a href="notificaciones.html" class="text-decoration-none fw-semibold small" style="color: var(--tc-primary);">Ver todas las notificaciones</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botón Hamburguesa en Medio -->
+                <button class="menu-toggle btn btn-link text-white p-0 border-0 fs-3 d-lg-none" type="button">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <!-- Perfil Dropdown -->
+                <div class="nav-dropdown" id="profileDropdown">
+                    <button class="dropdown-toggle btn btn-link text-white p-0 text-decoration-none d-flex align-items-center justify-content-center" id="profileToggle" type="button" aria-expanded="false" aria-haspopup="true" style="width: 35px; height: 35px; cursor: pointer;">
+                        <div class="rounded-circle bg-white text-dark d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                    </button>
+                    
+                    <div class="dropdown-menu" role="menu">
+                        <div class="p-3 border-bottom bg-light rounded-top">
+                            <div class="fw-bold text-dark" id="dropdownUserName">Usuario</div>
+                            <div class="small text-muted text-uppercase" id="dropdownUserRole">Administrador</div>
+                            <div class="small text-muted text-truncate mt-1" id="dropdownUserEmail" style="font-size: 0.78rem; max-width: 220px;"></div>
+                        </div>
+                        <div class="py-2">
+                            <a href="perfil.html" class="dropdown-item"><i class="bi bi-person-circle me-2"></i> Mi Perfil</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item text-danger logout" id="btnLogout"><i class="bi bi-box-arrow-right me-2"></i> Cerrar Sesión</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nav Menu controlled by ui.js -->
+            <div class="nav-menu">
+                <a href="dashboard.html" class="nav-link">Inicio</a>
+                <a href="resumen.html" class="nav-link">Reportes</a>
+                <a href="unidades.html" class="nav-link">Unidades</a>
+                <a href="servicios.html" class="nav-link active">Mantenimientos</a>
+                <a href="refacciones.html" class="nav-link">Refacciones</a>
+                <a href="herramientas.html" class="nav-link">Herramientas</a>
+                <a href="empleados.html" class="nav-link">Empleados</a>
+                <a href="centros.html" class="nav-link" id="navCentros" style="display: none;">Centros Operativos</a>
+                <a href="usuarios.html" class="nav-link" id="navUsuarios" style="display: none;">Usuarios</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container py-4">
+
+        <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm mb-4 border-start border-4 border-primary d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h1 class="display-6 fw-bold mb-2" style="color: var(--tc-header);">Mantenimientos</h1>
+                <p class="text-secondary fs-5 mb-0">Registra y consulta el historial de mantenimiento preventivo y correctivo de la flota.</p>
+            </div>
+            <button type="button" class="btn btn-primary px-4 py-2 shadow-sm rounded-pill d-none d-md-block" onclick="openAddServicioGlobal()">
+                <i class="bi bi-plus-lg me-2"></i>Nuevo Mantenimiento
+            </button>
+        </div>
+
+        <div id="unit_selection_section" class="row justify-content-center mb-5">
+            <div class="col-lg-8">
+                <form id="searchForm" onsubmit="event.preventDefault();" class="mb-3">
+                    <div class="input-group input-group-lg shadow-sm"
+                        style="border-radius: 50px; overflow: hidden; border: 1px solid var(--tc-border); background-color: #fff; display: flex; align-items: center;">
+                        <button type="button" class="btn btn-link text-muted border-0 ps-4 pe-2" id="toggleFiltersBtn" title="Filtros avanzados" style="box-shadow: none; padding: 0; display: flex; align-items: center; justify-content: center; text-decoration: none;">
+                            <i class="bi bi-sliders fs-5"></i>
+                        </button>
+                        <input type="text" id="s_unidad_buscar" class="form-control border-0 ps-2" 
+                            style="box-shadow: none; background-color: transparent;"
+                            placeholder="Buscar unidad por nombre, placas o número económico...">
+                        <span class="input-group-text bg-transparent border-0 text-muted pe-4">
+                            <i class="bi bi-search"></i>
+                        </span>
+                    </div>
+                </form>
+
+                <!-- Advanced Filters Panel -->
+                <div id="advancedFiltersPanel" class="card shadow-sm border border-light p-3 mb-4 d-none" style="border-radius: 12px; transition: all 0.3s ease;">
+                    <h6 class="fw-bold mb-3 text-dark d-flex align-items-center">
+                        <i class="bi bi-filter-left me-2 text-primary"></i> Filtros de búsqueda
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="filterTipoUnidad" class="form-label small fw-semibold text-muted">Tipo de Unidad</label>
+                            <select id="filterTipoUnidad" class="form-select form-select-sm">
+                                <option value="todas">Todos los tipos</option>
+                                <option value="revolvedora">Revolvedora</option>
+                                <option value="camion">Camión</option>
+                                <option value="camioneta">Camioneta</option>
+                                <option value="maquinaria">Maquinaria</option>
+                                <option value="otro">Otro</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-start align-items-center mb-3 text-start px-2">
+            <h5 class="mb-0 text-secondary" style="font-size: 1rem;"><i class="bi bi-list-ul me-2"></i>Resultados: <span id="contadorServicios" class="fw-bold text-dark">0</span></h5>
+        </div>
+
+        <div id="s_unidad_resultados" class="row g-4 mb-4" style="display: none;"></div>
+
+        <div id="s_unidad_seleccionada_container" class="mb-4" style="display: none;"></div>
+
+        <div id="historial_section" class="mb-4" style="display: none;">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+                <h2 class="h5 fw-bold mb-0" style="color: var(--tc-header);">
+                    <i class="bi bi-clock-history me-2"></i>Historial de mantenimientos
+                </h2>
+                <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 d-none d-md-inline-block" onclick="showServiceForm()">
+                    <i class="bi bi-plus-lg me-1"></i>Nuevo registro
+                </button>
+            </div>
+            <div id="serviciosList" class="row g-4"></div>
+        </div>
+
+        <!-- Formulario de registro -->
+        <div id="service_form_section" class="mb-5" style="display: none;">
+            <div class="bg-white rounded-4 shadow-sm border p-4 p-lg-5">
+                <div class="d-flex justify-content-between align-items-start mb-4">
+                    <div>
+                        <h2 class="h4 fw-bold mb-1 text-dark" id="svc_form_title">Registro de Mantenimiento</h2>
+                        <p class="text-muted mb-0">Detalla los trabajos realizados y las refacciones utilizadas.</p>
+                    </div>
+                    <button type="button" class="btn btn-light rounded-circle p-0 d-flex align-items-center justify-content-center flex-shrink-0" onclick="hideServiceForm()" style="width: 38px; height: 38px;">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+                
+                <form id="addServicioForm">
+                    <input type="hidden" id="s_id_unidad">
+                    
+                    <div class="row g-4">
+                        <!-- Datos Generales -->
+                        <div class="col-12">
+                            <div class="bg-light p-4 rounded-4 border border-white">
+                                <h6 class="fw-bold mb-4 d-flex align-items-center gap-2 text-dark">
+                                    <i class="bi bi-info-circle-fill text-primary"></i> Datos de la Intervención
+                                </h6>
+                                
+                                <div class="row g-4">
+                                    <div class="col-lg-6">
+                                        <div class="row g-3 mb-4">
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-semibold small text-muted text-uppercase">Fecha de Trabajo *</label>
+                                                <input type="date" id="s_fecha_servicio" class="form-control" required>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-semibold small text-muted text-uppercase">Encargado / Responsable *</label>
+                                                <select id="s_id_usuario" class="form-select" required></select>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-4 p-3 bg-white rounded-3 border">
+                                            <label class="form-label fw-semibold small text-muted text-uppercase mb-2">Lectura de Control *</label>
+                                            <p id="svc_control_hint" class="small text-muted mb-3 italic"></p>
+                                            
+                                            <div id="svc_control_horas" style="display:none;">
+                                                <div class="input-group">
+                                                    <input type="number" id="s_horas_trabajo" class="form-control" step="any" min="0" placeholder="0.0">
+                                                    <span class="input-group-text bg-light border-start-0 small fw-bold">HORAS</span>
+                                                </div>
+                                            </div>
+                                            <div id="svc_control_km" style="display:none;">
+                                                <div class="input-group">
+                                                    <input type="number" id="s_kilometraje" class="form-control" step="any" placeholder="0.0">
+                                                    <span class="input-group-text bg-light border-start-0 small fw-bold">KM</span>
+                                                </div>
+                                            </div>
+                                            <div id="svc_control_tiempo" style="display:none;">
+                                                <input type="text" id="s_lectura_tiempo" class="form-control" placeholder="Ej: 6 meses">
+                                            </div>
+                                            <div id="svc_control_mixto" style="display:none;">
+                                                <textarea id="s_lectura_mixto" class="form-control" rows="2" placeholder="Ej: 350 hrs / 12000 km"></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-lg-6">
+                                        <div class="mb-4">
+                                            <label class="form-label fw-semibold small text-muted text-uppercase">Categoría del Servicio *</label>
+                                            <select id="s_tipo_mantenimiento" class="form-select" required>
+                                                <option value="preventivo">Mantenimiento Preventivo</option>
+                                                <option value="correctivo">Reparación Correctiva</option>
+                                                <option value="predictivo">Monitoreo Predictivo</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="mb-0">
+                                            <label class="form-label fw-semibold small text-muted text-uppercase">Detalle del Concepto / Trabajos *</label>
+                                            <textarea id="s_concepto" class="form-control" rows="6" required placeholder="Describe paso a paso los trabajos realizados..."></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Refacciones -->
+                        <div class="col-12">
+                            <div class="card border shadow-sm">
+                                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                                    <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-tools me-2 text-primary"></i>Repuestos Utilizados</h6>
+                                    <button type="button" class="btn btn-outline-primary btn-sm rounded-3 px-3 fw-bold" onclick="addServicioRefaccionRow()">
+                                        <i class="bi bi-plus-lg me-1"></i>Añadir Repuesto
+                                    </button>
+                                </div>
+                                <div class="card-body p-0" style="max-height: none; overflow-y: visible;">
+                                    <div id="svc_refacciones_lines" class="p-3">
+                                        <!-- Filas de refacciones -->
+                                    </div>
+                                    <div id="no_ref_hint" class="p-5 text-center">
+                                        <div class="text-muted opacity-25 mb-2"><i class="bi bi-box-seam fs-1"></i></div>
+                                        <p class="text-muted small mb-0">No se han registrado refacciones.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Resumen y Guardar -->
+                        <div class="col-12">
+                            <div class="card border shadow-sm rounded-3 p-4">
+                                <div class="row align-items-center">
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold small text-muted text-uppercase">Mano de obra ($)</label>
+                                        <div class="input-group mb-3 mb-md-0">
+                                            <span class="input-group-text">$</span>
+                                            <input type="number" id="s_costo_mano_obra" class="form-control" step="0.01" value="0">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="d-flex justify-content-between mb-2 small text-muted">
+                                            <span>Subtotal refacciones</span>
+                                            <span id="svc_sum_refacciones" class="fw-semibold">$0.00</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between mb-2 small text-muted">
+                                            <span>Mano de obra</span>
+                                            <span id="svc_sum_mano" class="fw-semibold">$0.00</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between pt-2 border-top align-items-center">
+                                            <span class="fw-bold">Total</span>
+                                            <span class="h5 fw-bold mb-0" id="svc_sum_total" style="color: var(--tc-primary);">$0.00</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mt-4 mt-md-0">
+                                        <button type="submit" class="btn btn-primary w-100 py-3 fw-bold shadow-sm" id="svc_submit_btn">
+                                            <i class="bi bi-check2-circle me-2 fs-5 align-middle"></i>Finalizar y Guardar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Floating Action Button (Solo Móvil < 768px) -->
+        <div class="fab-container d-md-none position-fixed bottom-0 end-0 p-3" style="z-index: 1040;">
+            <button type="button" class="btn btn-primary shadow-lg rounded-circle d-flex align-items-center justify-content-center text-white" 
+                    id="mobileFabServicioBtn" onclick="openAddServicioGlobal()" title="Nuevo Mantenimiento" aria-label="Nuevo Mantenimiento"
+                    style="width: 56px; height: 56px; font-size: 1.5rem; background-color: var(--tc-primary) !important; border: none;">
+                <i class="bi bi-plus-lg"></i>
+            </button>
+        </div>
+
+    </main>
+
+    <!-- MODAL CREACIÓN RÁPIDA DE REFACCIÓN (IN-LINE DESDE MANTENIMIENTO) -->
+    <div class="modal-overlay" id="modalQuickCreateRefaccion" style="z-index: 1070;">
+        <div class="modal-container" style="max-width: 520px;">
+            <div class="p-4 border-bottom d-flex justify-content-between align-items-center bg-primary text-white rounded-top-4">
+                <h5 class="mb-0 fw-bold text-white d-flex align-items-center gap-2">
+                    <i class="bi bi-box-seam-fill"></i>
+                    Creación Rápida de Refacción
+                </h5>
+                <button type="button" class="btn-close btn-close-white" onclick="closeQuickCreateRefaccionModal()"></button>
+            </div>
+            <div class="p-4">
+                <p class="text-muted small mb-3">Se registrará la nueva refacción en el catálogo e inmediatamente quedará seleccionada en esta fila del mantenimiento.</p>
+                <form id="quickCreateRefaccionForm">
+                    <input type="hidden" id="qref_target_seq" value="">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Nombre de la Refacción / Repuesto *</label>
+                            <input type="text" id="qref_nombre" class="form-control" placeholder="Ej: Filtro de Aceite Heavy Duty" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-uppercase text-muted">No. de Parte / Código</label>
+                            <input type="text" id="qref_numero_parte" class="form-control" placeholder="Ej: FLT-2026-X">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Stock Inicial *</label>
+                            <input type="number" id="qref_stock_actual" class="form-control" min="1" value="1" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Unidad de Medida</label>
+                            <select id="qref_unidad_medida" class="form-select">
+                                <option value="pz" selected>Pieza(s) (pz)</option>
+                                <option value="L">Litro(s) (L)</option>
+                                <option value="ml">Mililitro(s) (ml)</option>
+                                <option value="kg">Kilogramo(s) (kg)</option>
+                                <option value="g">Gramo(s) (g)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Costo Unitario ($)</label>
+                            <input type="number" id="qref_costo_unitario" class="form-control" min="0" step="0.01" value="0.00">
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                        <button type="button" class="btn btn-light rounded-pill px-4 fw-bold" onclick="closeQuickCreateRefaccionModal()">Cancelar</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" id="qref_submit_btn">
+                            <i class="bi bi-check2-circle me-1"></i>Guardar y Seleccionar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE RECUPERACIÓN DE BORRADOR (AUTO DRAFT RECOVERY) -->
+    <div class="modal-overlay" id="modalDraftRecovery" style="z-index: 1080;">
+        <div class="modal-container" style="max-width: 500px;">
+            <div class="p-4 border-bottom d-flex justify-content-between align-items-center bg-dark text-white rounded-top-4">
+                <h5 class="mb-0 fw-bold text-white d-flex align-items-center gap-2">
+                    <i class="bi bi-arrow-counterclockwise text-warning"></i>
+                    Borrador Guardado
+                </h5>
+                <button type="button" class="btn-close btn-close-white" onclick="discardDraftFromModal()"></button>
+            </div>
+            <div class="p-4 text-center">
+                <div class="mb-3 text-warning display-5">
+                    <i class="bi bi-file-earmark-medical-fill"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-2">Mantenimiento Sin Terminar</h5>
+                <p class="text-muted small mb-4" id="draftRecoveryMessage">
+                    Se encontró un borrador automático guardado previamente. Â¿Deseas continuar donde lo dejaste?
+                </p>
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-primary py-2.5 fw-bold rounded-pill shadow-sm" onclick="restoreDraftFromModal()">
+                        <i class="bi bi-arrow-repeat me-1"></i>Restaurar Borrador
+                    </button>
+                    <button type="button" class="btn btn-light py-2.5 fw-bold rounded-pill text-muted border" onclick="discardDraftFromModal()">
+                        <i class="bi bi-trash me-1"></i>Comenzar Uno Nuevo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DETALLE DE MANTENIMIENTO -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal-container">
+            <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+                <h4 class="mb-0 fw-bold">Detalle de Mantenimiento</h4>
+                <button type="button" class="btn-close" onclick="closeDetailModal()"></button>
+            </div>
+            <div class="p-4" id="detailContent">
+                <!-- Se llena vía JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CONFIRMAR ELIMINACIÓN -->
+    <div class="modal-overlay" id="confirmDeleteModal" style="z-index: 1060;">
+        <div class="modal-container" style="max-width: 500px;">
+            <div class="p-4 border-bottom d-flex justify-content-between align-items-center bg-danger text-white rounded-top-4">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-trash-fill me-2"></i>Eliminar Mantenimiento</h5>
+                <button type="button" class="btn-close btn-close-white" onclick="closeConfirmDeleteModal()"></button>
+            </div>
+            <div class="p-4" id="confirmDeleteContent">
+                <!-- Se llena vía JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/ui.js?v=9.5"></script>
+    <script src="assets/js/config.js?v=1.5"></script>
+    <script src="assets/js/api.js?v=3"></script>
+    <script src="assets/js/auth.js?v=3"></script>
+    <script src="assets/js/center-switcher.js?v=1"></script>
+    <script src="assets/js/notifications.js?v=10"></script>
+    <script src="assets/js/servicios.js?v=1.6"></script>
+</body>
+
+</html>
+

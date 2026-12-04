@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SIGMURH</title>
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="assets/bootstrap-icons/bootstrap-icons.css">
+
+    <!-- Custom Theme & Structural Styles for Bootstrap -->
+    <style>
+        :root {
+            /* SIGMURH Theme Variables */
+            --tc-primary: #A93720;
+            --tc-primary-hover: #832A1B;
+            --tc-accent: #009D85;
+            --tc-header: #7E2819;
+            --tc-bg-light: #F8F9FA;
+            --tc-border: #E5E7EB;
+            
+            --bs-body-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --bs-body-bg: var(--tc-bg-light);
+        }
+
+        body {
+            font-family: var(--bs-body-font-family);
+            background-color: var(--bs-body-bg);
+            color: #333;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Navbar Customizations */
+        .navbar-tc,
+        .navbar-tc .container-fluid,
+        .navbar-tc > .container-fluid,
+        .navbar-header-actions,
+        .nav-dropdown,
+        #profileDropdown,
+        .nav-notifications,
+        #notificationsDropdown {
+            overflow: visible !important;
+        }
+
+        .navbar-tc {
+            background-color: var(--tc-header);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 0.75rem 0;
+            position: relative;
+            z-index: 1040;
+        }
+        
+        .navbar-tc .navbar-brand {
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #fff !important;
+        }
+
+        .navbar-tc .nav-link {
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .navbar-tc .nav-link:hover, .navbar-tc .nav-link.active {
+            background-color: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        /* Dropdowns compatibility with ui.js */
+        .nav-dropdown, .nav-notifications {
+            position: relative;
+        }
+        
+        .dropdown-menu, .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            left: auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            border: 1px solid var(--tc-border);
+            min-width: 240px;
+            max-width: min(300px, calc(100vw - 1rem));
+            z-index: 1060;
+            margin-top: 0;
+            overflow: hidden;
+        }
+        
+        .nav-dropdown.active .dropdown-menu,
+        .dropdown-menu.show,
+        .nav-notifications.active .notification-dropdown {
+            display: block !important;
+        }
+
+        .notification-dropdown {
+            min-width: 320px;
+        }
+
+        .dropdown-item {
+            padding: 0.75rem 1.25rem;
+            color: #4B5563;
+            font-weight: 500;
+            transition: background 0.2s;
+            text-decoration: none;
+            display: block;
+        }
+        
+        .dropdown-item:hover {
+            background-color: #F3F4F6;
+            color: var(--tc-primary);
+        }
+
+        /* Module Cards */
+        .module-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .module-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05) !important;
+            border-bottom-color: var(--tc-primary);
+        }
+
+        /* Override specific button colors */
+        .btn-outline {
+            color: var(--tc-primary);
+            border-color: var(--tc-primary);
+            background: transparent;
+        }
+        .btn-outline:hover {
+            background-color: var(--tc-primary);
+            color: #fff;
+        }
+
+        /* Mobile Menu support for ui.js */
+        @media (max-width: 991.98px) {
+            .nav-menu {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background-color: var(--tc-header);
+                padding: 1rem;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            }
+            .nav-menu.show {
+                display: flex;
+            }
+            .nav-menu .nav-link {
+                width: 100%;
+            }
+        }
+        @media (min-width: 992px) {
+            .nav-menu {
+                display: flex !important;
+                flex-direction: row;
+                align-items: center;
+                gap: 0.5rem;
+            }
+        }
+
+    </style>
+    <!-- Original styles preserved for any missed UI components -->
+    <link rel="stylesheet" href="assets/css/style.css?v=10">
+    <link rel="stylesheet" href="assets/css/responsive.css?v=9">
+</head>
+
+<body>
+    <!-- Navbar Bootstrap 5 Hybrid -->
+    <nav class="navbar-tc">
+        <div class="container-fluid px-3 px-xl-4 d-flex justify-content-between align-items-center">
+            
+            <a href="index.html" class="navbar-brand d-flex align-items-center gap-2 text-decoration-none">
+                <img src="assets/img/logo_interno.png" alt="Logo SIGMURH" style="height: 35px; object-fit: contain;">
+                <span class="d-none d-sm-inline-block">SIGMURH</span>
+            </a>
+            
+            <!-- Acciones Derecha Header (Notificaciones + Hamburguesa en medio + Perfil a la derecha) -->
+            <div class="navbar-header-actions d-flex align-items-center gap-2 gap-sm-3 ms-auto me-1 me-lg-0">
+                <!-- Notificaciones (Izquierda del grupo) -->
+                <div class="nav-notifications" id="notificationsDropdown">
+                    <button class="notification-toggle btn btn-link text-white p-0 position-relative d-flex align-items-center justify-content-center" id="notificationsToggle" style="text-decoration: none; width: 35px; height: 35px;">
+                        <i class="bi bi-bell-fill fs-5"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="notificationCount" style="font-size: 0.65rem;">
+                            0
+                        </span>
+                    </button>
+                    
+                    <div class="notification-dropdown">
+                        <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0 fw-bold">Notificaciones</h6>
+                            <button id="btnMarkAllRead" class="btn btn-link btn-sm text-decoration-none p-0" style="color: var(--tc-primary);">Marcar leídas</button>
+                        </div>
+                        <div class="notification-list p-0" id="notificationList" style="max-height: 300px; overflow-y: auto;">
+                            <!-- Populated by JS -->
+                        </div>
+                        <div class="p-2 text-center bg-light border-top rounded-bottom">
+                            <a href="notificaciones.html" class="text-decoration-none fw-semibold small" style="color: var(--tc-primary);">Ver todas las notificaciones</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botón Hamburguesa en Medio (Solo Móvil/Tablet < 992px) -->
+                <button class="menu-toggle btn btn-link text-white p-0 border-0 fs-3 d-lg-none" type="button">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <!-- Perfil Dropdown (Extrema Derecha) -->
+                <div class="nav-dropdown" id="profileDropdown">
+                    <button class="dropdown-toggle btn btn-link text-white p-0 text-decoration-none d-flex align-items-center justify-content-center" id="profileToggle" type="button" aria-expanded="false" aria-haspopup="true" style="width: 35px; height: 35px; cursor: pointer;">
+                        <div class="rounded-circle bg-white text-dark d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                    </button>
+                    
+                    <div class="dropdown-menu" role="menu">
+                        <div class="p-3 border-bottom bg-light rounded-top">
+                            <div class="fw-bold text-dark" id="dropdownUserName">Usuario</div>
+                            <div class="small text-muted text-uppercase" id="dropdownUserRole">Administrador</div>
+                            <div class="small text-muted text-truncate mt-1" id="dropdownUserEmail" style="font-size: 0.78rem; max-width: 220px;"></div>
+                        </div>
+                        <div class="py-2">
+                            <a href="perfil.html" class="dropdown-item"><i class="bi bi-person-circle me-2"></i> Ver mi perfil</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item text-danger logout" id="btnLogout"><i class="bi bi-box-arrow-right me-2"></i> Cerrar sesión</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nav Menu controlled by ui.js -->
+            <div class="nav-menu">
+                <a href="dashboard.html" class="nav-link active">Inicio</a>
+                <a href="resumen.html" class="nav-link">Reportes</a>
+                <a href="unidades.html" class="nav-link">Unidades</a>
+                <a href="servicios.html" class="nav-link">Mantenimientos</a>
+                <a href="refacciones.html" class="nav-link">Refacciones</a>
+                <a href="herramientas.html" class="nav-link">Herramientas</a>
+<a href="empleados.html" class="nav-link">Empleados</a>
+                <a href="usuarios.html" class="nav-link" id="navUsuarios" style="display: none;">Usuarios</a>
+            </div>
+            
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container py-4">
+
+        <!-- ============================================== -->
+        <!-- DASHBOARD ADMINISTRADOR SISTEMA (Superadmin)   -->
+        <!-- ============================================== -->
+        <div id="dash-admin-sistema" style="display: none;">
+            
+            <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm mb-5 border-start border-4 border-primary">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div>
+                        <h1 class="display-6 fw-bold mb-2" style="color: var(--tc-header);">Bienvenido, <span class="userNameDisplay text-primary">Usuario</span></h1>
+                        <p class="text-secondary fs-5 mb-0">Panel de administración del sistema</p>
+                    </div>
+                    <span class="badge bg-primary text-white px-3 py-2 rounded-pill fs-6 shadow-sm">Administrador del Sistema</span>
+                </div>
+            </div>
+
+            <h3 class="fw-bold text-dark mb-4"><i class="bi bi-grid-1x2-fill me-2 text-muted"></i>Administración de Módulos</h3>
+            
+            <div class="row g-4 mb-5">
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 module-card" onclick="window.location.href='usuarios.html'">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="card-title fw-bold text-dark mb-0">Usuarios</h5>
+                                <div class="bg-light rounded-circle p-2 text-primary"><i class="bi bi-people fs-4"></i></div>
+                            </div>
+                            <div id="statUsuarios" class="display-5 fw-bold text-primary mb-3">...</div>
+                            <p class="text-secondary small mt-auto mb-3">Administración de usuarios y roles del sistema.</p>
+                            <button class="btn btn-outline w-100 fw-semibold py-2" style="font-size: 0.75rem;">Gestionar Usuarios</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 module-card" onclick="window.location.href='unidades.html'">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="card-title fw-bold text-dark mb-0">Unidades</h5>
+                                <div class="bg-light rounded-circle p-2 text-primary"><i class="bi bi-truck fs-4"></i></div>
+                            </div>
+                            <div id="statUnidades-sys" class="display-5 fw-bold text-primary mb-3">...</div>
+                            <p class="text-secondary small mt-auto mb-3">Gestión de la flota vehicular y estado general.</p>
+                            <button class="btn btn-outline w-100 fw-semibold py-2" style="font-size: 0.75rem;">Gestionar Unidades</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 module-card" onclick="window.location.href='refacciones.html'">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="card-title fw-bold text-dark mb-0">Refacciones</h5>
+                                <div class="bg-light rounded-circle p-2 text-primary"><i class="bi bi-gear-wide-connected fs-4"></i></div>
+                            </div>
+                            <div id="statRefacciones-sys" class="display-5 fw-bold text-primary mb-3">...</div>
+                            <p class="text-secondary small mt-auto mb-3">Control del inventario de piezas y stock actual.</p>
+                            <button class="btn btn-outline w-100 fw-semibold py-2" style="font-size: 0.75rem;">Gestionar Refacciones</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 module-card" onclick="window.location.href='herramientas.html'">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="card-title fw-bold text-dark mb-0">Herramientas</h5>
+                                <div class="bg-light rounded-circle p-2 text-primary"><i class="bi bi-wrench-adjustable fs-4"></i></div>
+                            </div>
+                            <div id="statHerramientas-sys" class="display-5 fw-bold text-primary mb-3">...</div>
+                            <p class="text-secondary small mt-auto mb-3">Registro de herramientas y control de préstamos.</p>
+                            <button class="btn btn-outline w-100 fw-semibold py-2" style="font-size: 0.75rem;">Gestionar Herramientas</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 module-card" onclick="window.location.href='centros.html'">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="card-title fw-bold text-dark mb-0">Centros Operativos</h5>
+                                <div class="bg-light rounded-circle p-2 text-primary"><i class="bi bi-buildings fs-4"></i></div>
+                            </div>
+                            <div id="statCentros" class="display-5 fw-bold text-primary mb-3">...</div>
+                            <p class="text-secondary small mt-auto mb-3">Gestión de centros operativos y su información pública.</p>
+                            <button class="btn btn-outline w-100 fw-semibold py-2" style="font-size: 0.75rem;">Gestionar Centros</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- DASHBOARD ADMINISTRADOR OPERATIVO              -->
+        <!-- ============================================== -->
+        <div id="dash-admin" style="display: none;">
+
+            <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm mb-5 border-start border-4 border-primary">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div>
+                        <h1 class="display-6 fw-bold mb-2" style="color: var(--tc-header);">Bienvenido, <span class="userNameDisplay text-primary">Usuario</span></h1>
+                        <p class="text-secondary fs-5 mb-0">Panel de administración operativa</p>
+                    </div>
+                    <span class="badge bg-primary text-white px-3 py-2 rounded-pill fs-6 shadow-sm">Administrador Operativo</span>
+                </div>
+            </div>
+
+            <h3 class="fw-bold text-dark mb-4"><i class="bi bi-grid-1x2-fill me-2 text-muted"></i>Operación y Control</h3>
+
+            <div class="row g-4 mb-5">
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 module-card" onclick="window.location.href='unidades.html'">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="card-title fw-bold text-dark mb-0">Control de Unidades</h5>
+                                <div class="bg-light rounded-circle p-2 text-primary"><i class="bi bi-truck fs-4"></i></div>
+                            </div>
+                            <div id="statUnidades-op" class="display-5 fw-bold text-primary mb-3">...</div>
+                            <p class="text-secondary small mt-auto mb-3">Visualización y gestión del estado operativo de la flota.</p>
+                            <button class="btn btn-outline w-100 fw-semibold py-2" style="font-size: 0.75rem;">Ver Unidades Activas</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 module-card" onclick="window.location.href='servicios.html'">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="card-title fw-bold text-dark mb-0">Bitácora Mantenimientos</h5>
+                                <div class="bg-light rounded-circle p-2 text-primary"><i class="bi bi-tools fs-4"></i></div>
+                            </div>
+                            <div id="statServicios-op" class="display-5 fw-bold text-primary mb-3">...</div>
+                            <p class="text-secondary small mt-auto mb-3">Registro histórico y control de servicios mecánicos realizados.</p>
+                            <button class="btn btn-outline w-100 fw-semibold py-2" style="font-size: 0.75rem;">Últimos Mantenimientos</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 module-card" onclick="window.location.href='refacciones.html'">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="card-title fw-bold text-dark mb-0">Inventario Refacciones</h5>
+                                <div class="bg-light rounded-circle p-2 text-primary"><i class="bi bi-gear-wide-connected fs-4"></i></div>
+                            </div>
+                            <div id="statRefacciones-op" class="display-5 fw-bold text-primary mb-3">...</div>
+                            <p class="text-secondary small mt-auto mb-3">Consulta de stock y vinculación de piezas compatibles.</p>
+                            <button class="btn btn-outline w-100 fw-semibold py-2" style="font-size: 0.75rem;">Ver Inventario</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 module-card" onclick="window.location.href='herramientas.html'">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="card-title fw-bold text-dark mb-0">Préstamos Pendientes</h5>
+                                <div class="bg-light rounded-circle p-2 text-primary"><i class="bi bi-wrench-adjustable fs-4"></i></div>
+                            </div>
+                            <div id="statPrestamos-op" class="display-5 fw-bold text-primary mb-3">...</div>
+                            <p class="text-secondary small mt-auto mb-3">Seguimiento de préstamos y devolución de herramientas.</p>
+                            <button class="btn btn-outline w-100 fw-semibold py-2" style="font-size: 0.75rem;">Herramientas Prestadas</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- DASHBOARD MECÁNICO                             -->
+        <div id="dash-mecanico" style="display: none;">
+            
+            <div class="p-4 p-md-5 rounded-4 shadow-sm mb-5 text-center text-white" style="background-color: var(--tc-primary);">
+                <h1 class="display-6 fw-bold mb-2">Bienvenido, <span class="userNameDisplay fw-black">Mecánico</span></h1>
+                <p class="fs-5 mb-0 opacity-75">Acceso rápido a tareas operativas del taller</p>
+            </div>
+
+            <h3 class="fw-bold text-dark mb-4"><i class="bi bi-tools me-2 text-muted"></i>Panel de Operaciones</h3>
+            
+            <div class="row g-4 mb-5">
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 module-card text-center" onclick="window.location.href='unidades.html'">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <img src="assets/img/icon_unidades.png" alt="Unidades" class="img-fluid mx-auto mb-3" style="max-height: 64px; object-fit: contain;">
+                            <h5 class="card-title fw-bold text-dark mb-2">Buscar Unidad</h5>
+                            <p class="text-secondary small mt-auto mb-3">Consulta información técnica de vehículos.</p>
+                            <button class="btn btn-outline w-100 fw-semibold">Explorar Unidades</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 module-card text-center" onclick="window.location.href='servicios.html'">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <img src="assets/img/icon_servicios.png" alt="Mantenimientos" class="img-fluid mx-auto mb-3" style="max-height: 64px; object-fit: contain;">
+                            <h5 class="card-title fw-bold text-dark mb-2">Mantenimientos</h5>
+                            <p class="text-secondary small mt-auto mb-3">Registrar bitácora de trabajos realizados.</p>
+                            <button class="btn btn-outline w-100 fw-semibold">Ir a Mantenimientos</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 module-card text-center" onclick="window.location.href='refacciones.html'">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <img src="assets/img/icon_refacciones.png" alt="Refacciones" class="img-fluid mx-auto mb-3" style="max-height: 64px; object-fit: contain;">
+                            <h5 class="card-title fw-bold text-dark mb-2">Refacciones</h5>
+                            <p class="text-secondary small mt-auto mb-3">Consultar stock disponible en almacén.</p>
+                            <button class="btn btn-outline w-100 fw-semibold">Ver Inventario</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 module-card text-center" onclick="window.location.href='herramientas.html'">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <img src="assets/img/icon_herramientas.png" alt="Herramientas" class="img-fluid mx-auto mb-3" style="max-height: 64px; object-fit: contain;">
+                            <h5 class="card-title fw-bold text-dark mb-2">Herramientas</h5>
+                            <p class="text-secondary small mt-auto mb-3">Registro de recepción y préstamos.</p>
+                            <button class="btn btn-outline w-100 fw-semibold">Gestionar Herramientas</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Bootstrap JS -->
+    <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Core Scripts -->
+    <script src="assets/js/ui.js?v=9"></script>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js?v=3"></script>
+    <script src="assets/js/auth.js?v=3"></script>
+    <script src="assets/js/center-switcher.js?v=1"></script>
+    <script src="assets/js/notifications.js?v=10"></script>
+    <!-- Dashboard Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Protect route
+            Auth.checkRoleAccess(['administrador_sistema', 'administrador', 'mecanico']);
+
+            // Display username across all spans
+            const userName = Auth.getUserName();
+            document.querySelectorAll('.userNameDisplay').forEach(el => {
+                el.textContent = userName;
+            });
+
+            // Logout binding
+            const btnLogout = document.getElementById('btnLogout');
+            if (btnLogout) {
+                btnLogout.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    Auth.logout();
+                });
+            }
+
+            // Get role and show correct dashboard
+            const user = Auth.getUser();
+            const role = user ? user.rol : 'mecanico';
+
+            if (role === 'administrador_sistema') {
+                document.getElementById('dash-admin-sistema').style.display = 'block';
+                loadAdminSistemaStats();
+            } else if (role === 'administrador' || role === 'mecanico') {
+                document.getElementById('dash-admin').style.display = 'block';
+                loadAdminOperativoStats();
+
+                // Personalizar etiqueta si es mecánico
+
+                if (role === 'mecanico') {
+                    const badge = document.querySelector('#dash-admin .badge');
+                    if (badge) {
+                        badge.textContent = 'Mecánico Especialista';
+                        badge.style.backgroundColor = 'var(--tc-primary)';
+                    }
+                    const text = document.querySelector('#dash-admin .text-secondary.fs-5');
+                    if (text) text.textContent = 'Panel de Tareas Operativas';
+                }
+            }
+        });
+
+        // Helper to handle API
+        const loadDashboardStats = async () => {
+            try {
+                const res = await API.get('/reportes/dashboard_stats.php');
+                if (res && res.success && res.data) {
+                    return res.data;
+                }
+            } catch (e) {
+                console.error('Error fetching dashboard stats', e);
+            }
+            return {
+                usuarios: 'N/D', unidades: 'N/D', refacciones: 'N/D',
+                herramientas: 'N/D', servicios: 'N/D', prestamos: 'N/D'
+            };
+        };
+
+        async function loadAdminSistemaStats() {
+            const stats = await loadDashboardStats();
+            
+            const elUsuarios = document.getElementById('statUsuarios');
+            if (elUsuarios) elUsuarios.textContent = stats.usuarios;
+            
+            const elUnidades = document.getElementById('statUnidades-sys');
+            if (elUnidades) elUnidades.textContent = stats.unidades;
+            
+            const elRefacciones = document.getElementById('statRefacciones-sys');
+            if (elRefacciones) elRefacciones.textContent = stats.refacciones;
+            
+            const elHerramientas = document.getElementById('statHerramientas-sys');
+            if (elHerramientas) elHerramientas.textContent = stats.herramientas;
+            
+            const elCentros = document.getElementById('statCentros');
+            if (elCentros) elCentros.textContent = stats.centros;
+            
+            // Get Active App Version
+            API.get('/app_movil/get_activa.php').then(res => {
+                const el = document.getElementById('statAppVersion');
+                if (el && res && res.success && res.data) {
+                    el.textContent = 'v' + res.data.version;
+                } else if (el) {
+                    el.textContent = 'N/A';
+                }
+            });
+        }
+
+        async function loadAdminOperativoStats() {
+            const stats = await loadDashboardStats();
+            
+            const elUnidades = document.getElementById('statUnidades-op');
+            if (elUnidades) elUnidades.textContent = stats.unidades;
+            
+            const elServicios = document.getElementById('statServicios-op');
+            if (elServicios) elServicios.textContent = stats.servicios;
+            
+            const elRefacciones = document.getElementById('statRefacciones-op');
+            if (elRefacciones) elRefacciones.textContent = stats.refacciones;
+            
+            const elPrestamos = document.getElementById('statPrestamos-op');
+            if (elPrestamos) elPrestamos.textContent = stats.prestamos;
+        }
+    </script>
+</body>
+
+</html>

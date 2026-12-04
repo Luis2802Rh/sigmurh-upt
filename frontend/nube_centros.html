@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Centros Operativos - SIGMURH NUBE</title>
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="assets/bootstrap-icons/bootstrap-icons.css">
+
+    <!-- Custom Theme & Component Styles -->
+    <style>
+        :root {
+            --tc-primary: #A93720;
+            --tc-primary-hover: #832A1B;
+            --tc-accent: #009D85;
+            --tc-header: #7E2819;
+            --tc-bg-light: #F8F9FA;
+            --tc-border: #E5E7EB;
+            
+            --bs-body-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --bs-body-bg: var(--tc-bg-light);
+            --bs-primary: var(--tc-primary);
+        }
+
+        body {
+            font-family: var(--bs-body-font-family);
+            background-color: var(--bs-body-bg);
+            color: #333;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Navbar Customizations */
+        .navbar-tc {
+            background-color: var(--tc-header);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 0.75rem 0;
+            position: relative;
+            z-index: 1040;
+        }
+        
+        .navbar-tc .navbar-brand {
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #fff !important;
+        }
+
+        .navbar-tc .nav-link {
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .navbar-tc .nav-link:hover, .navbar-tc .nav-link.active {
+            background-color: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        /* Dropdowns */
+        .nav-dropdown {
+            position: relative;
+        }
+        
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border: 1px solid var(--tc-border);
+            min-width: 240px;
+            z-index: 1000;
+            margin-top: 0.5rem;
+        }
+        
+        .nav-dropdown.active .dropdown-menu {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 0.75rem 1.25rem;
+            color: #4B5563;
+            font-weight: 500;
+            transition: background 0.2s;
+            text-decoration: none;
+            display: block;
+        }
+        
+        .dropdown-item:hover {
+            background-color: #F3F4F6;
+            color: var(--tc-primary);
+        }
+
+        /* Table Styling */
+        .table-tc {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        .table-tc thead th {
+            background-color: #F9FAFB;
+            color: #4B5563;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--tc-border);
+            padding: 1rem 1.25rem;
+        }
+        .table-tc tbody td {
+            padding: 1rem 1.25rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #F3F4F6;
+        }
+        .table-tc tbody tr:hover {
+            background-color: rgba(169, 55, 32, 0.02);
+        }
+
+        /* Badges */
+        .badge-status-active {
+            background-color: #DEF7EC;
+            color: #03543F;
+            border: 1px solid #BCF0DA;
+            font-weight: 600;
+            padding: 0.35rem 0.75rem;
+            border-radius: 50rem;
+        }
+        .badge-status-inactive {
+            background-color: #F3F4F6;
+            color: #4B5563;
+            border: 1px solid #E5E7EB;
+            font-weight: 600;
+            padding: 0.35rem 0.75rem;
+            border-radius: 50rem;
+        }
+
+        /* Custom Modal Backdrop & Container */
+        .modal-backdrop-custom {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(17, 24, 39, 0.5);
+            backdrop-filter: blur(3px);
+            z-index: 1050;
+            display: none;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .modal-custom {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1060;
+            display: none;
+            width: 90%;
+            max-width: 540px;
+            background-color: #fff;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--tc-border);
+            animation: slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translate(-50%, -46%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+
+        /* Mobile Menu support */
+        @media (max-width: 991.98px) {
+            .nav-menu {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background-color: var(--tc-header);
+                padding: 1rem;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            }
+            .nav-menu.show {
+                display: flex;
+            }
+            .nav-menu .nav-link {
+                width: 100%;
+            }
+        }
+        @media (min-width: 992px) {
+            .nav-menu {
+                display: flex !important;
+                flex-direction: row;
+                align-items: center;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="assets/css/style.css?v=10">
+    <link rel="stylesheet" href="assets/css/responsive.css?v=9">
+</head>
+
+<body>
+    <!-- Navbar Bootstrap 5 Hybrid -->
+    <nav class="navbar-tc">
+        <div class="container-fluid px-3 px-xl-4 d-flex justify-content-between align-items-center">
+            
+            <a href="nube_dashboard.html" class="navbar-brand d-flex align-items-center gap-2 text-decoration-none">
+                <img src="assets/img/logo_interno.png" alt="Logo SIGMURH" style="height: 35px; object-fit: contain;">
+                <span class="d-none d-sm-inline-block">SIGMURH</span>
+            </a>
+            
+            <!-- Acciones Derecha Header (Hamburguesa + Perfil) -->
+            <div class="navbar-header-actions d-flex align-items-center gap-2 gap-sm-3 ms-auto me-1 me-lg-0">
+                <button class="menu-toggle btn btn-link text-white p-0 border-0 fs-3 d-lg-none" type="button" aria-label="Abrir menú">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <!-- Perfil Dropdown -->
+                <div class="nav-dropdown" id="profileDropdown">
+                    <button class="dropdown-toggle btn btn-link text-white p-0 text-decoration-none d-flex align-items-center justify-content-center" id="profileToggle" type="button" aria-expanded="false" aria-haspopup="true" style="width: 35px; height: 35px; cursor: pointer;">
+                        <div class="rounded-circle bg-white text-dark d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                    </button>
+                    
+                    <div class="dropdown-menu" role="menu">
+                        <div class="p-3 border-bottom bg-light rounded-top">
+                            <div class="fw-bold text-dark" id="dropdownUserName">Usuario</div>
+                            <div class="small text-muted text-uppercase" id="dropdownUserRole">Administrador</div>
+                            <div class="small text-muted text-truncate mt-1" id="dropdownUserEmail" style="font-size: 0.78rem; max-width: 220px;"></div>
+                        </div>
+                        <div class="py-2">
+                            <a href="nube_perfil.html" class="dropdown-item"><i class="bi bi-person-circle me-2"></i> Mi Perfil</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item text-danger logout" id="btnLogout"><i class="bi bi-box-arrow-right me-2"></i> Cerrar Sesión</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nav Menu controlled by ui.js -->
+            <div class="nav-menu">
+                <a href="nube_dashboard.html" class="nav-link"><i class="bi bi-cloud-fill me-1"></i> Panel NUBE</a>
+                <a href="nube_centros.html" class="nav-link active"><i class="bi bi-building me-1"></i> Centros</a>
+                <a href="nube_admins.html" class="nav-link"><i class="bi bi-shield-check me-1"></i> Administradores Sistema</a>
+            </div>
+            
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container py-4">
+
+        <!-- Header de Sección -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+            <div>
+                <h1 class="h2 fw-bold mb-1" style="color: var(--tc-header);">
+                    <i class="bi bi-building me-2" style="color: var(--tc-primary);"></i>Gestión de Centros Operativos
+                </h1>
+                <p class="text-muted mb-0 small">Administración global de sedes y plantas industriales del sistema.</p>
+            </div>
+            <button class="btn btn-primary d-flex align-items-center gap-2 fw-semibold px-3 py-2 rounded-3 shadow-sm" onclick="openAddModal()">
+                <i class="bi bi-plus-circle-fill fs-5"></i> Registrar Nuevo Centro
+            </button>
+        </div>
+
+        <!-- Filtros y Búsqueda -->
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+            <div class="card-body p-3">
+                <div class="row g-3">
+                    <div class="col-md-7 col-lg-8">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                            <input type="text" id="searchCentros" class="form-control border-start-0 ps-0" placeholder="Buscar por nombre del centro o ubicación..." oninput="handleSearch()">
+                        </div>
+                    </div>
+                    <div class="col-md-5 col-lg-4">
+                        <select id="filterEstado" class="form-select" onchange="loadCentros()">
+                            <option value="todos">Todos los Estados</option>
+                            <option value="activo">Solo Activos</option>
+                            <option value="inactivo">Solo Inactivos</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla de Centros -->
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-tc align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Centro Operativo</th>
+                            <th>Ubicación / Dirección</th>
+                            <th>Teléfono</th>
+                            <th>Estado</th>
+                            <th class="text-end pe-4">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="centrosTableBody">
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <div class="spinner-border text-primary spinner-border-sm" role="status"></div>
+                                <span class="ms-2 text-muted">Cargando centros operativos...</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal Backdrop Global -->
+    <div class="modal-backdrop-custom" id="modalBackdrop" onclick="closeModals()"></div>
+
+    <!-- Modal: Registrar Centro -->
+    <div class="modal-custom" id="addCenterModal">
+        <div class="p-4 border-bottom bg-light rounded-top d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-building-add me-2 text-primary"></i>Registrar Nuevo Centro</h5>
+            <button type="button" class="btn-close" onclick="closeModals()"></button>
+        </div>
+        <form id="addCenterForm" onsubmit="handleAddCenter(event)" class="p-4">
+            <!-- Imagen Representativa -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold text-secondary small text-uppercase">Imagen Representativa del Centro</label>
+                <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-3 border">
+                    <img id="addImagenPreview" src="" class="rounded-3 border object-fit-cover d-none" style="width: 70px; height: 70px;">
+                    <div id="addImagenPlaceholder" class="rounded-3 bg-white border text-primary d-flex align-items-center justify-content-center fw-bold" style="width: 70px; height: 70px;">
+                        <i class="bi bi-building fs-3"></i>
+                    </div>
+                    <div>
+                        <input type="file" id="addImagenInput" accept="image/png, image/jpeg, image/webp" class="d-none" onchange="handleImagePreview(event, 'add')">
+                        <button type="button" class="btn btn-sm btn-outline-primary fw-semibold me-1" onclick="document.getElementById('addImagenInput').click()">
+                            <i class="bi bi-camera me-1"></i> Seleccionar Imagen
+                        </button>
+                        <button type="button" id="btnAddRemoveImagen" class="btn btn-sm btn-outline-danger d-none" onclick="clearImagePreview('add')">
+                            <i class="bi bi-trash me-1"></i> Quitar
+                        </button>
+                        <div class="form-text small text-muted mt-1">Formatos: JPG, PNG, WEBP. Máx. 5MB.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="addNombre" class="form-label fw-semibold text-secondary small text-uppercase">Nombre del Centro *</label>
+                <input type="text" id="addNombre" class="form-control" placeholder="Ej. Centro Monterrey Norte" required>
+            </div>
+            <div class="mb-3">
+                <label for="addDireccion" class="form-label fw-semibold text-secondary small text-uppercase">Dirección / Ubicación (Opcional)</label>
+                <input type="text" id="addDireccion" class="form-control" placeholder="Ej. Av. Industrial #450, Mty">
+            </div>
+            <div class="mb-3">
+                <label for="addTelefono" class="form-label fw-semibold text-secondary small text-uppercase">Teléfono de Contacto (Opcional)</label>
+                <input type="tel" id="addTelefono" class="form-control" placeholder="Ej. 81 2345 6789">
+            </div>
+            <div class="mb-4">
+                <label for="addEstado" class="form-label fw-semibold text-secondary small text-uppercase">Estado Inicial</label>
+                <select id="addEstado" class="form-select">
+                    <option value="activo">Activo</option>
+                    <option value="inactivo">Inactivo</option>
+                </select>
+            </div>
+            <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                <button type="button" class="btn btn-light px-4" onclick="closeModals()">Cancelar</button>
+                <button type="submit" class="btn btn-primary px-4 fw-semibold">Guardar Centro</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal: Editar Centro -->
+    <div class="modal-custom" id="editCenterModal">
+        <div class="p-4 border-bottom bg-light rounded-top d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-pencil-square me-2 text-primary"></i>Editar Centro Operativo</h5>
+            <button type="button" class="btn-close" onclick="closeModals()"></button>
+        </div>
+        <form id="editCenterForm" onsubmit="handleEditCenter(event)" class="p-4">
+            <input type="hidden" id="editId">
+            <input type="hidden" id="editEliminarImagen" value="false">
+
+            <!-- Imagen Representativa -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold text-secondary small text-uppercase">Imagen Representativa del Centro</label>
+                <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-3 border">
+                    <img id="editImagenPreview" src="" class="rounded-3 border object-fit-cover d-none" style="width: 70px; height: 70px;">
+                    <div id="editImagenPlaceholder" class="rounded-3 bg-white border text-primary d-flex align-items-center justify-content-center fw-bold" style="width: 70px; height: 70px;">
+                        <i class="bi bi-building fs-3"></i>
+                    </div>
+                    <div>
+                        <input type="file" id="editImagenInput" accept="image/png, image/jpeg, image/webp" class="d-none" onchange="handleImagePreview(event, 'edit')">
+                        <button type="button" class="btn btn-sm btn-outline-primary fw-semibold me-1" onclick="document.getElementById('editImagenInput').click()">
+                            <i class="bi bi-camera me-1"></i> Cambiar Imagen
+                        </button>
+                        <button type="button" id="btnEditRemoveImagen" class="btn btn-sm btn-outline-danger d-none" onclick="clearImagePreview('edit')">
+                            <i class="bi bi-trash me-1"></i> Eliminar Imagen
+                        </button>
+                        <div class="form-text small text-muted mt-1">Formatos: JPG, PNG, WEBP. Máx. 5MB.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="editNombre" class="form-label fw-semibold text-secondary small text-uppercase">Nombre del Centro *</label>
+                <input type="text" id="editNombre" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label for="editDireccion" class="form-label fw-semibold text-secondary small text-uppercase">Dirección / Ubicación (Opcional)</label>
+                <input type="text" id="editDireccion" class="form-control">
+            </div>
+            <div class="mb-3">
+                <label for="editTelefono" class="form-label fw-semibold text-secondary small text-uppercase">Teléfono de Contacto (Opcional)</label>
+                <input type="tel" id="editTelefono" class="form-control">
+            </div>
+            <div class="mb-4">
+                <label for="editEstado" class="form-label fw-semibold text-secondary small text-uppercase">Estado</label>
+                <select id="editEstado" class="form-select">
+                    <option value="activo">Activo</option>
+                    <option value="inactivo">Inactivo</option>
+                </select>
+            </div>
+            <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                <button type="button" class="btn btn-light px-4" onclick="closeModals()">Cancelar</button>
+                <button type="submit" class="btn btn-primary px-4 fw-semibold">Actualizar Centro</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal: Confirmar Eliminación de Centro -->
+    <div class="modal-custom" id="deleteConfirmModal">
+        <div class="p-4 border-bottom bg-danger-subtle text-danger rounded-top d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold d-flex align-items-center gap-2">
+                <i class="bi bi-exclamation-triangle-fill fs-4"></i> Eliminar Centro Operativo
+            </h5>
+            <button type="button" class="btn-close" onclick="closeModals()"></button>
+        </div>
+        <div class="p-4">
+            <input type="hidden" id="deleteTargetId">
+            <p class="text-dark mb-2">¿Deseas eliminar este centro?</p>
+            <p class="mb-3 text-secondary">Centro: <strong id="deleteTargetName" class="text-dark"></strong></p>
+            <div class="alert alert-danger py-2 px-3 small border-0 rounded-3 mb-4">
+                <i class="bi bi-shield-slash me-1"></i> ⚠ ESTA ACCIÓN ES IRREVERSIBLE.<br>
+                Se eliminarán permanentemente todos los registros y usuarios pertenecientes a este centro.
+            </div>
+            <div class="mb-4">
+                <label for="deleteConfirmationInput" class="form-label fw-semibold text-secondary small">Escribe ELIMINAR para continuar:</label>
+                <input type="text" id="deleteConfirmationInput" class="form-control" autocomplete="off" oninput="checkDeleteConfirmation()">
+            </div>
+            <div class="d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-light px-4" onclick="closeModals()">Cancelar</button>
+                <button type="button" class="btn btn-danger px-4 fw-semibold" id="btnConfirmDeleteCentro" onclick="executeDeleteCentro()" disabled>Eliminar permanentemente</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Core Scripts -->
+    <script src="assets/js/ui.js?v=9"></script>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js?v=3"></script>
+    <script src="assets/js/auth.js?v=3"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Protect route - Only role 'nube'
+            Auth.checkRoleAccess(['nube']);
+
+            // Username display
+            const userName = Auth.getUserName();
+            document.querySelectorAll('.userNameDisplay').forEach(el => el.textContent = userName);
+
+            // Logout binding
+            const btnLogout = document.getElementById('btnLogout');
+            if (btnLogout) {
+                btnLogout.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    Auth.logout();
+                });
+            }
+
+            loadCentros();
+        });
+
+        function escapeHtml(str) {
+            if (window.UI && typeof UI.escapeHtml === 'function') {
+                return UI.escapeHtml(str);
+            }
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        let searchTimeout = null;
+        function handleSearch() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                loadCentros();
+            }, 300);
+        }
+
+        function handleImagePreview(event, mode) {
+            const file = event.target.files[0];
+            const preview = document.getElementById(`${mode}ImagenPreview`);
+            const placeholder = document.getElementById(`${mode}ImagenPlaceholder`);
+            const removeBtn = document.getElementById(mode === 'add' ? 'btnAddRemoveImagen' : 'btnEditRemoveImagen');
+
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    UI.showToast('El archivo excede el tamaño máximo permitido de 5MB.', 'error');
+                    event.target.value = '';
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    preview.src = e.target.result;
+                    preview.classList.remove('d-none');
+                    placeholder.classList.add('d-none');
+                    removeBtn.classList.remove('d-none');
+                };
+                reader.readAsDataURL(file);
+
+                if (mode === 'edit') {
+                    document.getElementById('editEliminarImagen').value = 'false';
+                }
+            }
+        }
+
+        function clearImagePreview(mode) {
+            const input = document.getElementById(`${mode}ImagenInput`);
+            const preview = document.getElementById(`${mode}ImagenPreview`);
+            const placeholder = document.getElementById(`${mode}ImagenPlaceholder`);
+            const removeBtn = document.getElementById(mode === 'add' ? 'btnAddRemoveImagen' : 'btnEditRemoveImagen');
+
+            if (input) input.value = '';
+            preview.src = '';
+            preview.classList.add('d-none');
+            placeholder.classList.remove('d-none');
+            removeBtn.classList.add('d-none');
+
+            if (mode === 'edit') {
+                document.getElementById('editEliminarImagen').value = 'true';
+            }
+        }
+
+        async function loadCentros() {
+            const search = document.getElementById('searchCentros').value.trim();
+            const estado = document.getElementById('filterEstado').value;
+
+            try {
+                let url = '/nube/centros/listar.php';
+                const params = [];
+                if (search) params.push('q=' + encodeURIComponent(search));
+                if (estado) params.push('estado=' + encodeURIComponent(estado));
+                if (params.length > 0) url += '?' + params.join('&');
+
+                const response = await API.get(url);
+                const tbody = document.getElementById('centrosTableBody');
+
+                if (response && response.success && response.data) {
+                    const centros = response.data;
+                    if (centros.length === 0) {
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="5" class="text-center py-5">
+                                    <i class="bi bi-building-x text-muted display-6 d-block mb-2"></i>
+                                    <span class="text-muted fw-medium">No se encontraron centros operativos registrados.</span>
+                                </td>
+                            </tr>`;
+                        return;
+                    }
+
+                    tbody.innerHTML = centros.map(centro => {
+                        const fotoUrl = typeof getImageUrl === 'function' ? getImageUrl(centro.imagen) : (centro.imagen.startsWith('http') ? centro.imagen : '../' + centro.imagen);
+                        const centroImgHtml = centro.imagen
+                            ? `<img src="${escapeHtml(fotoUrl)}" class="rounded-3 border object-fit-cover" style="width: 42px; height: 42px;" alt="Centro">`
+                            : `<div class="rounded-3 bg-light text-primary border d-flex align-items-center justify-content-center fw-bold" style="width: 42px; height: 42px;">
+                                 <i class="bi bi-building fs-5"></i>
+                               </div>`;
+
+                        return `
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center gap-3">
+                                    ${centroImgHtml}
+                                    <div>
+                                        <div class="fw-bold text-dark">${escapeHtml(centro.nombre)}</div>
+                                        <div class="small text-muted">ID Centro: ${escapeHtml(centro.id_centro)}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="text-secondary">${escapeHtml(centro.direccion || 'No especificada')}</span>
+                            </td>
+                            <td>
+                                <span class="text-secondary">${escapeHtml(centro.telefono || 'Sin teléfono')}</span>
+                            </td>
+                            <td>
+                                <span class="${centro.estado === 'activo' ? 'badge-status-active' : 'badge-status-inactive'} text-capitalize">
+                                    <i class="bi ${centro.estado === 'activo' ? 'bi-check-circle-fill me-1' : 'bi-pause-circle-fill me-1'}"></i>${escapeHtml(centro.estado)}
+                                </span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-outline-secondary px-2.5" title="Editar centro" onclick="openEditModal(${JSON.stringify(centro).replace(/"/g, '&quot;')})">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-sm ${centro.estado === 'activo' ? 'btn-outline-warning text-dark' : 'btn-outline-success'} px-2.5 ms-1" title="${centro.estado === 'activo' ? 'Desactivar' : 'Activar'}" onclick="toggleCentroState(${Number(centro.id_centro)}, ${JSON.stringify(String(centro.estado || '')).replace(/"/g, '&quot;')})">
+                                        <i class="bi ${centro.estado === 'activo' ? 'bi-slash-circle' : 'bi-check-circle'}"></i>
+                                    </button>
+                                    ${centro.estado === 'inactivo' ? `
+                                    <button class="btn btn-sm btn-outline-danger px-2.5 ms-1" title="Eliminar centro" onclick="promptDeleteCentro(${Number(centro.id_centro)}, ${JSON.stringify(String(centro.nombre || '')).replace(/"/g, '&quot;')})">
+                                        <i class="bi bi-trash"></i>
+                                    </button>` : ''}
+                                </div>
+                            </td>
+                        </tr>`;
+                    }).join('');
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-danger">Error al cargar centros operativos.</td></tr>`;
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Modals Control
+        function openAddModal() {
+            document.getElementById('addCenterForm').reset();
+            clearImagePreview('add');
+            document.getElementById('modalBackdrop').style.display = 'block';
+            document.getElementById('addCenterModal').style.display = 'block';
+        }
+
+        function openEditModal(centro) {
+            document.getElementById('editId').value = centro.id_centro;
+            document.getElementById('editNombre').value = centro.nombre;
+            document.getElementById('editDireccion').value = centro.direccion || '';
+            document.getElementById('editTelefono').value = centro.telefono || '';
+            document.getElementById('editEstado').value = centro.estado || 'activo';
+            document.getElementById('editImagenInput').value = '';
+            document.getElementById('editEliminarImagen').value = 'false';
+
+            const preview = document.getElementById('editImagenPreview');
+            const placeholder = document.getElementById('editImagenPlaceholder');
+            const removeBtn = document.getElementById('btnEditRemoveImagen');
+
+            if (centro.imagen) {
+                preview.src = typeof getImageUrl === 'function' ? getImageUrl(centro.imagen) : (centro.imagen.startsWith('http') ? centro.imagen : '../' + centro.imagen);
+                preview.classList.remove('d-none');
+                placeholder.classList.add('d-none');
+                removeBtn.classList.remove('d-none');
+            } else {
+                preview.src = '';
+                preview.classList.add('d-none');
+                placeholder.classList.remove('d-none');
+                removeBtn.classList.add('d-none');
+            }
+
+            document.getElementById('modalBackdrop').style.display = 'block';
+            document.getElementById('editCenterModal').style.display = 'block';
+        }
+
+        function promptDeleteCentro(id, nombre) {
+            document.getElementById('deleteTargetId').value = id;
+            document.getElementById('deleteTargetName').textContent = nombre;
+            
+            const deleteInput = document.getElementById('deleteConfirmationInput');
+            if (deleteInput) {
+                deleteInput.value = '';
+                checkDeleteConfirmation();
+            }
+
+            document.getElementById('modalBackdrop').style.display = 'block';
+            document.getElementById('deleteConfirmModal').style.display = 'block';
+        }
+
+        function checkDeleteConfirmation() {
+            const input = document.getElementById('deleteConfirmationInput').value;
+            const btnConfirm = document.getElementById('btnConfirmDeleteCentro');
+            if (input === 'ELIMINAR') {
+                btnConfirm.disabled = false;
+            } else {
+                btnConfirm.disabled = true;
+            }
+        }
+
+        function closeModals() {
+            document.getElementById('modalBackdrop').style.display = 'none';
+            document.getElementById('addCenterModal').style.display = 'none';
+            document.getElementById('editCenterModal').style.display = 'none';
+            document.getElementById('deleteConfirmModal').style.display = 'none';
+        }
+
+        // Form Submit Handlers
+        async function handleAddCenter(e) {
+            e.preventDefault();
+            const formData = new FormData();
+            formData.append('nombre', document.getElementById('addNombre').value.trim());
+            formData.append('direccion', document.getElementById('addDireccion').value.trim());
+            formData.append('telefono', document.getElementById('addTelefono').value.trim());
+            formData.append('estado', document.getElementById('addEstado').value);
+
+            const fileInput = document.getElementById('addImagenInput');
+            if (fileInput.files.length > 0) {
+                formData.append('imagen', fileInput.files[0]);
+            }
+
+            try {
+                const postFn = (API.postForm || API.post);
+                const response = await postFn.call(API, '/nube/centros/crear.php', formData);
+                if (response && response.success) {
+                    UI.showToast('Centro registrado correctamente.', 'success');
+                    closeModals();
+                    loadCentros();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function handleEditCenter(e) {
+            e.preventDefault();
+            const formData = new FormData();
+            formData.append('id_centro', document.getElementById('editId').value);
+            formData.append('nombre', document.getElementById('editNombre').value.trim());
+            formData.append('direccion', document.getElementById('editDireccion').value.trim());
+            formData.append('telefono', document.getElementById('editTelefono').value.trim());
+            formData.append('estado', document.getElementById('editEstado').value);
+            formData.append('eliminar_imagen', document.getElementById('editEliminarImagen').value);
+
+            const fileInput = document.getElementById('editImagenInput');
+            if (fileInput.files.length > 0) {
+                formData.append('imagen', fileInput.files[0]);
+            }
+
+            try {
+                const postFn = (API.postForm || API.post);
+                const response = await postFn.call(API, '/nube/centros/editar.php', formData);
+                if (response && response.success) {
+                    UI.showToast('Centro operativo actualizado correctamente.', 'success');
+                    closeModals();
+                    loadCentros();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function toggleCentroState(id, currentStatus) {
+            const targetStatus = currentStatus === 'activo' ? 'inactivo' : 'activo';
+            try {
+                const response = await API.post('/nube/centros/cambiar_estado.php', { id_centro: id, estado: targetStatus });
+                if (response && response.success) {
+                    UI.showToast(response.message || `Estado del centro cambiado a ${targetStatus}.`, 'success');
+                    loadCentros();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function executeDeleteCentro() {
+            const id = document.getElementById('deleteTargetId').value;
+            const btn = document.getElementById('btnConfirmDeleteCentro');
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Eliminando...';
+
+            try {
+                const response = await API.post('/nube/centros/eliminar.php', { id_centro: id });
+                if (response && response.success) {
+                    UI.showToast('Centro operativo eliminado correctamente.', 'success');
+                    closeModals();
+                    loadCentros();
+                }
+            } catch (err) {
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Sí, Eliminar';
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Herramientas y Préstamos - SIGMURH</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="assets/bootstrap-icons/bootstrap-icons.css">
+
+    <!-- Custom Theme -->
+    <style>
+        :root {
+            --tc-primary: #A93720;
+            --tc-primary-hover: #832A1B;
+            --tc-accent: #009D85;
+            --tc-header: #7E2819;
+            --tc-bg-light: #F8F9FA;
+            --tc-border: #E5E7EB;
+            
+            --bs-body-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --bs-body-bg: var(--tc-bg-light);
+            --bs-primary: var(--tc-primary);
+        }
+
+        body {
+            font-family: var(--bs-body-font-family);
+            background-color: var(--bs-body-bg);
+            color: #333;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Navbar Customizations */
+        .navbar-tc {
+            background-color: var(--tc-header);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 0.75rem 0;
+            position: relative;
+            z-index: 1040;
+        }
+        
+        .navbar-tc .navbar-brand {
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #fff !important;
+        }
+
+        .navbar-tc .nav-link {
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .navbar-tc .nav-link:hover, .navbar-tc .nav-link.active {
+            background-color: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        /* Module Cards */
+        .module-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+            border: 1px solid var(--tc-border) !important;
+            border-bottom: 3px solid transparent !important;
+        }
+        
+        .module-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05) !important;
+            border-bottom-color: var(--tc-primary) !important;
+        }
+
+        /* Modal Customization (JS Compatibility) */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1060;
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-overlay .modal {
+            position: relative;
+            display: flex !important;
+            flex-direction: column;
+            width: 100%;
+            height: auto;
+            max-height: 90vh;
+            max-width: 600px;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            border: none;
+            background-color: #fff;
+            overflow-y: auto;
+            overflow-x: hidden;
+            margin: auto;
+        }
+
+        /* Dropdowns compatibility with ui.js */
+        .nav-dropdown, .nav-notifications { position: relative; }
+        .dropdown-menu, .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border: 1px solid var(--tc-border);
+            min-width: 240px;
+            z-index: 1000;
+            margin-top: 0.5rem;
+        }
+        .nav-dropdown.active .dropdown-menu,
+        .nav-notifications.active .notification-dropdown { display: block; }
+
+        .notification-dropdown {
+            min-width: 320px;
+        }
+
+        .dropdown-item {
+            padding: 0.75rem 1.25rem;
+            color: #4B5563;
+            font-weight: 500;
+            transition: background 0.2s;
+            text-decoration: none;
+            display: block;
+        }
+        
+        .dropdown-item:hover {
+            background-color: #F3F4F6;
+            color: var(--tc-primary);
+        }
+        
+        /* Mobile Menu support for ui.js */
+        @media (max-width: 991.98px) {
+            .nav-menu {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background-color: var(--tc-header);
+                padding: 1rem;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            }
+            .nav-menu.show { display: flex; }
+            .nav-menu .nav-link { width: 100%; }
+        }
+        @media (min-width: 992px) {
+            .nav-menu {
+                display: flex !important;
+                flex-direction: row;
+                align-items: center;
+                gap: 0.5rem;
+            }
+        }
+
+        /* Nav Pills overwrite */
+        .nav-pills .nav-link {
+            color: #4B5563;
+            border-radius: 50px;
+            padding: 0.5rem 1.5rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            background-color: transparent;
+            border: none;
+        }
+        .nav-pills .nav-link.active {
+            background-color: var(--tc-primary);
+            color: #fff;
+            box-shadow: 0 4px 6px rgba(169, 55, 32, 0.2);
+        }
+
+        .btn-primary { background-color: var(--tc-primary); border-color: var(--tc-primary); }
+        .btn-primary:hover { background-color: var(--tc-primary-hover); border-color: var(--tc-primary-hover); }
+        .btn-outline-primary { color: var(--tc-primary); border-color: var(--tc-primary); }
+        .btn-outline-primary:hover { background-color: var(--tc-primary); border-color: var(--tc-primary); color: #fff;}
+        .text-primary { color: var(--tc-primary) !important; }
+        .bg-primary { background-color: var(--tc-primary) !important; }
+        .border-primary { border-color: var(--tc-primary) !important; }
+        
+        /* Utilities for legacy UI compatibility where needed */
+        .search-container { display: none !important; }
+
+        /* Selector de multiselección móvil: sticky arriba-izquierda del listado */
+        #mobileMultiseleccionBar {
+            position: sticky;
+            top: 8px;
+            z-index: 1020;
+        }
+
+        .multi-select-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #fff;
+            border: 1px solid var(--tc-border);
+            border-radius: 999px;
+            padding: 0.4rem 0.85rem;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            max-width: 100%;
+        }
+
+        .multi-select-box {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 2px solid #9ca3af;
+            background: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background-color .15s ease, border-color .15s ease;
+        }
+
+        .multi-select-box.is-checked {
+            background-color: var(--tc-primary);
+            border-color: var(--tc-primary);
+        }
+
+        /* En móvil: apilar el botón flotante de canasta justo encima del FAB
+           "Registrar herramienta" (sin superponerse) y reservar espacio inferior
+           para que el FAB no tape las últimas tarjetas. */
+        @media (max-width: 767.98px) {
+            #floatingCanastaBtnContainer {
+                margin: 0;
+            }
+
+            /* Burbuja solo-icono (sin texto) para la canasta en móvil */
+            #floatingCanastaBtnContainer .btn {
+                position: relative;
+                width: 56px;
+                height: 56px;
+                padding: 0;
+                border-radius: 50%;
+                justify-content: center;
+            }
+
+            #floatingCanastaBtnContainer .btn span.text-dark {
+                display: none;
+            }
+
+            #floatingCanastaBtnContainer .btn i {
+                font-size: 1.25rem;
+            }
+
+            #floatingCanastaBtnContainer .btn .badge {
+                position: absolute;
+                top: -4px;
+                right: -4px;
+                min-width: 20px;
+                height: 20px;
+                font-size: 0.7rem;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            #herramientasList,
+            #prestamosList {
+                padding-bottom: 160px;
+            }
+        }
+
+        /* ── Clasificación Visual de Herramientas ───────────────────────────── */
+
+        /* Herramienta MECÁNICA: borde izquierdo naranja-acero */
+        .herramienta-mecanica {
+            border-left: 3px solid #e07b2a !important;
+        }
+        .herramienta-mecanica:hover {
+            border-bottom-color: #e07b2a !important;
+            box-shadow: 0 8px 20px rgba(224, 123, 42, 0.15) !important;
+        }
+
+        /* Herramienta MÍA del mecánico: borde dorado + shimmer */
+        .herramienta-mia {
+            border-left: 3px solid #d4a017 !important;
+            border-top: 1.5px solid #d4a017 !important;
+            background: linear-gradient(135deg, rgba(212,160,23,0.05) 0%, transparent 60%) !important;
+        }
+        .herramienta-mia:hover {
+            border-bottom-color: #d4a017 !important;
+            box-shadow: 0 8px 20px rgba(212, 160, 23, 0.18) !important;
+        }
+
+        /* Herramienta ADMINISTRATIVA: sin borde especial (diseño limpio) */
+        .herramienta-admin {
+            border-left: 3px solid var(--tc-accent, #009D85) !important;
+        }
+        .herramienta-admin:hover {
+            border-bottom-color: var(--tc-accent, #009D85) !important;
+            box-shadow: 0 8px 20px rgba(0, 157, 133, 0.10) !important;
+        }
+
+        /* Herramienta SIN ASIGNACIÓN: borde gris neutro */
+        .herramienta-sin-asig {
+            border-left: 3px solid #6b7280 !important;
+        }
+        .herramienta-sin-asig:hover {
+            border-bottom-color: #6b7280 !important;
+            box-shadow: 0 8px 20px rgba(107, 114, 128, 0.10) !important;
+        }
+
+        /* Badge de perfil dentro de la tarjeta */
+        .badge-perfil-mecanico {
+            background-color: rgba(224,123,42,0.12);
+            color: #b85e12;
+            border: 1px solid rgba(224,123,42,0.3);
+            font-size: 0.6rem;
+            padding: 2px 7px;
+            border-radius: 20px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+        .badge-perfil-admin {
+            background-color: rgba(0,157,133,0.10);
+            color: #007a68;
+            border: 1px solid rgba(0,157,133,0.25);
+            font-size: 0.6rem;
+            padding: 2px 7px;
+            border-radius: 20px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+        .badge-perfil-sin-asig {
+            background-color: rgba(107,114,128,0.10);
+            color: #4b5563;
+            border: 1px solid rgba(107,114,128,0.25);
+            font-size: 0.6rem;
+            padding: 2px 7px;
+            border-radius: 20px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+        .badge-perfil-mia {
+            background-color: rgba(212,160,23,0.13);
+            color: #9a7200;
+            border: 1px solid rgba(212,160,23,0.35);
+            font-size: 0.6rem;
+            padding: 2px 7px;
+            border-radius: 20px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        /* Separadores de sección entre grupos */
+        .herramientas-section-header {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0 0.75rem;
+            margin-top: 0.5rem;
+        }
+        .herramientas-section-header:first-child {
+            margin-top: 0;
+        }
+        .herramientas-section-header .section-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .herramientas-section-header .section-icon.icon-mia {
+            background: rgba(212,160,23,0.15);
+            color: #9a7200;
+        }
+        .herramientas-section-header .section-icon.icon-mecanico {
+            background: rgba(224,123,42,0.12);
+            color: #b85e12;
+        }
+        .herramientas-section-header .section-icon.icon-admin {
+            background: rgba(0,157,133,0.10);
+            color: #007a68;
+        }
+        .herramientas-section-header h6 {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: #6b7280;
+            margin: 0;
+        }
+        .herramientas-section-header .section-count {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #9ca3af;
+            margin-left: auto;
+        }
+        .herramientas-section-divider {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, #e5e7eb, transparent);
+        }
+
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            .herramienta-mecanica { border-left-color: #f09050 !important; }
+            .herramienta-mia { border-left-color: #f0c040 !important; border-top-color: #f0c040 !important; }
+            .herramienta-admin { border-left-color: #00c9aa !important; }
+            .badge-perfil-mecanico { background-color: rgba(240,144,80,0.18); color: #f09050; border-color: rgba(240,144,80,0.4); }
+            .badge-perfil-admin { background-color: rgba(0,201,170,0.15); color: #00c9aa; border-color: rgba(0,201,170,0.35); }
+            .badge-perfil-mia { background-color: rgba(240,192,64,0.18); color: #f0c040; border-color: rgba(240,192,64,0.4); }
+            .herramientas-section-header h6 { color: #9ca3af; }
+            .herramientas-section-divider { background: linear-gradient(to right, #374151, transparent); }
+        }
+    </style>
+    <link rel="stylesheet" href="assets/css/style.css?v=10">
+    <link rel="stylesheet" href="assets/css/responsive.css?v=9">
+</head>
+
+<body>
+    <nav class="navbar-tc">
+        <div class="container-fluid px-3 px-xl-4 d-flex justify-content-between align-items-center">
+            
+            <a href="index.html" class="navbar-brand d-flex align-items-center gap-2 text-decoration-none">
+                <img src="assets/img/logo_interno.png" alt="Logo SIGMURH" style="height: 35px; object-fit: contain;">
+                <span class="d-none d-sm-inline-block">SIGMURH</span>
+            </a>
+            
+            <!-- Acciones Derecha Header (Notificaciones + Hamburguesa en medio + Perfil a la derecha) -->
+            <div class="navbar-header-actions d-flex align-items-center gap-2 gap-sm-3 ms-auto me-1 me-lg-0">
+                <!-- Notificaciones (Izquierda del grupo) -->
+                <div class="nav-notifications" id="notificationsDropdown">
+                    <button class="notification-toggle btn btn-link text-white p-0 position-relative d-flex align-items-center justify-content-center" id="notificationsToggle" style="text-decoration: none; width: 35px; height: 35px;">
+                        <i class="bi bi-bell-fill fs-5"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="notificationCount" style="font-size: 0.65rem;">0</span>
+                    </button>
+                    
+                    <div class="notification-dropdown">
+                        <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0 fw-bold">Notificaciones</h6>
+                            <button id="btnMarkAllRead" class="btn btn-link btn-sm text-decoration-none p-0" style="color: var(--tc-primary);">Marcar leídas</button>
+                        </div>
+                        <div class="notification-list p-0" id="notificationList" style="max-height: 300px; overflow-y: auto;"></div>
+                        <div class="p-2 text-center bg-light border-top rounded-bottom">
+                            <a href="notificaciones.html" class="text-decoration-none fw-semibold small" style="color: var(--tc-primary);">Ver todas las notificaciones</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botón Hamburguesa en Medio (Solo Móvil/Tablet < 992px) -->
+                <button class="menu-toggle btn btn-link text-white p-0 border-0 fs-3 d-lg-none" type="button" aria-label="Abrir menú de navegación" aria-expanded="false">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <!-- Perfil Dropdown (Extrema Derecha) -->
+                <div class="nav-dropdown" id="profileDropdown">
+                    <button class="dropdown-toggle btn btn-link text-white p-0 text-decoration-none d-flex align-items-center justify-content-center" id="profileToggle" type="button" aria-expanded="false" aria-haspopup="true" style="width: 35px; height: 35px; cursor: pointer;">
+                        <div class="rounded-circle bg-white text-dark d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                    </button>
+                    
+                    <div class="dropdown-menu" role="menu">
+                        <div class="p-3 border-bottom bg-light rounded-top">
+                            <div class="fw-bold text-dark" id="dropdownUserName">Usuario</div>
+                            <div class="small text-muted text-uppercase" id="dropdownUserRole">Administrador</div>
+                            <div class="small text-muted text-truncate mt-1" id="dropdownUserEmail" style="font-size: 0.78rem; max-width: 220px;"></div>
+                        </div>
+                        <div class="py-2">
+                            <a href="perfil.html" class="dropdown-item"><i class="bi bi-person-circle me-2"></i> Mi Perfil</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item text-danger logout" id="btnLogout"><i class="bi bi-box-arrow-right me-2"></i> Cerrar Sesión</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nav Menu controlled by ui.js -->
+            <div class="nav-menu">
+                <a href="dashboard.html" class="nav-link">Inicio</a>
+                <a href="resumen.html" class="nav-link">Reportes</a>
+                <a href="unidades.html" class="nav-link">Unidades</a>
+                <a href="servicios.html" class="nav-link">Mantenimientos</a>
+                <a href="refacciones.html" class="nav-link">Refacciones</a>
+                <a href="herramientas.html" class="nav-link active">Herramientas</a>
+                <a href="empleados.html" class="nav-link">Empleados</a>
+                <a href="centros.html" class="nav-link" id="navCentros" style="display: none;">Centros Operativos</a>
+                <a href="usuarios.html" class="nav-link" id="navUsuarios" style="display: none;">Usuarios</a>
+            </div>
+            
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container py-4">
+        <!-- Header Actions -->
+        <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm mb-5 border-start border-4 border-primary d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h1 class="display-6 fw-bold mb-2" style="color: var(--tc-header);">Herramientas y Préstamos</h1>
+                <p class="text-secondary fs-5 mb-0">Control de inventario y gestión de asignaciones de equipo.</p>
+            </div>
+            <div class="d-flex flex-column flex-md-row gap-2">
+                <button class="btn btn-primary px-4 py-2 rounded-pill fw-semibold shadow-sm d-none d-md-block" onclick="openAddHerramientaModal()">
+                    <i class="bi bi-wrench-adjustable me-2"></i>Nueva Herramienta
+                </button>
+            </div>
+        </div>
+
+        <ul class="nav nav-pills justify-content-center mb-4 gap-2">
+            <li class="nav-item">
+                <button class="nav-link active" onclick="switchTab('inventario')">Inventario General</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" onclick="switchTab('prestamos')">Préstamos Pendientes</button>
+            </li>
+        </ul>
+
+        <!-- TAB: INVENTARIO -->
+        <div id="tab-inventario" class="tab-content active">
+            <div class="row justify-content-center mb-4">
+                <div class="col-lg-8">
+                    <form id="searchForm" onsubmit="event.preventDefault();" class="mb-3">
+                        <div class="input-group input-group-lg shadow-sm"
+                            style="border-radius: 50px; overflow: hidden; border: 1px solid var(--tc-border); background-color: #fff; display: flex; align-items: center;">
+                            <button type="button" class="btn btn-link text-muted border-0 ps-4 pe-2" id="toggleFiltersBtn" title="Filtros avanzados" style="box-shadow: none; padding: 0; display: flex; align-items: center; justify-content: center; text-decoration: none;">
+                                <i class="bi bi-sliders fs-5"></i>
+                            </button>
+                            <input type="text" id="searchInput" class="form-control border-0 ps-2" 
+                                style="box-shadow: none; background-color: transparent;"
+                                placeholder="Buscar herramienta por nombre, marca o medida...">
+                            <span class="input-group-text bg-transparent border-0 text-muted pe-4">
+                                <i class="bi bi-search"></i>
+                            </span>
+                        </div>
+                    </form>
+
+                    <!-- Advanced Filters Panel -->
+                    <div id="advancedFiltersPanel" class="card shadow-sm border border-light p-3 mb-4 d-none" style="border-radius: 12px; transition: all 0.3s ease;">
+                        <h6 class="fw-bold mb-3 text-dark d-flex align-items-center">
+                            <i class="bi bi-filter-left me-2 text-primary"></i> Filtros de búsqueda
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="filterCategoria" class="form-label small fw-semibold text-muted">Categoría de Herramienta</label>
+                                <select id="filterCategoria" class="form-select form-select-sm">
+                                    <option value="todas">Todas las categorías</option>
+                                    <!-- Options will be populated by JS -->
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="filterEstado" class="form-label small fw-semibold text-muted">Estado</label>
+                                <select id="filterEstado" class="form-select form-select-sm">
+                                    <option value="todas">Cualquier estado</option>
+                                    <option value="disponible">Disponibles</option>
+                                    <option value="prestada">Prestadas</option>
+                                    <option value="danada">Dañadas</option>
+                                    <option value="extraviada">Extraviadas</option>
+                                    <option value="inactiva">Inactivas</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-between align-items-center mb-3 px-2">
+                <h5 class="mb-0 text-secondary" style="font-size: 1rem;"><i class="bi bi-list-ul me-2"></i>Resultados: <span id="contadorHerramientas" class="fw-bold text-dark">0</span></h5>
+            </div>
+
+            <!-- Selector de multiselección (móvil): sticky arriba-izquierda del listado.
+                 Solo visual: refleja la canasta existente y abre el modal; no altera la selección. -->
+            <div id="mobileMultiseleccionBar" class="d-md-none mb-3">
+                <div id="mobileMultiSelectBtn" class="multi-select-chip" onclick="openCanastaModal()" title="Ver herramientas seleccionadas en la canasta">
+                    <span id="mobileMultiSelectBox" class="multi-select-box" aria-hidden="true">
+                        <i class="bi bi-check-lg text-white" style="font-size: 0.8rem;"></i>
+                    </span>
+                    <span class="small fw-semibold text-dark">Multiselección</span>
+                    <span class="badge bg-primary text-white rounded-pill" id="mobileMultiseleccionCount">0</span>
+                </div>
+            </div>
+
+            <div id="herramientasList" class="row g-4">
+                <!-- Cards will be populated here by JS -->
+            </div>
+        </div>
+
+        <!-- TAB: PRESTAMOS -->
+        <div id="tab-prestamos" class="tab-content">
+            <div class="row justify-content-center mb-5">
+                <div class="col-lg-8">
+                    <div class="input-group input-group-lg shadow-sm rounded-pill overflow-hidden border">
+                        <input type="text" id="searchInputPrestamos" class="form-control border-0 px-4 fs-6" placeholder="Buscar por empleado, herramienta o fecha...">
+                        <span class="input-group-text bg-white border-0 pe-4 text-muted">
+                            <i class="bi bi-search"></i>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="prestamosList" class="row g-4">
+                <!-- Cards will be populated here by JS -->
+            </div>
+        </div>
+
+
+    </main>
+
+    <!-- Modal Form: Tool Detail -->
+    <div class="modal-overlay" id="toolDetailModal">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2 class="modal-title" id="detail_h_nombre_title">Detalle de Herramienta</h2>
+                <button class="modal-close" onclick="closeToolDetailModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="toolDetailContent">
+                    <div class="text-center mb-4 d-none" id="detail_h_foto_container">
+                        <img id="detail_h_foto" src="" alt="Foto de Herramienta" class="rounded-3 border object-fit-cover shadow-sm" style="height:150px; width:150px;">
+                    </div>
+                    <!-- Tech Details -->
+                    <div class="card mb-4" style="background-color: #f8fafc; border: 1px solid #e2e8f0;">
+                        <div class="card-body">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <div>
+                                    <label class="text-secondary small">Categoria</label>
+                                    <div id="detail_h_categoria" class="font-bold"></div>
+                                    <div id="detail_h_perfil_badge" class="mt-1"></div>
+                                </div>
+                                <div>
+                                    <label class="text-secondary small">Estado</label>
+                                    <div id="detail_h_estado_badge"></div>
+                                </div>
+                                <div>
+                                    <label class="text-secondary small">Marca</label>
+                                    <div id="detail_h_marca"></div>
+                                </div>
+                                <div>
+                                    <label class="text-secondary small">Medida</label>
+                                    <div id="detail_h_medida"></div>
+                                </div>
+                                <div>
+                                    <label class="text-secondary small">Costo</label>
+                                    <div id="detail_h_costo"></div>
+                                </div>
+                                <div>
+                                    <label class="text-secondary small">Ubicación</label>
+                                    <div id="detail_h_ubicacion"></div>
+                                </div>
+                                <div>
+                                    <label class="text-secondary small">Asignada a</label>
+                                    <div id="detail_h_asignacion"></div>
+                                </div>
+                                <div style="grid-column: span 2;">
+                                    <label class="text-secondary small">Fecha de Registro</label>
+                                    <div id="detail_h_fecha"></div>
+                                </div>
+                                <div style="grid-column: span 2;">
+                                    <label class="text-secondary small">Descripción</label>
+                                    <div id="detail_h_descripcion" class="text-secondary" style="font-style: italic;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div id="detail_actions" class="mb-4 d-flex flex-column" style="gap: 0.75rem;">
+                        <!-- Dynamically populated -->
+                    </div>
+
+                    <!-- Individual History -->
+                    <div class="mb-3">
+                        <button class="btn btn-outline w-100" id="btnToggleHistory" onclick="toggleToolHistory()">Ver historial de préstamos</button>
+                    </div>
+                    <div id="toolHistoryContainer" style="display: none;">
+                        <h3 class="mb-3" style="font-size: 1.1rem;">Historial de esta herramienta</h3>
+                        <div id="toolIndividualHistory" style="max-height: 300px; overflow-y: auto;">
+                            <!-- Cards will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Recuperar Herramienta -->
+    <div class="modal-overlay" id="recuperarModal">
+        <div class="modal" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2 class="modal-title">Recuperar Herramienta</h2>
+                <button class="modal-close" onclick="closeRecuperarModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="recuperarForm">
+                    <input type="hidden" id="rec_id_herramienta">
+                    <input type="hidden" id="rec_accion">
+                    <p class="mb-3 text-secondary small">Se marcará la herramienta como <strong>Disponible</strong> y se registrará la acción en el historial.</p>
+                    <div class="form-group">
+                        <label class="form-label">Observaciones (opcional)</label>
+                        <textarea id="rec_observaciones" class="form-control" rows="2" placeholder="Ej: Herramienta reparada / Encontrada en almacén"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Responsable (opcional)</label>
+                        <input type="text" id="rec_responsable" class="form-control" placeholder="Nombre de quien realizó la acción">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Fecha (opcional)</label>
+                        <input type="date" id="rec_fecha" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Costo de reposición/reparación ($) (Opcional)</label>
+                        <input type="number" id="rec_costo" class="form-control" step="0.01" min="0" placeholder="0.00">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Confirmar Recuperación</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Form: Registrar Herramienta -->
+    <div class="modal-overlay" id="addHerramientaModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Registrar Herramienta</h2>
+                <button class="modal-close" onclick="closeAddHerramientaModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addHerramientaForm">
+                    <div class="form-group">
+                        <label class="form-label">Fecha de Registro *</label>
+                        <input type="date" id="h_fecha_registro" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Nombre *</label>
+                        <input type="text" id="h_nombre" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Categoría *</label>
+                        <select id="h_categoria" class="form-control" required>
+                            <option value="">Cargando categorías...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Medida</label>
+                        <input type="text" id="h_medida" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Marca</label>
+                        <input type="text" id="h_marca" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Costo</label>
+                        <input type="number" id="h_costo" class="form-control" step="0.01" min="0" placeholder="$0.00">
+                    </div>
+                    <div id="add_herramienta_context_container" style="display: none;"></div>
+                    <div id="asignacion_admin_container">
+                        <div class="form-group" id="h_asignacion_radios_group">
+                            <label class="form-label">Asignar herramienta a *</label>
+                            <div class="d-flex flex-wrap" style="gap: 1rem; margin-bottom: 0.5rem;">
+                                <label><input type="radio" name="h_asignacion" value="oficina" checked onchange="handleAsignacionChange()"> Oficina</label>
+                                <label><input type="radio" name="h_asignacion" value="mecanico" onchange="handleAsignacionChange()"> Mecánico</label>
+                                <label><input type="radio" name="h_asignacion" value="empleado" onchange="handleAsignacionChange()"> Empleado</label>
+                                <label><input type="radio" name="h_asignacion" value="unidad" onchange="handleAsignacionChange()"> Unidad (Vehículo/Maquinaria)</label>
+                            </div>
+                        </div>
+                        <div class="form-group" id="container_mecanico" style="display: none;">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label fw-bold mb-0">Seleccionar Mecánico(s) *</label>
+                                <span id="h_mecanicos_selected_counter" class="badge bg-secondary text-white">0 seleccionados</span>
+                            </div>
+                            <small class="text-muted d-block mb-2">Puedes seleccionar uno o varios mecánicos. Si seleccionas varios, se generarán registros independientes por mecánico.</small>
+                            <input type="text" id="h_mecanicos_search_input" class="form-control form-control-sm mb-2" placeholder="🔍 Buscar mecánico por nombre..." oninput="filterMecanicosCheckboxes(this.value)">
+                            <div id="h_mecanicos_selected_chips" class="d-flex flex-wrap gap-1 mb-2"></div>
+                            <div id="h_mecanicos_checkboxes_container" class="p-3 border rounded bg-white shadow-sm overflow-auto" style="max-height: 180px;">
+                                <span class="text-muted small">Cargando mecánicos...</span>
+                            </div>
+                        </div>
+                        <div class="form-group" id="container_empleado" style="display: none;">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label fw-bold mb-0">Seleccionar Empleado(s) *</label>
+                                <span id="h_empleados_selected_counter" class="badge bg-secondary text-white">0 seleccionados</span>
+                            </div>
+                            <small class="text-muted d-block mb-2">Puedes seleccionar uno o varios empleados. Si seleccionas varios, se generarán registros independientes por empleado.</small>
+                            <input type="text" id="h_empleados_search_input" class="form-control form-control-sm mb-2" placeholder="🔍 Buscar empleado por nombre o puesto..." oninput="filterEmpleadosCheckboxes(this.value)">
+                            <div id="h_empleados_selected_chips" class="d-flex flex-wrap gap-1 mb-2"></div>
+                            <div id="h_empleados_checkboxes_container" class="p-3 border rounded bg-white shadow-sm overflow-auto" style="max-height: 180px;">
+                                <span class="text-muted small">Cargando empleados disponibles...</span>
+                            </div>
+                            <div class="mt-3">
+                                <label class="form-label">Objetivo / Observaciones de Asignación</label>
+                                <textarea id="h_asignacion_obs" class="form-control" rows="2" placeholder="Motivo o detalles de la asignación..."></textarea>
+                            </div>
+                        </div>
+                        <div class="form-group" id="container_unidad" style="display: none;">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label fw-bold mb-0">Seleccionar Unidad(es) *</label>
+                                <span id="h_unidades_selected_counter" class="badge bg-secondary text-white">0 seleccionadas</span>
+                            </div>
+                            <small class="text-muted d-block mb-2">Puedes seleccionar una o varias unidades. Si seleccionas varias, se generarán registros independientes por unidad.</small>
+                            <div id="h_unidades_checkboxes_container" class="p-3 border rounded bg-white shadow-sm overflow-auto" style="max-height: 180px;">
+                                <span class="text-muted small">Cargando unidades disponibles...</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Ubicación Física</label>
+                        <input type="text" id="h_ubicacion" class="form-control" placeholder="Ej. Bodega, Taller, Closet 1">
+                        <small class="text-secondary">Lugar físico donde se encuentra la herramienta (independiente de la asignación).</small>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label class="form-label">Descripción</label>
+                        <textarea id="h_descripcion" class="form-control" rows="2" placeholder="Detalles adicionales..."></textarea>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label class="form-label fw-semibold small text-muted text-uppercase mb-2">Fotografía</label>
+                        <div class="p-3 border rounded-4 bg-light text-center shadow-sm">
+                            <div class="position-relative mb-3 rounded-3 border bg-white overflow-hidden d-flex align-items-center justify-content-center mx-auto" style="max-width: 220px; height: 180px;">
+                                <img id="h_foto_preview_img" src="" class="w-100 h-100 object-fit-cover d-none" alt="Vista previa">
+                                <div id="h_foto_preview_placeholder" class="text-muted d-flex flex-column align-items-center justify-content-center p-3">
+                                    <i class="bi bi-image fs-1 opacity-50 mb-1"></i>
+                                    <span class="small fw-medium">Sin fotografía</span>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-2 rounded-circle d-none shadow-sm" id="btn_h_foto_remove" title="Eliminar foto" style="width: 32px; height: 32px; padding: 0; line-height: 1;">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </div>
+                            <div class="d-flex flex-column flex-sm-row gap-2">
+                                <button type="button" class="btn btn-outline-primary btn-sm flex-fill fw-semibold py-2 d-flex align-items-center justify-content-center gap-1" id="btn_h_foto_camera">
+                                    <i class="bi bi-camera-fill"></i> <span>Tomar foto</span>
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm flex-fill fw-semibold py-2 d-flex align-items-center justify-content-center gap-1" id="btn_h_foto_gallery">
+                                    <i class="bi bi-images"></i> <span>Elegir de galería</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Guardar Herramienta</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Form: Editar Herramienta -->
+    <div class="modal-overlay" id="editHerramientaModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Editar Herramienta</h2>
+                <button class="modal-close" onclick="closeEditHerramientaModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editHerramientaForm">
+                    <input type="hidden" id="edit_h_id">
+                    
+                    <div class="form-group">
+                        <label class="form-label">Fecha de Registro *</label>
+                        <input type="date" id="edit_h_fecha_registro" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Nombre *</label>
+                        <input type="text" id="edit_h_nombre" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Categoría *</label>
+                        <select id="edit_h_categoria" class="form-control" required>
+                            <option value="">Cargando categorías...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Medida</label>
+                        <input type="text" id="edit_h_medida" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Marca</label>
+                        <input type="text" id="edit_h_marca" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Costo</label>
+                        <input type="number" id="edit_h_costo" class="form-control" step="0.01" min="0" placeholder="$0.00">
+                    </div>
+                    
+                    <div class="form-group mb-3 p-3 border rounded-3 bg-light" id="edit_asignacion_actual_card">
+                        <label class="form-label fw-bold text-dark mb-1">
+                            <i class="bi bi-person-badge-fill me-1 text-primary"></i> Asignación actual
+                        </label>
+                        <div id="edit_h_asignacion_actual_display" class="fw-semibold text-secondary">
+                            Cargando asignación...
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3" id="edit_asignacion_admin_container">
+                        <label class="form-label fw-bold text-dark mb-2">Nuevo destino *</label>
+                        <div class="d-flex flex-wrap gap-3 p-2 bg-white border rounded-3 mb-2">
+                            <label class="form-check-label d-flex align-items-center gap-1 cursor-pointer fw-medium me-2">
+                                <input type="radio" name="edit_h_asignacion" value="oficina" class="form-check-input mt-0" onchange="handleEditAsignacionChange()">
+                                <span>Oficina</span>
+                            </label>
+                            <label class="form-check-label d-flex align-items-center gap-1 cursor-pointer fw-medium me-2">
+                                <input type="radio" name="edit_h_asignacion" value="mecanico" class="form-check-input mt-0" onchange="handleEditAsignacionChange()">
+                                <span>Mecánico</span>
+                            </label>
+                            <label class="form-check-label d-flex align-items-center gap-1 cursor-pointer fw-medium me-2">
+                                <input type="radio" name="edit_h_asignacion" value="empleado" class="form-check-input mt-0" onchange="handleEditAsignacionChange()">
+                                <span>Empleado</span>
+                            </label>
+                            <label class="form-check-label d-flex align-items-center gap-1 cursor-pointer fw-medium">
+                                <input type="radio" name="edit_h_asignacion" value="unidad" class="form-check-input mt-0" onchange="handleEditAsignacionChange()">
+                                <span>Unidad</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group" id="edit_container_mecanico" style="display: none;">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label fw-bold mb-0">Seleccionar Mecánico(s) *</label>
+                            <span id="edit_h_mecanicos_selected_counter" class="badge bg-secondary text-white">0 seleccionados</span>
+                        </div>
+                        <small class="text-muted d-block mb-2">Puedes seleccionar uno o varios mecánicos. Si seleccionas varios, la herramienta se asignará al primero y se crearán registros independientes para los adicionales.</small>
+                        <input type="text" id="edit_h_mecanicos_search_input" class="form-control form-control-sm mb-2" placeholder="🔍 Buscar mecánico por nombre..." oninput="filterEditMecanicosCheckboxes(this.value)">
+                        <div id="edit_h_mecanicos_selected_chips" class="d-flex flex-wrap gap-1 mb-2"></div>
+                        <div id="edit_h_mecanicos_checkboxes_container" class="p-3 border rounded bg-white shadow-sm overflow-auto" style="max-height: 180px;">
+                            <span class="text-muted small">Cargando mecánicos...</span>
+                        </div>
+                    </div>
+                    <input type="hidden" id="edit_h_id_asignacion">
+                    <input type="hidden" id="edit_h_original_id_empleado">
+                    <input type="hidden" id="edit_h_id_mecanico">
+                    <input type="hidden" id="edit_h_id_empleado">
+                    <div class="form-group" id="edit_container_empleado" style="display: none;">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label fw-bold mb-0">Seleccionar Empleado(s) *</label>
+                            <span id="edit_h_empleados_selected_counter" class="badge bg-secondary text-white">0 seleccionados</span>
+                        </div>
+                        <small class="text-muted d-block mb-2">Puedes seleccionar uno o varios empleados. Si seleccionas varios, la herramienta se asignará al primero y se crearán registros independientes para los adicionales.</small>
+                        <input type="text" id="edit_h_empleados_search_input" class="form-control form-control-sm mb-2" placeholder="🔍 Buscar empleado por nombre o puesto..." oninput="filterEditEmpleadosCheckboxes(this.value)">
+                        <div id="edit_h_empleados_selected_chips" class="d-flex flex-wrap gap-1 mb-2"></div>
+                        <div id="edit_h_empleados_checkboxes_container" class="p-3 border rounded bg-white shadow-sm overflow-auto" style="max-height: 180px;">
+                            <span class="text-muted small">Cargando empleados disponibles...</span>
+                        </div>
+                        <div class="mt-3">
+                            <label class="form-label">Objetivo / Observaciones de Asignación</label>
+                            <textarea id="edit_h_asignacion_obs" class="form-control" rows="2" placeholder="Motivo o detalles de la asignación..."></textarea>
+                        </div>
+                    </div>
+                    <div class="form-group" id="edit_container_unidad" style="display: none;">
+                        <label class="form-label fw-bold">Seleccionar Unidad(es) *</label>
+                        <small class="text-muted d-block mb-2">Puedes seleccionar una o varias unidades. Si seleccionas varias, se asignará cada unidad con registros independientes.</small>
+                        <div id="edit_h_unidades_checkboxes_container" class="p-3 border rounded bg-white shadow-sm overflow-auto" style="max-height: 180px;">
+                            <span class="text-muted small">Cargando unidades disponibles...</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Ubicación Física</label>
+                        <input type="text" id="edit_h_ubicacion" class="form-control" placeholder="Ej. Bodega, Taller, Closet 1">
+                        <small class="text-secondary">Lugar físico donde se encuentra la herramienta (independiente de la asignación).</small>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label class="form-label">Descripción</label>
+                        <textarea id="edit_h_descripcion" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label class="form-label fw-semibold small text-muted text-uppercase mb-2">Fotografía</label>
+                        <div class="p-3 border rounded-4 bg-light text-center shadow-sm">
+                            <div class="position-relative mb-3 rounded-3 border bg-white overflow-hidden d-flex align-items-center justify-content-center mx-auto" style="max-width: 220px; height: 180px;">
+                                <img id="edit_h_foto_preview_img" src="" class="w-100 h-100 object-fit-cover d-none" alt="Vista previa">
+                                <div id="edit_h_foto_preview_placeholder" class="text-muted d-flex flex-column align-items-center justify-content-center p-3">
+                                    <i class="bi bi-image fs-1 opacity-50 mb-1"></i>
+                                    <span class="small fw-medium">Sin fotografía</span>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-2 rounded-circle d-none shadow-sm" id="btn_edit_h_foto_remove" title="Eliminar foto" style="width: 32px; height: 32px; padding: 0; line-height: 1;">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </div>
+                            <div class="d-flex flex-column flex-sm-row gap-2">
+                                <button type="button" class="btn btn-outline-primary btn-sm flex-fill fw-semibold py-2 d-flex align-items-center justify-content-center gap-1" id="btn_edit_h_foto_camera">
+                                    <i class="bi bi-camera-fill"></i> <span>Tomar foto</span>
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm flex-fill fw-semibold py-2 d-flex align-items-center justify-content-center gap-1" id="btn_edit_h_foto_gallery">
+                                    <i class="bi bi-images"></i> <span>Elegir de galería</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Actualizar Herramienta</button>
+                    <div class="mt-3 d-none" id="adminDeleteToolContainer">
+                        <button type="button" class="btn btn-outline-danger w-100 py-2 fw-bold" onclick="promptAdminDeleteTool()"><i class="bi bi-trash3 me-1"></i>Eliminar Herramienta</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Form: Registrar Préstamo Individual -->
+    <div class="modal-overlay" id="prestarModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Registrar Préstamo Individual</h2>
+                <button class="modal-close" onclick="closePrestarModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="prestarForm">
+                    <div class="form-group" id="container_p_id_herramienta">
+                        <label class="form-label">ID Herramienta *</label>
+                        <input type="number" id="p_id_herramienta" class="form-control" required placeholder="Ej: 1">
+                        <small class="text-secondary">Ingrese el ID de la herramienta o selecciónela desde el inventario.</small>
+                    </div>
+                    <div class="form-group">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label mb-0">Empleado *</label>
+                            <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold text-primary" onclick="toggleNewEmployeeInLoan()" id="btnToggleNewEmployeeLoan">
+                                <i class="bi bi-person-plus-fill me-1"></i>+ Alta Rápida
+                            </button>
+                        </div>
+                        <div id="container_select_empleado">
+                            <input type="hidden" id="p_id_empleado" required>
+                            <div class="input-group">
+                                <input type="text" id="p_id_empleado_display" class="form-control bg-white" readonly required placeholder="Seleccionar empleado..." style="cursor: pointer;" onclick="UI.SelectorEmpleados.open((emp) => { document.getElementById('p_id_empleado').value = emp.id_empleado; document.getElementById('p_id_empleado_display').value = emp.nombre; })">
+                                <button class="btn btn-outline-primary" type="button" onclick="UI.SelectorEmpleados.open((emp) => { document.getElementById('p_id_empleado').value = emp.id_empleado; document.getElementById('p_id_empleado_display').value = emp.nombre; })">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                            <small class="text-secondary d-block mt-1"><a href="empleados.html" target="_blank" class="text-decoration-none"><i class="bi bi-people me-1"></i>Gestionar catálogo de empleados</a></small>
+                        </div>
+                        <div id="container_new_empleado_loan" class="border rounded-3 p-3 bg-light" style="display: none;">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold small text-dark"><i class="bi bi-person-plus me-1 text-primary"></i>Registrar empleado rápido</span>
+                                <button type="button" class="btn-close" style="font-size: 0.75rem;" onclick="toggleNewEmployeeInLoan()"></button>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold">Nombre Completo *</label>
+                                <input type="text" id="p_new_emp_nombre" class="form-control form-control-sm" placeholder="Ej: Juan Pérez">
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-6">
+                                    <label class="form-label small fw-semibold">Puesto</label>
+                                    <input type="text" id="p_new_emp_puesto" class="form-control form-control-sm" placeholder="Ej: Operador">
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small fw-semibold">Teléfono</label>
+                                    <input type="tel" id="p_new_emp_telefono" class="form-control form-control-sm" placeholder="Ej: 555-1234">
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold text-muted text-uppercase mb-1">Fotografía (Opcional)</label>
+                                <div class="p-2 border rounded bg-white text-center">
+                                    <div id="p_emp_foto_preview_placeholder" class="py-1">
+                                        <i class="bi bi-person-circle fs-3 text-secondary opacity-50"></i>
+                                    </div>
+                                    <div id="p_emp_foto_preview_container" class="d-none position-relative d-inline-block">
+                                        <img id="p_emp_foto_preview_img" src="" class="rounded-circle border shadow-sm object-fit-cover" style="width: 60px; height: 60px;">
+                                        <button type="button" class="btn btn-sm btn-danger rounded-circle position-absolute top-0 start-100 translate-middle p-0 d-flex align-items-center justify-content-center" id="btn_p_emp_foto_remove" style="width: 20px; height: 20px; font-size: 10px;">&times;</button>
+                                    </div>
+                                    <div class="d-flex justify-content-center gap-2 mt-1">
+                                        <button type="button" class="btn btn-xs btn-outline-primary py-1 px-2 small" id="btn_p_emp_foto_camera" style="font-size: 0.75rem;"><i class="bi bi-camera-fill me-1"></i>Tomar foto</button>
+                                        <button type="button" class="btn btn-xs btn-outline-secondary py-1 px-2 small" id="btn_p_emp_foto_gallery" style="font-size: 0.75rem;"><i class="bi bi-images me-1"></i>Galería</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label class="form-label">Observaciones</label>
+                        <textarea id="p_observaciones" class="form-control" rows="2" placeholder="Motivo del préstamo..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Confirmar Préstamo</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Form: Devolver Herramienta -->
+    <div class="modal-overlay" id="devolverModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Devolver Herramienta</h2>
+                <button class="modal-close" onclick="closeDevolverModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="devolverForm">
+                    <input type="hidden" id="d_id_prestamo">
+                    <div class="mb-3">
+                        <p class="text-primary mb-1"><strong id="d_tool_name">Herramienta</strong></p>
+                        <p class="text-secondary" style="font-size:0.9rem;">Prestada a <span id="d_emp_name">Empleado</span></p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Estado de Devolución *</label>
+                        <select id="d_estado" class="form-control" required onchange="checkDevolucionWarning()">
+                            <option value="devuelta">Devuelta en buen estado</option>
+                            <option value="danada">Devuelta dañada</option>
+                            <option value="extraviada">Extraviada</option>
+                        </select>
+                    </div>
+                    <div id="d_warning" class="mb-2" style="display:none; color: var(--danger-color); font-size:0.875rem; font-weight:600;">
+                        ¡Atención! Al marcar la herramienta como dañada o extraviada, cambiará su estado en el inventario general.
+                    </div>
+                    <div class="form-group mb-4">
+                        <label class="form-label">Observaciones</label>
+                        <textarea id="d_observaciones" class="form-control" rows="3" required placeholder="Detalle las condiciones de la devolución..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Procesar Devolución</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Form: Canasta de Préstamo Múltiple -->
+    <div class="modal-overlay" id="canastaModal">
+        <div class="modal shadow-lg border-0 rounded-4" style="max-width: 650px; width: 95%;">
+            <div class="modal-header bg-primary text-white p-3 p-sm-4">
+                <h5 class="modal-title text-white mb-0 d-flex align-items-center gap-2">
+                    <i class="bi bi-bag-check fs-4"></i>
+                    <span class="fw-bold">Canasta de Préstamo Múltiple</span>
+                </h5>
+                <button class="modal-close text-white" onclick="closeCanastaModal()">&times;</button>
+            </div>
+            <div class="modal-body p-3 p-sm-4">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+                    <h6 class="fw-bold text-dark mb-0">Herramientas seleccionadas (<span id="modalCanastaCount">0</span>)</h6>
+                    <button type="button" class="btn btn-sm btn-outline-danger align-self-start align-self-sm-auto" onclick="vaciarCanastaUI()"><i class="bi bi-trash me-1"></i>Vaciar Canasta</button>
+                </div>
+                
+                <div id="canastaItemsList" class="mb-4" style="max-height: 45vh; overflow-y: auto;">
+                    <!-- Basket items populated via JS -->
+                </div>
+
+                <form id="canastaForm">
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-semibold">Empleado Responsable del Préstamo *</label>
+                        <input type="hidden" id="c_id_empleado" required>
+                        <div class="input-group">
+                            <input type="text" id="c_id_empleado_display" class="form-control bg-white" readonly required placeholder="Seleccionar empleado..." style="cursor: pointer;" onclick="UI.SelectorEmpleados.open((emp) => { document.getElementById('c_id_empleado').value = emp.id_empleado; document.getElementById('c_id_empleado_display').value = emp.nombre; })">
+                            <button class="btn btn-outline-primary" type="button" onclick="UI.SelectorEmpleados.open((emp) => { document.getElementById('c_id_empleado').value = emp.id_empleado; document.getElementById('c_id_empleado_display').value = emp.nombre; })">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label class="form-label fw-semibold">Motivo / Observaciones del Préstamo</label>
+                        <textarea id="c_observaciones" class="form-control" rows="2" placeholder="Ej. Mantenimiento preventivo unidad U-023..."></textarea>
+                    </div>
+
+                    <div class="d-flex flex-column flex-sm-row gap-2">
+                        <button type="button" class="btn btn-light py-2 text-secondary fw-semibold" onclick="closeCanastaModal()">Seguir buscando</button>
+                        <button type="submit" class="btn btn-success flex-fill fw-bold py-2" id="btnConfirmarCanasta"><i class="bi bi-check-circle me-1"></i>Confirmar Préstamo Múltiple</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Form: Devolución Múltiple -->
+    <div class="modal-overlay" id="devolverGrupoModal">
+        <div class="modal shadow-lg border-0 rounded-4" style="max-width: 700px; width: 95%;">
+            <div class="modal-header bg-danger text-white p-3 p-sm-4">
+                <h5 class="modal-title text-white mb-0 d-flex align-items-center gap-2">
+                    <i class="bi bi-box-arrow-in-left fs-4"></i>
+                    <span class="fw-bold">Devolución Múltiple de Herramientas</span>
+                </h5>
+                <button class="modal-close text-white" onclick="closeDevolverGrupoModal()">&times;</button>
+            </div>
+            <div class="modal-body p-3 p-sm-4">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+                    <h6 class="fw-bold text-dark mb-0">Herramientas seleccionadas (<span id="modalDevolucionCount">0</span>)</h6>
+                    <button type="button" class="btn btn-sm btn-outline-secondary align-self-start align-self-sm-auto" onclick="vaciarDevolucionSeleccion()"><i class="bi bi-x-circle me-1"></i>Vaciar Selección</button>
+                </div>
+
+                <!-- Observación General -->
+                <div class="card bg-light border-0 p-3 mb-3">
+                    <label class="form-label fw-bold text-dark small mb-1"><i class="bi bi-pencil-square me-1"></i>Observación General del Lote</label>
+                    <div class="input-group">
+                        <input type="text" id="dg_obs_general" class="form-control form-control-sm" placeholder="Ej: Devolución tras mantenimiento preventivo...">
+                        <button class="btn btn-outline-primary btn-sm" type="button" onclick="aplicarObsGeneralDevolucion()"><i class="bi bi-check2-all me-1"></i>Aplicar a todas</button>
+                    </div>
+                </div>
+
+                <div id="devolucionItemsList" class="mb-4" style="max-height: 45vh; overflow-y: auto;">
+                    <!-- Populate via JS -->
+                </div>
+
+                <div class="d-flex flex-column flex-sm-row gap-2">
+                    <button type="button" class="btn btn-light py-2 text-secondary fw-semibold" onclick="closeDevolverGrupoModal()">Cancelar</button>
+                    <button type="button" class="btn btn-primary flex-fill fw-bold py-2" id="btnConfirmarDevolucionGrupo" onclick="submitDevolucionGrupo()"><i class="bi bi-check-circle me-1"></i>Confirmar Devolución Múltiple</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Historial de Empleado -->
+    <div class="modal-overlay" id="empleadoHistoryModal">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2 class="modal-title" id="history_e_nombre_title">Historial de Préstamos</h2>
+                <button class="modal-close" onclick="closeEmpleadoHistoryModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="empleadoHistoryContent" style="max-height: 500px; overflow-y: auto;">
+                    <!-- History will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Herramientas Asignadas del Empleado -->
+    <div class="modal-overlay" id="empleadoAsignadasModal">
+        <div class="modal" style="max-width: 800px;">
+            <div class="modal-header">
+                <h2 class="modal-title" id="asignadas_e_nombre_title">Herramientas Asignadas</h2>
+                <button class="modal-close" onclick="closeEmpleadoAsignadasModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive bg-white rounded-3 shadow-sm mb-3">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Herramienta</th>
+                                <th>Código</th>
+                                <th>Fecha Asig.</th>
+                                <th>Obs.</th>
+                                <th class="text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="empleadoAsignadasTableBody">
+                            <!-- Data populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Reasignar Herramienta -->
+    <div class="modal-overlay" id="reasignarModal">
+        <div class="modal" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2 class="modal-title">Reasignar Herramienta</h2>
+                <button class="modal-close" onclick="closeReasignarModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="reasignarForm">
+                    <input type="hidden" id="r_id_asignacion">
+                    <div class="mb-3">
+                        <p class="text-primary fw-bold mb-1" id="r_herramienta_nombre"></p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Nuevo Empleado *</label>
+                        <input type="hidden" id="r_nuevo_empleado" required>
+                        <div class="input-group">
+                            <input type="text" id="r_nuevo_empleado_display" class="form-control bg-white" readonly required placeholder="Seleccionar empleado..." style="cursor: pointer;" onclick="UI.SelectorEmpleados.open((emp) => { document.getElementById('r_nuevo_empleado').value = emp.id_empleado; document.getElementById('r_nuevo_empleado_display').value = emp.nombre; })">
+                            <button class="btn btn-outline-primary" type="button" onclick="UI.SelectorEmpleados.open((emp) => { document.getElementById('r_nuevo_empleado').value = emp.id_empleado; document.getElementById('r_nuevo_empleado_display').value = emp.nombre; })">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label class="form-label">Observaciones (Opcional)</label>
+                        <textarea id="r_observaciones" class="form-control" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Confirmar Reasignación</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal: Editar Asignación -->
+    <div class="modal-overlay" id="editarAsignacionModal">
+        <div class="modal" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2 class="modal-title">Editar Asignación</h2>
+                <button class="modal-close" onclick="closeEditarAsignacionModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editarAsignacionForm">
+                    <input type="hidden" id="ea_id_asignacion">
+                    <div class="mb-3">
+                        <p class="text-primary fw-bold mb-1" id="ea_herramienta_nombre"></p>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label class="form-label">Observaciones</label>
+                        <textarea id="ea_observaciones" class="form-control" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Guardar Cambios</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Duplicar Herramienta -->
+    <div class="modal-overlay" id="duplicarHerramientaModal">
+        <div class="modal" style="max-width: 480px;">
+            <div class="p-4 border-bottom d-flex justify-content-between align-items-center bg-light">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-files text-primary me-2"></i>Duplicar Herramienta</h5>
+                <button type="button" class="btn-close" onclick="closeDuplicarHerramientaModal()"></button>
+            </div>
+            <div class="p-4">
+                <form id="duplicarHerramientaForm" onsubmit="event.preventDefault(); handleDuplicarHerramientaSubmit();">
+                    <input type="hidden" id="duplicar_h_id_herramienta">
+                    
+                    <div class="card bg-light border-0 p-3 mb-3">
+                        <div class="small text-muted text-uppercase fw-bold mb-1" style="font-size: 0.65rem;">Herramienta Original</div>
+                        <div class="fw-bold text-dark fs-6" id="duplicar_h_nombre_preview">-</div>
+                        <div class="small text-muted" id="duplicar_h_detalles_preview">-</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small text-muted text-uppercase" for="duplicar_h_cantidad">Cantidad de copias <span class="text-danger">*</span></label>
+                        <input type="number" id="duplicar_h_cantidad" class="form-control form-control-lg fw-bold text-center" min="1" max="20" value="1" required>
+                        <div class="form-text small text-muted">Indique cuántas herramientas nuevas independientes desea generar (máximo 20).</div>
+                    </div>
+
+                    <div class="alert alert-info border-0 bg-info-subtle text-info-emphasis small p-3 rounded-3 mb-4">
+                        <i class="bi bi-info-circle-fill me-2"></i>Las copias serán herramientas independientes. Iniciarán con estado <strong>Disponible</strong> y sin préstamos, asignaciones ni historial previo.
+                    </div>
+
+                    <div class="d-flex gap-2 pt-2 border-top">
+                        <button type="button" class="btn btn-light w-50 fw-semibold" onclick="closeDuplicarHerramientaModal()">Cancelar</button>
+                        <button type="submit" class="btn btn-primary w-50 fw-bold" id="btnConfirmarDuplicarHerramienta">
+                            <i class="bi bi-files me-1"></i>Confirmar Copias
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Form: Confirm Admin Delete -->
+    <div class="modal-overlay" id="adminDeleteModal" style="z-index: 1100;">
+        <div class="modal" style="max-width: 400px;">
+            <div class="p-4 border-bottom d-flex justify-content-between align-items-center bg-danger-subtle text-danger">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-exclamation-triangle-fill me-2"></i>Eliminar Registro</h5>
+                <button class="btn-close" onclick="closeAdminDeleteModal()"></button>
+            </div>
+            <div class="p-4">
+                <p class="text-secondary small">Esta acción es <strong>permanente e irreversible</strong>. Se eliminará solo esta herramienta; la fotografía compartida se conserva si otra herramienta todavía la utiliza.</p>
+                <p class="fw-semibold text-dark">Para confirmar la eliminación, escribe la palabra <span class="text-danger fw-bold">ELIMINAR</span> a continuación:</p>
+                
+                <input type="text" id="adminDeleteInput" class="form-control mb-3" placeholder="Escribe ELIMINAR" autocomplete="off">
+                
+                <div class="d-flex gap-2">
+                    <button class="btn btn-light w-50" onclick="closeAdminDeleteModal()">Cancelar</button>
+                    <button class="btn btn-danger w-50 fw-bold" id="adminDeleteConfirmBtn" disabled onclick="executeAdminDelete()">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Stack (Bottom Right - Stacked for Mobile & Desktop) -->
+    <div id="floatingActionStack" class="position-fixed bottom-0 end-0 p-3 p-sm-4 d-flex flex-column align-items-end gap-2 gap-sm-3" style="z-index: 1050; pointer-events: none;">
+        <!-- 1. Floating Devolución Múltiple Bubble (Top of stack) -->
+        <div id="floatingDevolucionBtnContainer" class="d-none" style="pointer-events: auto;">
+            <button class="btn btn-danger btn-lg rounded-pill shadow-lg fw-bold d-flex align-items-center gap-2 px-3 py-2 px-sm-4 py-sm-3 border border-white border-2" onclick="openDevolverGrupoModalUI()" title="Devolución Múltiple" style="pointer-events: auto;">
+                <i class="bi bi-box-arrow-in-left fs-4 text-white"></i>
+                <span class="text-white d-none d-sm-inline">Devolver Seleccionadas</span>
+                <span class="text-white d-sm-none">Devolución</span>
+                <span class="badge bg-white text-danger rounded-circle" id="floatingDevolucionBadgeCount">0</span>
+            </button>
+        </div>
+
+        <!-- 2. Floating Canasta Préstamo Bubble (Middle of stack: ABOVE Nueva Herramienta button) -->
+        <div id="floatingCanastaBtnContainer" class="d-none" style="pointer-events: auto;">
+            <button class="btn btn-warning btn-lg rounded-pill shadow-lg fw-bold d-flex align-items-center gap-2 px-3 py-2 px-sm-4 py-sm-3 border border-dark border-2" onclick="openCanastaModal()" title="Canasta de Préstamo" style="pointer-events: auto;">
+                <i class="bi bi-bag-check-fill fs-4 text-dark"></i>
+                <span class="text-dark d-none d-sm-inline">Préstamo</span>
+                <span class="text-dark d-sm-none">Canasta</span>
+                <span class="badge bg-dark text-white rounded-circle" id="floatingCanastaBadgeCount">0</span>
+            </button>
+        </div>
+
+        <!-- 3. Floating Nueva Herramienta FAB (Bottom of stack on mobile < 768px) -->
+        <div class="d-md-none" style="pointer-events: auto;">
+            <button type="button" class="btn btn-primary shadow-lg rounded-circle d-flex align-items-center justify-content-center text-white" 
+                    onclick="openAddHerramientaModal()" title="Nueva Herramienta" aria-label="Nueva Herramienta"
+                    style="width: 56px; height: 56px; font-size: 1.5rem; background-color: var(--tc-primary) !important; border: none; pointer-events: auto;">
+                <i class="bi bi-wrench-adjustable"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <!-- Bootstrap JS -->
+    <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/ui.js?v=9.5"></script>
+    <script src="assets/js/config.js?v=1.5"></script>
+    <script src="assets/js/api.js?v=3"></script>
+    <script src="assets/js/auth.js?v=3"></script>
+    <script src="assets/js/center-switcher.js?v=1"></script>
+    <script src="assets/js/notifications.js?v=10"></script>
+    <script src="assets/js/image_manager.js?v=2.0"></script>
+    <script src="assets/js/herramientas.js?v=3.4"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const tabParam = urlParams.get('tab');
+            if (tabParam && ['inventario', 'prestamos', 'empleados'].includes(tabParam)) {
+                // Desactivar todas las pestañas
+                document.querySelectorAll('.nav-pills .nav-link').forEach(link => link.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                // Activar la pestaña solicitada
+                const targetTab = document.getElementById('tab-' + tabParam);
+                if (targetTab) targetTab.classList.add('active');
+                // Activar el botón de la pestaña correspondiente
+                document.querySelectorAll('.nav-pills .nav-link').forEach(link => {
+                    if (link.getAttribute('onclick') && link.getAttribute('onclick').includes("'" + tabParam + "'")) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+
+

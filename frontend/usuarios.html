@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mecánicos del Centro - SIGMURH</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="assets/bootstrap-icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="assets/css/style.css?v=10">
+    <link rel="stylesheet" href="assets/css/responsive.css?v=9">
+
+    <!-- Custom Theme -->
+    <style>
+        :root {
+            --tc-primary: #A93720;
+            --tc-primary-hover: #832A1B;
+            --tc-accent: #009D85;
+            --tc-header: #7E2819;
+            --tc-bg-light: #F8F9FA;
+            --tc-border: #E5E7EB;
+            
+            --bs-body-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --bs-body-bg: var(--tc-bg-light);
+            --bs-primary: var(--tc-primary);
+        }
+
+        body {
+            font-family: var(--bs-body-font-family);
+            background-color: var(--bs-body-bg);
+            color: #333;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Navbar Customizations */
+        .navbar-tc {
+            background-color: var(--tc-header);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 0.75rem 0;
+            position: relative;
+            z-index: 1040;
+        }
+        
+        .navbar-tc .navbar-brand {
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #fff !important;
+        }
+
+        .navbar-tc .nav-link {
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .navbar-tc .nav-link:hover, .navbar-tc .nav-link.active {
+            background-color: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        /* Dropdowns */
+        .nav-dropdown, .nav-notifications {
+            position: relative;
+        }
+        
+        .dropdown-menu, .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border: 1px solid var(--tc-border);
+            min-width: 240px;
+            z-index: 1000;
+            margin-top: 0.5rem;
+        }
+        
+        .nav-dropdown.active .dropdown-menu,
+        .nav-notifications.active .notification-dropdown {
+            display: block;
+        }
+
+        .notification-dropdown {
+            min-width: 320px;
+        }
+
+        .dropdown-item {
+            padding: 0.75rem 1.25rem;
+            color: #4B5563;
+            font-weight: 500;
+            transition: background 0.2s;
+            text-decoration: none;
+            display: block;
+        }
+        
+        .dropdown-item:hover {
+            background-color: #F3F4F6;
+            color: var(--tc-primary);
+        }
+
+        /* User List Specific Styles */
+        .user-photo-list {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #E5E7EB;
+            aspect-ratio: 1/1;
+        }
+        
+        .user-avatar-initials {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--tc-primary) 0%, var(--tc-header) 100%);
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .status-badge {
+            padding: 0.3rem 0.7rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .status-activo { background-color: #DEF7EC; color: #03543F; border: 1px solid #BCF0DA; }
+        .status-inactivo { background-color: #F3F4F6; color: #4B5563; border: 1px solid #E5E7EB; }
+
+        /* Custom Modal Backdrop & Container */
+        .modal-backdrop-custom {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(17, 24, 39, 0.5);
+            backdrop-filter: blur(3px);
+            z-index: 1050;
+            display: none;
+        }
+
+        .modal-custom {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1060;
+            display: none;
+            width: 92%;
+            max-width: 520px;
+            max-height: 90vh;
+            background-color: #fff;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--tc-border);
+            overflow-y: auto;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar Bootstrap 5 Hybrid -->
+    <nav class="navbar-tc">
+        <div class="container-fluid px-3 px-xl-4 d-flex justify-content-between align-items-center">
+            
+            <a href="dashboard.html" class="navbar-brand d-flex align-items-center gap-2 text-decoration-none">
+                <img src="assets/img/logo_interno.png" alt="Logo SIGMURH" style="height: 35px; object-fit: contain;">
+                <span class="d-none d-sm-inline-block">SIGMURH</span>
+            </a>
+            
+            <!-- Acciones Derecha Header (Notificaciones + Hamburguesa en medio + Perfil a la derecha) -->
+            <div class="navbar-header-actions d-flex align-items-center gap-2 gap-sm-3 ms-auto me-1 me-lg-0">
+                <!-- Notificaciones -->
+                <div class="nav-notifications" id="notificationsDropdown">
+                    <button class="notification-toggle btn btn-link text-white p-0 position-relative d-flex align-items-center justify-content-center" id="notificationsToggle" style="text-decoration: none; width: 35px; height: 35px;">
+                        <i class="bi bi-bell-fill fs-5"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="notificationCount" style="font-size: 0.65rem;">0</span>
+                    </button>
+                    
+                    <div class="notification-dropdown">
+                        <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0 fw-bold">Notificaciones</h6>
+                            <button id="btnMarkAllRead" class="btn btn-link btn-sm text-decoration-none p-0" style="color: var(--tc-primary);">Marcar leídas</button>
+                        </div>
+                        <div class="notification-list p-0" id="notificationList" style="max-height: 300px; overflow-y: auto;"></div>
+                        <div class="p-2 text-center bg-light border-top rounded-bottom">
+                            <a href="notificaciones.html" class="text-decoration-none fw-semibold small" style="color: var(--tc-primary);">Ver todas las notificaciones</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botón Hamburguesa en Medio (Solo Móvil/Tablet < 992px) -->
+                <button class="menu-toggle btn btn-link text-white p-0 border-0 fs-3 d-lg-none" type="button">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <!-- Perfil Dropdown (Extrema Derecha) -->
+                <div class="nav-dropdown" id="profileDropdown">
+                    <button class="dropdown-toggle btn btn-link text-white p-0 text-decoration-none d-flex align-items-center justify-content-center" id="profileToggle" type="button" aria-expanded="false" aria-haspopup="true" style="width: 35px; height: 35px; cursor: pointer;">
+                        <div class="rounded-circle bg-white text-dark d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                    </button>
+                    
+                    <div class="dropdown-menu" role="menu">
+                        <div class="p-3 border-bottom bg-light rounded-top">
+                            <div class="fw-bold text-dark" id="dropdownUserName">Usuario</div>
+                            <div class="small text-muted text-uppercase" id="dropdownUserRole">Administrador</div>
+                            <div class="small text-muted text-truncate mt-1" id="dropdownUserEmail" style="font-size: 0.78rem; max-width: 220px;"></div>
+                        </div>
+                        <div class="py-2">
+                            <a href="perfil.html" class="dropdown-item"><i class="bi bi-person-circle me-2"></i> Mi Perfil</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item text-danger logout" id="btnLogout"><i class="bi bi-box-arrow-right me-2"></i> Cerrar Sesión</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nav Menu controlled by ui.js -->
+            <div class="nav-menu">
+                <a href="dashboard.html" class="nav-link">Inicio</a>
+                <a href="resumen.html" class="nav-link">Reportes</a>
+                <a href="unidades.html" class="nav-link">Unidades</a>
+                <a href="servicios.html" class="nav-link">Mantenimientos</a>
+                <a href="refacciones.html" class="nav-link">Refacciones</a>
+                <a href="herramientas.html" class="nav-link">Herramientas</a>
+                <a href="empleados.html" class="nav-link">Empleados</a>
+                <a href="centros.html" class="nav-link" id="navCentros">Centros Operativos</a>
+                <a href="usuarios.html" class="nav-link active" id="navUsuarios">Mecánicos</a>
+            </div>
+            
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container py-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-center gap-3 mb-4 page-header">
+            <div>
+                <h1 class="h2 fw-bold mb-1" style="color: var(--tc-header);">
+                    <i class="bi bi-tools me-2" style="color: var(--tc-primary);"></i>Gestión de Mecánicos del Centro
+                </h1>
+                <p class="text-muted small mb-0">Administración exclusiva del personal mecánico adscrito a su centro operativo.</p>
+            </div>
+            <button type="button" class="btn btn-primary d-flex align-items-center gap-2 fw-semibold px-3 py-2 rounded-3 shadow-sm" onclick="openCreateModal()">
+                <i class="bi bi-person-plus-fill fs-5"></i> + Nuevo Mecánico
+            </button>
+        </div>
+
+        <!-- Resumen de Mecánicos -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-4">
+                <div class="card border-0 shadow-sm rounded-3">
+                    <div class="card-body p-3 text-center">
+                        <div class="text-muted small text-uppercase fw-bold mb-1">Mecánicos Totales</div>
+                        <div id="countTotal" class="h4 fw-bold mb-0 text-primary">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4">
+                <div class="card border-0 shadow-sm rounded-3">
+                    <div class="card-body p-3 text-center">
+                        <div class="text-muted small text-uppercase fw-bold mb-1">Activos</div>
+                        <div id="countActivos" class="h4 fw-bold mb-0 text-success">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="card border-0 shadow-sm rounded-3">
+                    <div class="card-body p-3 text-center">
+                        <div class="text-muted small text-uppercase fw-bold mb-1">Inactivos</div>
+                        <div id="countInactivos" class="h4 fw-bold mb-0 text-danger">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-tc align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4 py-3">Foto / Nombre</th>
+                                <th class="py-3">Usuario</th>
+                                <th class="py-3">Correo Electrónico</th>
+                                <th class="py-3">Estado</th>
+                                <th class="py-3 pe-4 text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersList">
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted">
+                                    <div class="spinner-border spinner-border-sm text-primary me-2"></div>Cargando mecánicos...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Backdrop -->
+    <div class="modal-backdrop-custom" id="modalBackdrop" onclick="closeModals()"></div>
+
+    <!-- Modal 1: Registrar Mecánico -->
+    <div class="modal-custom" id="createModal">
+        <div class="p-4 border-bottom bg-light rounded-top d-flex justify-content-between align-items-center">
+            <h5 class="modal-title fw-bold mb-0 text-dark"><i class="bi bi-person-plus-fill me-2 text-primary"></i>Registrar Nuevo Mecánico</h5>
+            <button class="btn-close" onclick="closeModals()"></button>
+        </div>
+        <div class="p-4">
+            <form id="createForm" onsubmit="handleCreateMecanico(event)">
+                <!-- Fotografía (Opcional) -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-secondary small text-uppercase">Fotografía de Perfil (Opcional)</label>
+                    <div class="d-flex align-items-center gap-3 p-2.5 bg-light rounded-3 border">
+                        <img id="createPhotoPreview" src="" class="rounded-circle border object-fit-cover d-none" style="width: 50px; height: 50px;">
+                        <div id="createPhotoPlaceholder" class="rounded-circle bg-white border text-primary d-flex align-items-center justify-content-center fw-bold" style="width: 50px; height: 50px;">
+                            <i class="bi bi-person-fill fs-4"></i>
+                        </div>
+                        <div>
+                            <input type="file" id="createPhotoInput" accept="image/png, image/jpeg, image/webp" class="d-none" onchange="handlePhotoPreview(event, 'create')">
+                            <button type="button" class="btn btn-sm btn-outline-primary fw-semibold me-1" onclick="document.getElementById('createPhotoInput').click()">
+                                <i class="bi bi-camera me-1"></i> Seleccionar Foto
+                            </button>
+                            <button type="button" id="btnCreateRemovePhoto" class="btn btn-sm btn-outline-danger d-none" onclick="clearPhotoPreview('create')">
+                                <i class="bi bi-trash me-1"></i> Quitar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-secondary small text-uppercase">Nombre Completo *</label>
+                    <input type="text" id="createNombre" class="form-control" required placeholder="Ej: Roberto Gómez">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-secondary small text-uppercase">Nombre de Usuario *</label>
+                    <input type="text" id="createUsuario" class="form-control" required placeholder="Ej: rgomez" autocomplete="username">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-secondary small text-uppercase">Correo Electrónico *</label>
+                    <input type="email" id="createCorreo" class="form-control" required placeholder="mecanico@ejemplo.com">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-secondary small text-uppercase">Contraseña *</label>
+                    <input type="password" id="createPassword" class="form-control" required minlength="6" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-secondary small text-uppercase">Confirmar Contraseña *</label>
+                    <input type="password" id="createConfirmPassword" class="form-control" required minlength="6" placeholder="Repite la contraseña" autocomplete="new-password">
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold text-secondary small text-uppercase">Estado Inicial</label>
+                    <select id="createEstado" class="form-select">
+                        <option value="activo" selected>Activo</option>
+                        <option value="inactivo">Inactivo</option>
+                    </select>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                    <button type="button" class="btn btn-light px-4" onclick="closeModals()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary px-4 fw-semibold"><i class="bi bi-save me-2"></i>Guardar Mecánico</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Editar Mecánico -->
+    <div class="modal-custom" id="editModal">
+        <div class="p-4 border-bottom bg-light rounded-top d-flex justify-content-between align-items-center">
+            <h5 class="modal-title fw-bold mb-0 text-dark"><i class="bi bi-pencil me-2 text-primary"></i>Editar Información del Mecánico</h5>
+            <button class="btn-close" onclick="closeModals()"></button>
+        </div>
+        <div class="p-4">
+            <form id="editForm" onsubmit="handleEditMecanico(event)">
+                <input type="hidden" id="editIdUsuario">
+                <input type="hidden" id="editEliminarFoto" value="false">
+
+                <!-- Fotografía -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-secondary small text-uppercase">Fotografía de Perfil</label>
+                    <div class="d-flex align-items-center gap-3 p-2.5 bg-light rounded-3 border">
+                        <img id="editPhotoPreview" src="" class="rounded-circle border object-fit-cover d-none" style="width: 50px; height: 50px;">
+                        <div id="editPhotoPlaceholder" class="rounded-circle bg-white border text-primary d-flex align-items-center justify-content-center fw-bold" style="width: 50px; height: 50px;">
+                            <i class="bi bi-person-fill fs-4"></i>
+                        </div>
+                        <div>
+                            <input type="file" id="editPhotoInput" accept="image/png, image/jpeg, image/webp" class="d-none" onchange="handlePhotoPreview(event, 'edit')">
+                            <button type="button" class="btn btn-sm btn-outline-primary fw-semibold me-1" onclick="document.getElementById('editPhotoInput').click()">
+                                <i class="bi bi-camera me-1"></i> Cambiar Foto
+                            </button>
+                            <button type="button" id="btnEditRemovePhoto" class="btn btn-sm btn-outline-danger d-none" onclick="clearPhotoPreview('edit')">
+                                <i class="bi bi-trash me-1"></i> Eliminar Foto
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-secondary small text-uppercase">Nombre Completo *</label>
+                    <input type="text" id="editNombre" class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-secondary small text-uppercase">Nombre de Usuario *</label>
+                    <input type="text" id="editUsuario" class="form-control" required autocomplete="username">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-secondary small text-uppercase">Correo Electrónico *</label>
+                    <input type="email" id="editCorreo" class="form-control" required>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold text-secondary small text-uppercase">Estado de la Cuenta</label>
+                    <select id="editEstado" class="form-select">
+                        <option value="activo">Activo</option>
+                        <option value="inactivo">Inactivo</option>
+                    </select>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                    <button type="button" class="btn btn-light px-4" onclick="closeModals()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary px-4 fw-semibold"><i class="bi bi-save me-2"></i>Actualizar Mecánico</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 3: Restablecer Contraseña -->
+    <div class="modal-custom" id="resetPasswordModal">
+        <div class="p-4 border-bottom bg-light rounded-top d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-key-fill me-2 text-primary"></i>Restablecer Contraseña</h5>
+            <button type="button" class="btn-close" onclick="closeModals()"></button>
+        </div>
+        <form id="resetPasswordForm" onsubmit="handleResetPassword(event)" class="p-4">
+            <input type="hidden" id="resetIdUsuario">
+            <p class="text-secondary small mb-3">Restablecer contraseña para el mecánico <strong id="resetTargetName" class="text-dark"></strong>:</p>
+            <div class="mb-3">
+                <label for="resetPasswordInput" class="form-label fw-semibold text-secondary small text-uppercase">Nueva Contraseña *</label>
+                <input type="password" id="resetPasswordInput" class="form-control" placeholder="Mínimo 6 caracteres" required minlength="6" autocomplete="new-password">
+            </div>
+            <div class="mb-4">
+                <label for="resetPasswordConfirmInput" class="form-label fw-semibold text-secondary small text-uppercase">Confirmar Nueva Contraseña *</label>
+                <input type="password" id="resetPasswordConfirmInput" class="form-control" placeholder="Repite la contraseña" required minlength="6" autocomplete="new-password">
+            </div>
+            <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                <button type="button" class="btn btn-light px-4" onclick="closeModals()">Cancelar</button>
+                <button type="submit" class="btn btn-primary px-4 fw-semibold">Restablecer Contraseña</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/ui.js?v=9"></script>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js?v=3"></script>
+    <script src="assets/js/auth.js?v=3"></script>
+    <script src="assets/js/center-switcher.js?v=1"></script>
+    <script src="assets/js/notifications.js?v=10"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = Auth.getUser();
+
+            // Redirigir a administrador_sistema a centros.html (A partir del Sprint 16.9)
+            if (user && user.rol === 'administrador_sistema') {
+                window.location.href = 'centros.html';
+                return;
+            }
+
+            // Protect route: ONLY administrador (Admin de Centro)
+            Auth.checkRoleAccess(['administrador']);
+
+            loadMecanicos();
+
+            window.mecanicosListRaw = [];
+
+            // Logout binding
+            const btnLogout = document.getElementById('btnLogout');
+            if (btnLogout) {
+                btnLogout.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    Auth.logout();
+                });
+            }
+        });
+
+        function escapeHtml(str) {
+            if (window.UI && typeof UI.escapeHtml === 'function') {
+                return UI.escapeHtml(str);
+            }
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function getInitials(nombre) {
+            if (!nombre) return 'M';
+            const parts = nombre.trim().split(' ');
+            if (parts.length >= 2) {
+                return (parts[0][0] + parts[1][0]).toUpperCase();
+            }
+            return nombre.substring(0, 2).toUpperCase();
+        }
+
+        function handlePhotoPreview(event, mode) {
+            const file = event.target.files[0];
+            const preview = document.getElementById(`${mode}PhotoPreview`);
+            const placeholder = document.getElementById(`${mode}PhotoPlaceholder`);
+            const removeBtn = document.getElementById(mode === 'create' ? 'btnCreateRemovePhoto' : 'btnEditRemovePhoto');
+
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    UI.showToast('La fotografía excede el tamaño máximo permitido de 5MB.', 'error');
+                    event.target.value = '';
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    preview.src = e.target.result;
+                    preview.classList.remove('d-none');
+                    placeholder.classList.add('d-none');
+                    removeBtn.classList.remove('d-none');
+                };
+                reader.readAsDataURL(file);
+
+                if (mode === 'edit') {
+                    document.getElementById('editEliminarFoto').value = 'false';
+                }
+            }
+        }
+
+        function clearPhotoPreview(mode) {
+            const input = document.getElementById(`${mode}PhotoInput`);
+            const preview = document.getElementById(`${mode}PhotoPreview`);
+            const placeholder = document.getElementById(`${mode}PhotoPlaceholder`);
+            const removeBtn = document.getElementById(mode === 'create' ? 'btnCreateRemovePhoto' : 'btnEditRemovePhoto');
+
+            if (input) input.value = '';
+            preview.src = '';
+            preview.classList.add('d-none');
+            placeholder.classList.remove('d-none');
+            removeBtn.classList.add('d-none');
+
+            if (mode === 'edit') {
+                document.getElementById('editEliminarFoto').value = 'true';
+            }
+        }
+
+        async function loadMecanicos() {
+            try {
+                UI.showLoading();
+                const response = await API.get('/usuarios/listar.php');
+                if (response && response.success) {
+                    window.mecanicosListRaw = response.data;
+                    renderMecanicos(response.data);
+                    updateStats(response.data);
+                }
+            } catch (error) {
+                console.error(error);
+            } finally {
+                UI.hideLoading();
+            }
+        }
+
+        function renderMecanicos(list) {
+            const tbody = document.getElementById('usersList');
+            tbody.innerHTML = '';
+
+            if (!list || list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-5 text-muted"><i class="bi bi-tools display-6 d-block mb-2"></i>No se encontraron mecánicos registrados en su centro operativo.</td></tr>`;
+                return;
+            }
+            
+            tbody.innerHTML = list.map(u => {
+                const avatarHtml = u.foto_perfil 
+                    ? `<img src="${escapeHtml(typeof getImageUrl === 'function' ? getImageUrl(u.foto_perfil) : (u.foto_perfil.startsWith('http') ? u.foto_perfil : '../' + u.foto_perfil))}" class="user-photo-list" alt="Foto">`
+                    : `<div class="user-avatar-initials">${escapeHtml(getInitials(u.nombre))}</div>`;
+
+                const statusBtnText = u.estado === 'activo' ? 'Desactivar' : 'Activar';
+                const statusBtnClass = u.estado === 'activo' ? 'btn-outline-warning text-dark' : 'btn-outline-success';
+                const nextStatus = u.estado === 'activo' ? 'inactivo' : 'activo';
+
+                return `
+                <tr>
+                    <td class="ps-4">
+                        <div class="d-flex align-items-center gap-3">
+                            ${avatarHtml}
+                            <div>
+                                <div class="fw-bold text-dark mb-0">${escapeHtml(u.nombre)}</div>
+                                <div class="small text-muted">ID: ${escapeHtml(u.id_usuario)}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="fw-semibold text-secondary small">${escapeHtml(u.usuario || '-')}</span></td>
+                    <td><span class="text-secondary small">${escapeHtml(u.correo)}</span></td>
+                    <td>
+                        <span class="status-badge status-${escapeHtml(u.estado)} text-capitalize">
+                            <i class="bi ${u.estado === 'activo' ? 'bi-check-circle-fill me-1' : 'bi-pause-circle-fill me-1'}"></i>${escapeHtml(u.estado)}
+                        </span>
+                    </td>
+                    <td class="pe-4 text-end">
+                        <div class="btn-group">
+                            <button class="btn btn-sm btn-outline-secondary px-2" title="Editar mecánico" onclick="openEditModal(${JSON.stringify(u).replace(/"/g, '&quot;')})">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-primary px-2 ms-1" title="Restablecer contraseña" onclick="openResetPasswordModal(${Number(u.id_usuario)}, ${JSON.stringify(String(u.nombre || '')).replace(/"/g, '&quot;')})">
+                                <i class="bi bi-key-fill"></i>
+                            </button>
+                            <button class="btn btn-sm ${statusBtnClass} px-2 ms-1" title="${escapeHtml(statusBtnText)}" onclick="toggleMecanicoState(${Number(u.id_usuario)}, ${JSON.stringify(String(u.estado || '')).replace(/"/g, '&quot;')}, ${JSON.stringify(String(u.nombre || '')).replace(/"/g, '&quot;')})">
+                                <i class="bi ${u.estado === 'activo' ? 'bi-slash-circle' : 'bi-check-circle'}"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger px-2 ms-1" title="Eliminar mecánico" onclick="deleteMecanico(${Number(u.id_usuario)}, ${JSON.stringify(String(u.nombre || '')).replace(/"/g, '&quot;')})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function updateStats(list) {
+            const total = list.length;
+            const activos = list.filter(u => u.estado === 'activo').length;
+            const inactivos = total - activos;
+
+            document.getElementById('countTotal').textContent = total;
+            document.getElementById('countActivos').textContent = activos;
+            document.getElementById('countInactivos').textContent = inactivos;
+        }
+
+        // Modals Management
+        function openCreateModal() {
+            document.getElementById('createForm').reset();
+            clearPhotoPreview('create');
+            document.getElementById('modalBackdrop').style.display = 'block';
+            document.getElementById('createModal').style.display = 'block';
+        }
+
+        function openEditModal(u) {
+            document.getElementById('editIdUsuario').value = u.id_usuario;
+            document.getElementById('editNombre').value = u.nombre;
+            document.getElementById('editUsuario').value = u.usuario || '';
+            document.getElementById('editCorreo').value = u.correo;
+            document.getElementById('editEstado').value = u.estado || 'activo';
+            document.getElementById('editPhotoInput').value = '';
+            document.getElementById('editEliminarFoto').value = 'false';
+
+            const preview = document.getElementById('editPhotoPreview');
+            const placeholder = document.getElementById('editPhotoPlaceholder');
+            const removeBtn = document.getElementById('btnEditRemovePhoto');
+
+            if (u.foto_perfil) {
+                preview.src = typeof getImageUrl === 'function' ? getImageUrl(u.foto_perfil) : (u.foto_perfil.startsWith('http') ? u.foto_perfil : '../' + u.foto_perfil);
+                preview.classList.remove('d-none');
+                placeholder.classList.add('d-none');
+                removeBtn.classList.remove('d-none');
+            } else {
+                preview.src = '';
+                preview.classList.add('d-none');
+                placeholder.classList.remove('d-none');
+                removeBtn.classList.add('d-none');
+            }
+
+            document.getElementById('modalBackdrop').style.display = 'block';
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        function openResetPasswordModal(id_usuario, nombre) {
+            document.getElementById('resetPasswordForm').reset();
+            document.getElementById('resetIdUsuario').value = id_usuario;
+            document.getElementById('resetTargetName').textContent = nombre;
+
+            document.getElementById('modalBackdrop').style.display = 'block';
+            document.getElementById('resetPasswordModal').style.display = 'block';
+        }
+
+        function closeModals() {
+            document.getElementById('modalBackdrop').style.display = 'none';
+            document.getElementById('createModal').style.display = 'none';
+            document.getElementById('editModal').style.display = 'none';
+            document.getElementById('resetPasswordModal').style.display = 'none';
+        }
+
+        // Actions
+        async function handleCreateMecanico(e) {
+            e.preventDefault();
+
+            const nombre = document.getElementById('createNombre').value.trim();
+            const usuario = document.getElementById('createUsuario').value.trim();
+            const correo = document.getElementById('createCorreo').value.trim();
+            const password = document.getElementById('createPassword').value;
+            const confirmPassword = document.getElementById('createConfirmPassword').value;
+            const estado = document.getElementById('createEstado').value;
+
+            if (password !== confirmPassword) {
+                UI.showToast('La contraseña y su confirmación no coinciden.', 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('nombre', nombre);
+            formData.append('usuario', usuario);
+            formData.append('correo', correo);
+            formData.append('password', password);
+            formData.append('estado', estado);
+            formData.append('rol', 'mecanico');
+
+            const photoInput = document.getElementById('createPhotoInput');
+            if (photoInput.files.length > 0) {
+                formData.append('foto_perfil', photoInput.files[0]);
+            }
+
+            try {
+                const postFn = (API.postForm || API.post);
+                const response = await postFn.call(API, '/usuarios/crear.php', formData);
+
+                if (response && response.success) {
+                    UI.showToast(response.message || 'Mecánico registrado correctamente.', 'success');
+                    closeModals();
+                    loadMecanicos();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function handleEditMecanico(e) {
+            e.preventDefault();
+
+            const id_usuario = document.getElementById('editIdUsuario').value;
+            const nombre = document.getElementById('editNombre').value.trim();
+            const usuario = document.getElementById('editUsuario').value.trim();
+            const correo = document.getElementById('editCorreo').value.trim();
+            const estado = document.getElementById('editEstado').value;
+            const eliminar_foto = document.getElementById('editEliminarFoto').value;
+
+            const formData = new FormData();
+            formData.append('id_usuario', id_usuario);
+            formData.append('nombre', nombre);
+            formData.append('usuario', usuario);
+            formData.append('correo', correo);
+            formData.append('estado', estado);
+            formData.append('rol', 'mecanico');
+            formData.append('eliminar_foto', eliminar_foto);
+
+            const photoInput = document.getElementById('editPhotoInput');
+            if (photoInput.files.length > 0) {
+                formData.append('foto_perfil', photoInput.files[0]);
+            }
+
+            try {
+                const postFn = (API.postForm || API.post);
+                const response = await postFn.call(API, '/usuarios/actualizar.php', formData);
+
+                if (response && response.success) {
+                    UI.showToast('Mecánico actualizado correctamente.', 'success');
+                    closeModals();
+                    loadMecanicos();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function handleResetPassword(e) {
+            e.preventDefault();
+
+            const id_usuario = document.getElementById('resetIdUsuario').value;
+            const password_nueva = document.getElementById('resetPasswordInput').value;
+            const confirmar_password = document.getElementById('resetPasswordConfirmInput').value;
+
+            if (password_nueva !== confirmar_password) {
+                UI.showToast('La contraseña y su confirmación no coinciden.', 'error');
+                return;
+            }
+
+            try {
+                const response = await API.post('/usuarios/restablecer_password.php', {
+                    id_usuario,
+                    password_nueva,
+                    confirmar_password
+                });
+
+                if (response && response.success) {
+                    UI.showToast(response.message || 'Contraseña restablecida correctamente.', 'success');
+                    closeModals();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function toggleMecanicoState(id_usuario, currentStatus, nombre) {
+            const targetStatus = currentStatus === 'activo' ? 'inactivo' : 'activo';
+            const actionText = currentStatus === 'activo' ? 'desactivar' : 'activar';
+
+            if (!confirm(`¿Está seguro de que desea ${actionText} al mecánico '${nombre}'?`)) return;
+
+            try {
+                const response = await API.post('/usuarios/cambiar_estado.php', {
+                    id_usuario, estado: targetStatus
+                });
+
+                if (response && response.success) {
+                    UI.showToast(response.message || 'Estado actualizado correctamente.', 'success');
+                    loadMecanicos();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function deleteMecanico(id_usuario, nombre) {
+            if (!confirm(`¿Está seguro de que desea eliminar permanentemente al mecánico '${nombre}'?`)) return;
+
+            try {
+                const response = await API.post('/usuarios/eliminar.php', { id_usuario });
+
+                if (response && response.success) {
+                    UI.showToast(response.message || 'Mecánico eliminado correctamente.', 'success');
+                    loadMecanicos();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+    </script>
+</body>
+</html>

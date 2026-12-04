@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Centros Operativos - SIGMURH</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="assets/bootstrap-icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="assets/css/style.css?v=10">
+    <link rel="stylesheet" href="assets/css/responsive.css?v=9">
+
+    <!-- Custom Theme (Estilo refacciones.html) -->
+    <style>
+        :root {
+            --tc-primary: #A93720;
+            --tc-primary-hover: #832A1B;
+            --tc-accent: #009D85;
+            --tc-header: #7E2819;
+            --tc-bg-light: #F8F9FA;
+            --tc-border: #E5E7EB;
+            
+            --bs-body-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --bs-body-bg: var(--tc-bg-light);
+            --bs-primary: var(--tc-primary);
+        }
+
+        body {
+            font-family: var(--bs-body-font-family);
+            background-color: var(--bs-body-bg);
+            color: #333;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Navbar Customizations */
+        .navbar-tc {
+            background-color: var(--tc-header);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 0.75rem 0;
+            position: relative;
+            z-index: 1040;
+        }
+        
+        .navbar-tc .navbar-brand {
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #fff !important;
+        }
+
+        .navbar-tc .nav-link {
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .navbar-tc .nav-link:hover, .navbar-tc .nav-link.active {
+            background-color: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        /* Dropdowns */
+        .nav-dropdown, .nav-notifications {
+            position: relative;
+        }
+        
+        .dropdown-menu, .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border: 1px solid var(--tc-border);
+            min-width: 240px;
+            z-index: 1000;
+            margin-top: 0.5rem;
+        }
+        
+        .nav-dropdown.active .dropdown-menu,
+        .nav-notifications.active .notification-dropdown {
+            display: block;
+        }
+
+        .notification-dropdown {
+            min-width: 320px;
+        }
+
+        .dropdown-item {
+            padding: 0.75rem 1.25rem;
+            color: #4B5563;
+            font-weight: 500;
+            transition: background 0.2s;
+            text-decoration: none;
+            display: block;
+        }
+        
+        .dropdown-item:hover {
+            background-color: #F3F4F6;
+            color: var(--tc-primary);
+        }
+
+        /* Nav Pills (Pestañas estilo refacciones.html) */
+        .nav-pills .nav-link {
+            color: #4B5563;
+            font-weight: 600;
+            border-radius: 50rem;
+            padding: 0.65rem 1.5rem;
+            transition: all 0.2s;
+            background: #fff;
+            border: 1px solid var(--tc-border);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+            cursor: pointer;
+        }
+        .nav-pills .nav-link:hover {
+            background-color: #F3F4F6;
+            color: var(--tc-primary);
+        }
+        .nav-pills .nav-link.active {
+            background-color: var(--tc-primary) !important;
+            color: #fff !important;
+            border-color: var(--tc-primary) !important;
+            box-shadow: 0 4px 12px rgba(169, 55, 32, 0.3) !important;
+        }
+
+        /* Table Styling */
+        .table-tc {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        .table-tc thead th {
+            background-color: #F9FAFB;
+            color: #4B5563;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--tc-border);
+            padding: 1rem 1.25rem;
+        }
+        .table-tc tbody td {
+            padding: 1rem 1.25rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #F3F4F6;
+        }
+        .table-tc tbody tr:hover {
+            background-color: rgba(169, 55, 32, 0.02);
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 0.3rem 0.7rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .status-activo { background-color: #DEF7EC; color: #03543F; border: 1px solid #BCF0DA; }
+        .status-inactivo { background-color: #F3F4F6; color: #4B5563; border: 1px solid #E5E7EB; }
+
+        /* Thumbnails for Centros */
+        .centro-thumb-img {
+            width: 46px;
+            height: 46px;
+            border-radius: 8px;
+            object-fit: cover;
+            aspect-ratio: 1/1;
+            border: 1px solid #E5E7EB;
+        }
+        .centro-thumb-placeholder {
+            width: 46px;
+            height: 46px;
+            border-radius: 8px;
+            background-color: #F3F4F6;
+            color: var(--tc-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #E5E7EB;
+        }
+
+        /* Custom Modal Backdrop & Container */
+        .modal-backdrop-custom {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(17, 24, 39, 0.5);
+            backdrop-filter: blur(3px);
+            z-index: 1050;
+            display: none;
+        }
+
+        .modal-custom {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1060;
+            display: none;
+            width: 92%;
+            max-width: 540px;
+            max-height: 90vh;
+            background-color: #fff;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--tc-border);
+            overflow-y: auto;
+        }
+
+        /* Mobile Menu & Touch Optimizations */
+        @media (max-width: 991.98px) {
+            .nav-menu {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background-color: var(--tc-header);
+                padding: 1rem;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            }
+            .nav-menu.show {
+                display: flex;
+            }
+            .nav-menu .nav-link {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .table-tc thead th {
+                padding: 0.75rem 0.75rem;
+                font-size: 0.75rem;
+            }
+            .table-tc tbody td {
+                padding: 0.75rem 0.75rem;
+            }
+        }
+
+        @media (min-width: 992px) {
+            .nav-menu {
+                display: flex !important;
+                flex-direction: row;
+                align-items: center;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar Bootstrap 5 Hybrid -->
+    <nav class="navbar-tc">
+        <div class="container-fluid px-3 px-xl-4 d-flex justify-content-between align-items-center">
+            
+            <a href="dashboard.html" class="navbar-brand d-flex align-items-center gap-2 text-decoration-none">
+                <img src="assets/img/logo_interno.png" alt="Logo SIGMURH" style="height: 35px; object-fit: contain;">
+                <span class="d-none d-sm-inline-block">SIGMURH</span>
+            </a>
+            
+            <!-- Acciones Derecha Header (Notificaciones + Hamburguesa en medio + Perfil a la derecha) -->
+            <div class="navbar-header-actions d-flex align-items-center gap-2 gap-sm-3 ms-auto me-1 me-lg-0">
+                <!-- Notificaciones -->
+                <div class="nav-notifications" id="notificationsDropdown">
+                    <button class="notification-toggle btn btn-link text-white p-0 position-relative d-flex align-items-center justify-content-center" id="notificationsToggle" style="text-decoration: none; width: 35px; height: 35px;">
+                        <i class="bi bi-bell-fill fs-5"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="notificationCount" style="font-size: 0.65rem;">0</span>
+                    </button>
+                    
+                    <div class="notification-dropdown">
+                        <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0 fw-bold">Notificaciones</h6>
+                            <button id="btnMarkAllRead" class="btn btn-link btn-sm text-decoration-none p-0" style="color: var(--tc-primary);">Marcar leídas</button>
+                        </div>
+                        <div class="notification-list p-0" id="notificationList" style="max-height: 300px; overflow-y: auto;"></div>
+                        <div class="p-2 text-center bg-light border-top rounded-bottom">
+                            <a href="notificaciones.html" class="text-decoration-none fw-semibold small" style="color: var(--tc-primary);">Ver todas las notificaciones</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botón Hamburguesa en Medio (Solo Móvil/Tablet < 992px) -->
+                <button class="menu-toggle btn btn-link text-white p-0 border-0 fs-3 d-lg-none" type="button">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <!-- Perfil Dropdown -->
+                <div class="nav-dropdown" id="profileDropdown">
+                    <button class="dropdown-toggle btn btn-link text-white p-0 text-decoration-none d-flex align-items-center justify-content-center" id="profileToggle" type="button" aria-expanded="false" aria-haspopup="true" style="width: 35px; height: 35px; cursor: pointer;">
+                        <div class="rounded-circle bg-white text-dark d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                    </button>
+                    
+                    <div class="dropdown-menu" role="menu">
+                        <div class="p-3 border-bottom bg-light rounded-top">
+                            <div class="fw-bold text-dark" id="dropdownUserName">Usuario</div>
+                            <div class="small text-muted text-uppercase" id="dropdownUserRole">Administrador</div>
+                            <div class="small text-muted text-truncate mt-1" id="dropdownUserEmail" style="font-size: 0.78rem; max-width: 220px;"></div>
+                        </div>
+                        <div class="py-2">
+                            <a href="perfil.html" class="dropdown-item"><i class="bi bi-person-circle me-2"></i> Mi Perfil</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item text-danger logout" id="btnLogout"><i class="bi bi-box-arrow-right me-2"></i> Cerrar Sesión</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nav Menu controlled by ui.js -->
+            <div class="nav-menu">
+                <a href="dashboard.html" class="nav-link">Inicio</a>
+                <a href="resumen.html" class="nav-link">Reportes</a>
+                <a href="unidades.html" class="nav-link">Unidades</a>
+                <a href="servicios.html" class="nav-link">Mantenimientos</a>
+                <a href="refacciones.html" class="nav-link">Refacciones</a>
+                <a href="herramientas.html" class="nav-link">Herramientas</a>
+                <a href="empleados.html" class="nav-link">Empleados</a>
+                <a href="centros.html" class="nav-link active" id="navCentros">Centros Operativos</a>
+                <a href="usuarios.html" class="nav-link" id="navUsuarios" style="display: none;">Usuarios</a>
+            </div>
+            
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container py-4">
+        <!-- Header Principal (Subtítulos Institucionales SIGMURH + Botón Redondeado) -->
+        <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm mb-4 border-start border-4 border-primary d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h1 class="display-6 fw-bold mb-1" style="color: var(--tc-header);">Gestión de Centros Operativos</h1>
+                <p class="text-secondary fs-6 mb-2">Administración general, altas y detalle operativo de las plantas y sedes de la empresa.</p>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="badge bg-primary text-uppercase fw-semibold px-3 py-1.5 rounded-pill" style="font-size: 0.725rem; letter-spacing: 0.5px;">Módulo de Administración</span>
+                    <span class="badge bg-secondary text-uppercase fw-semibold px-3 py-1.5 rounded-pill" style="font-size: 0.725rem; letter-spacing: 0.5px;">Catálogo General</span>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-primary fw-bold px-4 py-2.5 rounded-pill shadow-sm d-inline-flex align-items-center gap-2 d-none d-lg-inline-flex" onclick="openCreateModal()">
+                    <i class="bi bi-plus-circle-fill fs-5"></i> + Nuevo Centro Operativo
+                </button>
+            </div>
+        </div>
+
+        <!-- Pestañas de Filtro de Estado (Sin contadores) -->
+        <ul class="nav nav-pills justify-content-center mb-4 gap-2" id="estadoTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active tab-btn rounded-pill" id="tabActivosBtn" onclick="switchTab('activo')" type="button" role="tab">
+                    <i class="bi bi-check-circle me-2"></i>Centros Activos
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link tab-btn rounded-pill" id="tabInactivosBtn" onclick="switchTab('inactivo')" type="button" role="tab">
+                    <i class="bi bi-pause-circle me-2"></i>Centros Inactivos
+                </button>
+            </li>
+        </ul>
+
+        <!-- Buscador con Icono de Filtros Desplegable (bi-sliders estilo refacciones.html) -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-8">
+                <form id="searchForm" onsubmit="event.preventDefault();" class="mb-3">
+                    <div class="input-group input-group-lg shadow-sm"
+                        style="border-radius: 50px; overflow: hidden; border: 1px solid var(--tc-border); background-color: #fff; display: flex; align-items: center;">
+                        <button type="button" class="btn btn-link text-muted border-0 ps-4 pe-2" id="toggleFiltersBtn" title="Filtros avanzados" onclick="toggleAdvancedFiltersPanel()" style="box-shadow: none; padding: 0; display: flex; align-items: center; justify-content: center; text-decoration: none;">
+                            <i class="bi bi-sliders fs-5 text-primary"></i>
+                        </button>
+                        <input type="text" id="searchInput" class="form-control border-0 ps-2" 
+                            style="box-shadow: none; background-color: transparent;"
+                            placeholder="Buscar centro por nombre, dirección o teléfono..." oninput="filterCentros()">
+                        <span class="input-group-text bg-transparent border-0 text-muted pe-4">
+                            <i class="bi bi-search"></i>
+                        </span>
+                    </div>
+                </form>
+
+                <!-- Advanced Filters Panel Desplegable (Estilo refacciones.html) -->
+                <div id="advancedFiltersPanel" class="card shadow-sm border border-light p-3 mb-4 d-none" style="border-radius: 12px; transition: all 0.3s ease;">
+                    <h6 class="fw-bold mb-3 text-dark d-flex align-items-center">
+                        <i class="bi bi-filter-left me-2 text-primary"></i> Filtros de búsqueda
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="filterEstadoSelect" class="form-label small fw-semibold text-muted">Estado del Centro</label>
+                            <select id="filterEstadoSelect" class="form-select form-select-sm" onchange="applyFiltersFromPanel()">
+                                <option value="activo" selected>Activo</option>
+                                <option value="inactivo">Inactivo</option>
+                                <option value="todos">Todos los estados</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla de Centros Operativos -->
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+            <div class="table-responsive">
+                <table class="table table-tc align-middle mb-0" id="centrosTable">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Imagen / Nombre del Centro</th>
+                            <th>Dirección</th>
+                            <th>Teléfono</th>
+                            <th>Fecha Creación</th>
+                            <th>Estado</th>
+                            <th class="pe-4 text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="centrosTbody">
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                                Cargando catálogo de centros operativos...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Botón Flotante Móvil: Nuevo Centro Operativo -->
+    <button class="fab d-lg-none" id="fabNewCentro" onclick="openCreateModal()" aria-label="Nuevo Centro Operativo" style="z-index: 1045;">
+        <i class="bi bi-plus-lg"></i>
+    </button>
+
+    <!-- Modal Backdrop Global -->
+    <div class="modal-backdrop-custom" id="modalBackdrop" onclick="closeModals()"></div>
+
+    <!-- Modal Formulario (Crear / Editar Centro) -->
+    <div class="modal-custom" id="createModal">
+        <div class="p-4 border-bottom bg-light rounded-top d-flex justify-content-between align-items-center">
+            <h5 class="modal-title fw-bold mb-0 text-dark" id="modalTitle">Nuevo Centro Operativo</h5>
+            <button class="btn-close" onclick="closeModals()"></button>
+        </div>
+        <div class="p-4">
+            <form id="createForm">
+                <input type="hidden" id="formIdCentro" name="id_centro">
+                <input type="hidden" id="formEliminarImagen" name="eliminar_imagen" value="false">
+
+                <!-- Imagen Representativa del Centro -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-secondary small text-uppercase">Imagen Representativa del Centro</label>
+                    <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-3 border flex-wrap">
+                        <img id="formImgPreview" src="" class="rounded-3 border object-fit-cover d-none" style="width: 55px; height: 55px;">
+                        <div id="formImgPlaceholder" class="rounded-3 bg-white border text-primary d-flex align-items-center justify-content-center fw-bold" style="width: 55px; height: 55px;">
+                            <i class="bi bi-building fs-4"></i>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <input type="file" id="formImgInput" accept="image/*" class="d-none" onchange="handleCenterImgPreview(event)">
+                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1.5 fw-semibold" onclick="document.getElementById('formImgInput').click()">
+                                <i class="bi bi-images me-1"></i> Galería
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1.5 fw-semibold" onclick="openCamera(event, 'formImgInput')">
+                                <i class="bi bi-camera-fill me-1"></i> Usar Cámara
+                            </button>
+                            <button type="button" id="btnFormRemoveImg" class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1.5 d-none" onclick="clearCenterImgPreview()">
+                                <i class="bi bi-trash me-1"></i> Eliminar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-secondary small text-uppercase">Nombre del Centro *</label>
+                    <input type="text" name="nombre" id="formNombre" class="form-control" required placeholder="Ej: Planta Zacatlán">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-secondary small text-uppercase">Dirección (Opcional)</label>
+                    <input type="text" name="direccion" id="formDireccion" class="form-control" placeholder="Ej: Av. Principal #123">
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold text-secondary small text-uppercase">Teléfono de Contacto (Opcional)</label>
+                    <input type="text" name="telefono" id="formTelefono" class="form-control" placeholder="Ej: 555-1234">
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                    <button type="button" class="btn btn-light rounded-pill px-4 py-2" onclick="closeModals()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold"><i class="bi bi-save me-2"></i>Guardar Centro</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Confirmar Eliminación de Centro -->
+    <div class="modal-custom" id="deleteConfirmModal" style="display: none;">
+        <div class="p-4 border-bottom bg-danger-subtle text-danger rounded-top d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold d-flex align-items-center gap-2">
+                <i class="bi bi-exclamation-triangle-fill fs-4"></i> Eliminar Centro Operativo
+            </h5>
+            <button type="button" class="btn-close" onclick="closeModals()"></button>
+        </div>
+        <div class="p-4">
+            <input type="hidden" id="deleteTargetId">
+            <p class="text-dark mb-2">¿Deseas eliminar este centro?</p>
+            <p class="mb-3 text-secondary">Centro: <strong id="deleteTargetName" class="text-dark"></strong></p>
+            <div class="alert alert-danger py-2 px-3 small border-0 rounded-3 mb-4">
+                <i class="bi bi-shield-slash me-1"></i> ⚠ ESTA ACCIÓN ES IRREVERSIBLE.<br>
+                Se eliminarán permanentemente todos los registros y usuarios pertenecientes a este centro.
+            </div>
+            <div class="mb-4">
+                <label for="deleteConfirmationInput" class="form-label fw-semibold text-secondary small">Escribe ELIMINAR para continuar:</label>
+                <input type="text" id="deleteConfirmationInput" class="form-control" autocomplete="off" oninput="checkDeleteConfirmation()">
+            </div>
+            <div class="d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-light px-4" onclick="closeModals()">Cancelar</button>
+                <button type="button" class="btn btn-danger px-4 fw-semibold" id="btnConfirmDeleteCentro" onclick="executeDeleteCentro()" disabled>Eliminar permanentemente</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Global de Captura con Cámara (Oculto por defecto con display: none !important) -->
+    <div class="modal-custom" id="cameraModal" style="display: none !important; z-index: 1080;">
+        <div class="p-3 border-bottom bg-light rounded-top d-flex justify-content-between align-items-center">
+            <h5 class="modal-title fw-bold mb-0 text-dark"><i class="bi bi-camera-video me-2 text-primary"></i>Tomar Fotografía con Cámara</h5>
+            <button class="btn-close" onclick="closeCameraModal()"></button>
+        </div>
+        <div class="p-3 text-center">
+            <div class="position-relative bg-dark rounded-3 overflow-hidden mb-3 d-flex align-items-center justify-content-center" style="min-height: 280px; max-height: 380px;">
+                <video id="cameraVideo" autoplay playsinline style="width: 100%; max-height: 360px; object-fit: contain;"></video>
+                <canvas id="cameraCanvas" class="d-none"></canvas>
+                <div id="cameraLoading" class="position-absolute text-white">
+                    <div class="spinner-border spinner-border-sm me-2"></div> Iniciando cámara del dispositivo...
+                </div>
+            </div>
+            <div class="d-flex justify-content-center gap-2">
+                <button type="button" class="btn btn-light rounded-pill border px-4 py-2" onclick="closeCameraModal()">Cancelar</button>
+                <button type="button" class="btn btn-primary rounded-pill fw-semibold px-4 py-2" onclick="captureCameraPhoto()"><i class="bi bi-camera-fill me-1"></i> Capturar Foto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/ui.js?v=9"></script>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js?v=3"></script>
+    <script src="assets/js/auth.js?v=3"></script>
+    <script src="assets/js/center-switcher.js?v=1"></script>
+    <script src="assets/js/notifications.js?v=10"></script>
+    <script>
+        let currentCameraStream = null;
+        let currentTargetFileInputId = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Protect route: system admins, nube, and center admins
+            Auth.checkRoleAccess(['administrador_sistema', 'nube', 'administrador']);
+
+            loadCentros();
+
+            window.centroListRaw = [];
+
+            // Handle create/edit center form
+            document.getElementById('createForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const id_centro = document.getElementById('formIdCentro').value;
+                const isEdit = id_centro !== '';
+                const endpoint = isEdit ? '/centros/editar.php' : '/centros/crear.php';
+                
+                try {
+                    UI.showLoading();
+                    const formData = new FormData();
+                    if (isEdit) formData.append('id_centro', id_centro);
+                    formData.append('nombre', document.getElementById('formNombre').value.trim());
+                    formData.append('direccion', document.getElementById('formDireccion').value.trim());
+                    formData.append('telefono', document.getElementById('formTelefono').value.trim());
+                    formData.append('eliminar_imagen', document.getElementById('formEliminarImagen').value);
+
+                    const imgInput = document.getElementById('formImgInput');
+                    if (imgInput.files.length > 0) {
+                        formData.append('imagen', imgInput.files[0]);
+                    }
+                    
+                    const postFn = (API.postForm || API.post);
+                    const response = await postFn.call(API, endpoint, formData);
+                    
+                    if (response && response.success) {
+                        UI.showToast(response.message, 'success');
+                        closeModals();
+                        loadCentros();
+                    }
+                } catch (error) {
+                    console.error(error);
+                } finally {
+                    UI.hideLoading();
+                }
+            });
+
+            // Logout binding
+            const btnLogout = document.getElementById('btnLogout');
+            if (btnLogout) {
+                btnLogout.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    Auth.logout();
+                });
+            }
+        });
+
+        // HTML5 Camera Helpers (Aislados para prevenir activación no deseada)
+        async function openCamera(e, targetFileInputId) {
+            if (e && e.preventDefault) e.preventDefault();
+            if (e && e.stopPropagation) e.stopPropagation();
+
+            currentTargetFileInputId = targetFileInputId;
+            const modal = document.getElementById('cameraModal');
+            const backdrop = document.getElementById('modalBackdrop');
+            const video = document.getElementById('cameraVideo');
+            const loading = document.getElementById('cameraLoading');
+
+            if (!modal) return;
+
+            backdrop.style.display = 'block';
+            modal.style.setProperty('display', 'block', 'important');
+            loading.style.display = 'block';
+
+            try {
+                if (currentCameraStream) {
+                    currentCameraStream.getTracks().forEach(track => track.stop());
+                }
+                currentCameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+                    audio: false
+                });
+                video.srcObject = currentCameraStream;
+                loading.style.display = 'none';
+            } catch (err) {
+                console.error('Error accediendo a la cámara:', err);
+                loading.innerHTML = '<span class="text-danger"><i class="bi bi-exclamation-triangle me-1"></i> No se pudo acceder a la cámara. Por favor verifica los permisos del navegador.</span>';
+            }
+        }
+
+        function closeCameraModal() {
+            if (currentCameraStream) {
+                currentCameraStream.getTracks().forEach(track => track.stop());
+                currentCameraStream = null;
+            }
+            const modal = document.getElementById('cameraModal');
+            if (modal) {
+                modal.style.setProperty('display', 'none', 'important');
+            }
+            
+            const anyOtherOpen = Array.from(document.querySelectorAll('.modal-custom')).some(m => m.id !== 'cameraModal' && m.style.display && m.style.display !== 'none');
+            if (!anyOtherOpen) {
+                const backdrop = document.getElementById('modalBackdrop');
+                if (backdrop) backdrop.style.display = 'none';
+            }
+        }
+
+        function captureCameraPhoto() {
+            const video = document.getElementById('cameraVideo');
+            const canvas = document.getElementById('cameraCanvas');
+
+            if (!video || !video.videoWidth) {
+                UI.showToast('La cámara aún no está lista.', 'error');
+                return;
+            }
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            canvas.toBlob((blob) => {
+                if (!blob) return;
+                const file = new File([blob], `foto_camara_${Date.now()}.jpg`, { type: 'image/jpeg' });
+                const input = document.getElementById(currentTargetFileInputId);
+
+                if (input) {
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(file);
+                    input.files = dataTransfer.files;
+
+                    const event = new Event('change', { bubbles: true });
+                    input.dispatchEvent(event);
+                }
+                closeCameraModal();
+                UI.showToast('Fotografía capturada con éxito.', 'success');
+            }, 'image/jpeg', 0.9);
+        }
+
+        // Toggle Advanced Filters Panel (Estilo refacciones.html)
+        function toggleAdvancedFiltersPanel() {
+            const panel = document.getElementById('advancedFiltersPanel');
+            if (panel) {
+                panel.classList.toggle('d-none');
+            }
+        }
+
+        function switchTab(estado) {
+            const btnActivos = document.getElementById('tabActivosBtn');
+            const btnInactivos = document.getElementById('tabInactivosBtn');
+            const selectEstado = document.getElementById('filterEstadoSelect');
+
+            if (estado === 'activo') {
+                btnActivos.classList.add('active');
+                btnInactivos.classList.remove('active');
+            } else {
+                btnInactivos.classList.add('active');
+                btnActivos.classList.remove('active');
+            }
+
+            if (selectEstado) selectEstado.value = estado;
+            filterCentros();
+        }
+
+        function applyFiltersFromPanel() {
+            const estado = document.getElementById('filterEstadoSelect').value;
+            const btnActivos = document.getElementById('tabActivosBtn');
+            const btnInactivos = document.getElementById('tabInactivosBtn');
+
+            if (estado === 'activo') {
+                btnActivos.classList.add('active');
+                btnInactivos.classList.remove('active');
+            } else if (estado === 'inactivo') {
+                btnInactivos.classList.add('active');
+                btnActivos.classList.remove('active');
+            } else {
+                btnActivos.classList.remove('active');
+                btnInactivos.classList.remove('active');
+            }
+
+            filterCentros();
+        }
+
+        function escapeHtml(str) {
+            if (window.UI && typeof UI.escapeHtml === 'function') {
+                return UI.escapeHtml(str);
+            }
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatDate(str) {
+            if (!str) return 'No registrada';
+            const d = new Date(str);
+            if (isNaN(d.getTime())) return str;
+            return d.toLocaleDateString('es-MX', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        async function loadCentros() {
+            const tbody = document.getElementById('centrosTbody');
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                        Cargando catálogo de centros operativos...
+                    </td>
+                </tr>`;
+
+            try {
+                const response = await API.get('/centros/listar.php');
+                if (response && response.success && response.data) {
+                    window.centroListRaw = response.data;
+                    filterCentros();
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">No hay centros operativos registrados.</td></tr>`;
+                }
+            } catch (error) {
+                console.error('Error cargando centros:', error);
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-danger">Error al cargar la información.</td></tr>`;
+            }
+        }
+
+        // Navegación segura en móviles y escritorio hacia el panel de administración
+        function goToCenterDetail(event, id_centro) {
+            if (event && event.target && event.target.closest('button')) {
+                return; // Ignorar navegación si se pulsó un botón explícito de acción (editar / estado)
+            }
+            window.location.href = `centro_detalle.html?id=${id_centro}`;
+        }
+
+        function filterCentros() {
+            const query = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+            const estadoFilter = document.getElementById('filterEstadoSelect').value;
+
+            const filtered = window.centroListRaw.filter(c => {
+                const matchesSearch = !query || 
+                    (c.nombre && c.nombre.toLowerCase().includes(query)) ||
+                    (c.direccion && c.direccion.toLowerCase().includes(query)) ||
+                    (c.telefono && c.telefono.toLowerCase().includes(query));
+
+                const matchesEstado = estadoFilter === 'todos' || c.estado === estadoFilter;
+
+                return matchesSearch && matchesEstado;
+            });
+
+            renderCentrosTable(filtered);
+        }
+
+        function renderCentrosTable(list) {
+            const tbody = document.getElementById('centrosTbody');
+
+            if (list.length === 0) {
+                const query = (document.getElementById('searchInput').value || '').trim();
+                const estadoFilter = document.getElementById('filterEstadoSelect').value;
+                const isFiltered = query !== '' || estadoFilter !== 'activo';
+
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <i class="bi bi-building-exclamation text-muted display-5 d-block mb-3"></i>
+                            <h6 class="fw-bold text-dark mb-1">${isFiltered ? 'No coinciden centros con tu búsqueda' : 'No hay centros registrados'}</h6>
+                            <p class="text-muted small mb-3">${isFiltered ? 'Prueba cambiando los términos o limpiando los filtros.' : 'Comienza dando de alta el primer centro operativo en la plataforma.'}</p>
+                            <button class="btn btn-primary fw-bold px-4 py-2 rounded-pill shadow-sm" onclick="openCreateModal()">
+                                <i class="bi bi-plus-circle-fill me-1"></i> + Registrar Primer Centro
+                            </button>
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(c => {
+                const toggleIcon = c.estado === 'activo' ? 'bi-slash-circle' : 'bi-check-circle';
+                const toggleClass = c.estado === 'activo' ? 'btn-outline-warning text-dark' : 'btn-outline-success';
+                const toggleTitle = c.estado === 'activo' ? 'Desactivar Centro' : 'Activar Centro';
+
+                const fotoUrl = typeof getImageUrl === 'function' ? getImageUrl(c.imagen) : (c.imagen && c.imagen.startsWith('http') ? c.imagen : '../' + c.imagen);
+                const thumbHtml = c.imagen 
+                    ? `<img src="${escapeHtml(fotoUrl)}" class="centro-thumb-img shadow-sm" alt="Foto">`
+                    : `<div class="centro-thumb-placeholder shadow-sm"><i class="bi bi-building fs-5"></i></div>`;
+
+                return `
+                <tr onclick="goToCenterDetail(event, ${Number(c.id_centro)})" style="cursor: pointer;">
+                    <td class="ps-3 ps-md-4">
+                        <div class="d-flex align-items-center gap-3">
+                            ${thumbHtml}
+                            <div>
+                                <a href="centro_detalle.html?id=${encodeURIComponent(c.id_centro)}" class="fw-bold text-dark text-decoration-none hover-primary mb-0 d-block fs-6" onclick="event.stopPropagation();">
+                                    ${escapeHtml(c.nombre)}
+                                </a>
+                                <span class="small text-muted" style="font-size:0.75rem;">ID: ${escapeHtml(c.id_centro)}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="text-secondary small">${escapeHtml(c.direccion || 'Sin dirección')}</span></td>
+                    <td><span class="text-secondary small">${escapeHtml(c.telefono || 'Sin teléfono')}</span></td>
+                    <td><span class="small text-muted"><i class="bi bi-calendar-event me-1"></i>${escapeHtml(formatDate(c.fecha_creacion))}</span></td>
+                    <td>
+                        <span class="status-badge status-${escapeHtml(c.estado)}">
+                            <i class="bi ${c.estado === 'activo' ? 'bi-check-circle-fill me-1' : 'bi-pause-circle-fill me-1'}"></i>${escapeHtml(c.estado)}
+                        </span>
+                    </td>
+                    <td class="pe-3 pe-md-4 text-end">
+                        <div class="d-flex align-items-center justify-content-end gap-1.5 ms-auto">
+                            <a href="centro_detalle.html?id=${encodeURIComponent(c.id_centro)}" class="btn btn-primary rounded-circle d-inline-flex align-items-center justify-content-center shadow-sm p-0" style="width: 36px; height: 36px;" title="Administrar Centro" onclick="event.stopPropagation();">
+                                <i class="bi bi-gear-fill fs-6"></i>
+                            </a>
+                            <button type="button" class="btn btn-outline-secondary rounded-circle d-inline-flex align-items-center justify-content-center shadow-sm p-0" style="width: 36px; height: 36px;" title="Editar centro" onclick="event.stopPropagation(); openEditModal(${JSON.stringify(c).replace(/"/g, '&quot;')})">
+                                <i class="bi bi-pencil fs-6"></i>
+                            </button>
+                            <button type="button" class="btn ${toggleClass} rounded-circle d-inline-flex align-items-center justify-content-center shadow-sm p-0" style="width: 36px; height: 36px;" title="${escapeHtml(toggleTitle)}" onclick="event.stopPropagation(); toggleStatus(${Number(c.id_centro)}, ${JSON.stringify(String(c.estado || '')).replace(/"/g, '&quot;')}, ${JSON.stringify(String(c.nombre || '')).replace(/"/g, '&quot;')})">
+                                <i class="bi ${toggleIcon} fs-6"></i>
+                            </button>
+                            ${(c.estado === 'inactivo' && (Auth.getUserRole() === 'administrador_sistema' || Auth.getUserRole() === 'nube')) ? `
+                            <button type="button" class="btn btn-outline-danger rounded-circle d-inline-flex align-items-center justify-content-center shadow-sm p-0" style="width: 36px; height: 36px;" title="Eliminar permanentemente" onclick="event.stopPropagation(); promptDeleteCentro(${Number(c.id_centro)}, ${JSON.stringify(String(c.nombre || '')).replace(/"/g, '&quot;')})">
+                                <i class="bi bi-trash fs-6"></i>
+                            </button>` : ''}
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        // Modals Management
+        function openCreateModal() {
+            document.getElementById('createForm').reset();
+            document.getElementById('formIdCentro').value = '';
+            document.getElementById('formEliminarImagen').value = 'false';
+            document.getElementById('modalTitle').innerHTML = '<i class="bi bi-building-add me-2 text-primary"></i>Nuevo Centro Operativo';
+            
+            clearCenterImgPreview();
+
+            document.getElementById('modalBackdrop').style.display = 'block';
+            document.getElementById('createModal').style.display = 'block';
+        }
+
+        function openEditModal(centro) {
+            document.getElementById('formIdCentro').value = centro.id_centro;
+            document.getElementById('formNombre').value = centro.nombre;
+            document.getElementById('formDireccion').value = centro.direccion || '';
+            document.getElementById('formTelefono').value = centro.telefono || '';
+            document.getElementById('formImgInput').value = '';
+            document.getElementById('formEliminarImagen').value = 'false';
+
+            const preview = document.getElementById('formImgPreview');
+            const placeholder = document.getElementById('formImgPlaceholder');
+            const removeBtn = document.getElementById('btnFormRemoveImg');
+
+            if (centro.imagen) {
+                preview.src = typeof getImageUrl === 'function' ? getImageUrl(centro.imagen) : (centro.imagen.startsWith('http') ? centro.imagen : '../' + centro.imagen);
+                preview.classList.remove('d-none');
+                placeholder.classList.add('d-none');
+                removeBtn.classList.remove('d-none');
+            } else {
+                preview.src = '';
+                preview.classList.add('d-none');
+                placeholder.classList.remove('d-none');
+                removeBtn.classList.add('d-none');
+            }
+
+            document.getElementById('modalTitle').innerHTML = '<i class="bi bi-building-gear me-2 text-primary"></i>Editar Centro Operativo';
+
+            document.getElementById('modalBackdrop').style.display = 'block';
+            document.getElementById('createModal').style.display = 'block';
+        }
+
+        function handleCenterImgPreview(event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById('formImgPreview');
+            const placeholder = document.getElementById('formImgPlaceholder');
+            const removeBtn = document.getElementById('btnFormRemoveImg');
+
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    UI.showToast('La imagen del centro excede el tamaño máximo de 5MB.', 'error');
+                    event.target.value = '';
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    preview.src = e.target.result;
+                    preview.classList.remove('d-none');
+                    placeholder.classList.add('d-none');
+                    removeBtn.classList.remove('d-none');
+                };
+                reader.readAsDataURL(file);
+                document.getElementById('formEliminarImagen').value = 'false';
+            }
+        }
+
+        function clearCenterImgPreview() {
+            document.getElementById('formImgInput').value = '';
+            const preview = document.getElementById('formImgPreview');
+            const placeholder = document.getElementById('formImgPlaceholder');
+            const removeBtn = document.getElementById('btnFormRemoveImg');
+
+            preview.src = '';
+            preview.classList.add('d-none');
+            placeholder.classList.remove('d-none');
+            removeBtn.classList.add('d-none');
+            document.getElementById('formEliminarImagen').value = 'true';
+        }
+
+        function closeModals() {
+            document.getElementById('modalBackdrop').style.display = 'none';
+            document.getElementById('createModal').style.display = 'none';
+            document.getElementById('deleteConfirmModal').style.display = 'none';
+            closeCameraModal();
+        }
+
+        async function toggleStatus(id, currentStatus, nombre) {
+            const newStatus = currentStatus === 'activo' ? 'inactivo' : 'activo';
+            const actionText = currentStatus === 'activo' ? 'desactivar' : 'activar';
+            
+            if (!confirm(`¿Está seguro de que desea ${actionText} el centro '${nombre}'?`)) return;
+
+            try {
+                UI.showLoading();
+                const response = await API.post('/centros/cambiar_estado.php', { id_centro: id, estado: newStatus });
+                if (response && response.success) {
+                    UI.showToast(response.message, 'success');
+                    loadCentros();
+                }
+            } catch (error) {
+                console.error(error);
+            } finally {
+                UI.hideLoading();
+            }
+        }
+
+        function promptDeleteCentro(id, nombre) {
+            document.getElementById('deleteTargetId').value = id;
+            document.getElementById('deleteTargetName').textContent = nombre;
+            
+            const deleteInput = document.getElementById('deleteConfirmationInput');
+            if (deleteInput) {
+                deleteInput.value = '';
+                checkDeleteConfirmation();
+            }
+
+            document.getElementById('modalBackdrop').style.display = 'block';
+            document.getElementById('deleteConfirmModal').style.display = 'block';
+        }
+
+        function checkDeleteConfirmation() {
+            const input = document.getElementById('deleteConfirmationInput').value;
+            const btnConfirm = document.getElementById('btnConfirmDeleteCentro');
+            if (input === 'ELIMINAR') {
+                btnConfirm.disabled = false;
+            } else {
+                btnConfirm.disabled = true;
+            }
+        }
+
+        async function executeDeleteCentro() {
+            const id = document.getElementById('deleteTargetId').value;
+            const btn = document.getElementById('btnConfirmDeleteCentro');
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Eliminando...';
+
+            try {
+                const response = await API.post('/centros/eliminar.php', { id_centro: id });
+                if (response && response.success) {
+                    UI.showToast('Centro operativo eliminado correctamente.', 'success');
+                    closeModals();
+                    loadCentros();
+                }
+            } catch (err) {
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Eliminar permanentemente';
+            }
+        }
+    </script>
+</body>
+</html>

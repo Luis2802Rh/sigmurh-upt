@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de App Móvil - SIGMURH</title>
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="assets/bootstrap-icons/bootstrap-icons.css">
+
+    <!-- Custom Theme & Structural Styles for Bootstrap -->
+    <style>
+        :root {
+            --tc-primary: #A93720;
+            --tc-primary-hover: #832A1B;
+            --tc-accent: #009D85;
+            --tc-header: #7E2819;
+            --tc-bg-light: #F8F9FA;
+            --tc-border: #E5E7EB;
+            
+            --bs-body-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --bs-body-bg: var(--tc-bg-light);
+        }
+
+        body {
+            font-family: var(--bs-body-font-family);
+            background-color: var(--bs-body-bg);
+            color: #333;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Navbar Customizations */
+        .navbar-tc {
+            background-color: var(--tc-header);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 0.75rem 0;
+        }
+        
+        .navbar-tc .navbar-brand {
+            font-weight: 600;
+            color: #fff !important;
+        }
+
+        .main-content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .hero-header {
+            background: #fff;
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--tc-primary);
+            margin-bottom: 3rem;
+        }
+
+        /* Version Card */
+        .version-card {
+            background: #fff;
+            border-radius: 16px;
+            border: 1px solid var(--tc-border);
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .version-card.active {
+            border-color: var(--tc-accent);
+            background-color: rgba(0, 157, 133, 0.02);
+        }
+
+        .status-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 0.4em 0.8em;
+            border-radius: 50px;
+        }
+    </style>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+
+<body>
+    <nav class="navbar-tc mb-4">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a href="nube_dashboard.html" class="navbar-brand d-flex align-items-center gap-2 text-decoration-none">
+                <i class="bi bi-arrow-left"></i>
+                <span>Gestión de App Móvil</span>
+            </a>
+        </div>
+    </nav>
+
+    <main class="container py-4">
+        <div class="main-content-wrapper">
+            <!-- Hero Header -->
+            <div class="hero-header p-4 p-md-5 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-4">
+                <div>
+                    <h1 class="display-6 fw-bold mb-2">Despliegue SIGMURH Mobile</h1>
+                    <p class="text-secondary fs-5 mb-0">Administra las versiones APK para dispositivos Android.</p>
+                </div>
+                <button class="btn btn-primary px-4 py-3 rounded-pill fw-bold shadow-sm d-none d-md-block" data-bs-toggle="modal" data-bs-target="#modalUpload">
+                    <i class="bi bi-cloud-upload me-2"></i>Subir Nueva Versión
+                </button>
+            </div>
+
+            <!-- Version List -->
+            <div class="mb-4 d-flex justify-content-between align-items-center">
+                <h3 class="fw-bold text-dark mb-0">Historial de Versiones</h3>
+                <span class="text-muted small">Total: <span id="versionCount">0</span> versiones</span>
+            </div>
+
+            <div id="versionList">
+                <!-- Mockup de cargando -->
+                <div class="text-center p-5 bg-white rounded-4 shadow-sm border">
+                    <div class="spinner-border text-primary mb-3" role="status"></div>
+                    <p class="text-muted mb-0">Cargando historial de versiones...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Action Button (Solo Móvil < 768px) -->
+        <div class="fab-container d-md-none position-fixed bottom-0 end-0 p-3" style="z-index: 1040;">
+            <button type="button" class="btn btn-primary shadow-lg rounded-circle d-flex align-items-center justify-content-center text-white" 
+                    data-bs-toggle="modal" data-bs-target="#modalUpload" title="Subir Nueva Versión" aria-label="Subir Nueva Versión"
+                    style="width: 56px; height: 56px; font-size: 1.5rem; background-color: var(--tc-primary) !important; border: none;">
+                <i class="bi bi-cloud-upload"></i>
+            </button>
+        </div>
+    </main>
+
+    <!-- Modal Upload -->
+    <div class="modal fade" id="modalUpload" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header border-0 p-4 pb-0">
+                    <h5 class="modal-title fw-bold">Subir APK</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="uploadForm">
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Número de Versión</label>
+                            <input type="text" name="version" class="form-control form-control-lg" placeholder="Ej: 1.0.5" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Archivo APK</label>
+                            <input type="file" name="apk" class="form-control" accept=".apk,application/vnd.android.package-archive" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Notas de Versión</label>
+                            <textarea name="notas" class="form-control" rows="3" placeholder="¿Qué hay de nuevo?"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill fw-bold">
+                            <i class="bi bi-cloud-arrow-up me-2"></i>Iniciar Carga
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js?v=3"></script>
+    <script src="assets/js/auth.js?v=3"></script>
+    <script src="assets/js/ui.js"></script>
+    <script>
+        const esc = (v) => UI.escapeHtml(v);
+
+        const AppMovil = {
+            init: () => {
+                if (window.Auth) {
+                    Auth.checkRoleAccess(['nube']);
+                }
+                AppMovil.loadVersions();
+                AppMovil.bindEvents();
+            },
+
+            loadVersions: async () => {
+                const container = document.getElementById('versionList');
+                try {
+                    const res = await API.get('/app_movil/listar.php');
+                    if (res && res.success) {
+                        const versions = res.data || [];
+                        document.getElementById('versionCount').textContent = versions.length;
+                        
+                        if (versions.length === 0) {
+                            container.innerHTML = '<div class="text-center p-5 bg-white rounded-4 border"><p class="text-muted mb-0">No hay versiones registradas.</p></div>';
+                            return;
+                        }
+
+                        container.innerHTML = versions.map(v => `
+                            <div class="version-card ${v.activa ? 'active shadow-sm' : 'opacity-75'} p-3 p-md-4 mb-3">
+                                <div class="d-flex align-items-center justify-content-between gap-2 gap-sm-3 w-100" style="min-width: 0;">
+                                    <div class="d-flex align-items-center gap-2.5 gap-sm-3 overflow-hidden flex-grow-1" style="min-width: 0;">
+                                        <div class="bg-light p-2 rounded-3 flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
+                                            <i class="bi ${v.activa ? 'bi-file-earmark-check-fill text-success' : 'bi-archive text-muted'} fs-4"></i>
+                                        </div>
+                                        <div class="overflow-hidden flex-grow-1" style="min-width: 0;">
+                                            <div class="d-flex flex-wrap align-items-center gap-1.5 gap-sm-2 mb-1">
+                                                <h6 class="fw-bold mb-0 text-dark">v${esc(v.version)}</h6>
+                                                ${v.activa ? '<span class="status-badge bg-success bg-opacity-10 text-success">Activa</span>' : '<span class="status-badge bg-secondary bg-opacity-10 text-secondary">Archivada</span>'}
+                                            </div>
+                                            <p class="text-muted mb-0 text-truncate" style="font-size: 0.78rem;">${esc(v.fecha_creacion)}${v.notas ? ' ⬢ ' + esc(v.notas) : ''}</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex-shrink-0 align-self-center ms-2">
+                                        <!-- Botón móvil: Solo icono de basura -->
+                                        <button class="btn btn-outline-danger btn-sm rounded-circle d-inline-flex align-items-center justify-content-center p-0 d-md-none" 
+                                                style="width: 36px; height: 36px; flex-shrink: 0;" onclick="AppMovil.delete(${Number(v.id)})" title="Eliminar Registro" aria-label="Eliminar Registro">
+                                            <i class="bi bi-trash fs-6"></i>
+                                        </button>
+                                        <!-- Botón escritorio: Icono + Texto -->
+                                        <button class="btn btn-outline-danger btn-sm rounded-pill px-3 py-1.5 fw-semibold d-none d-md-inline-flex align-items-center" 
+                                                onclick="AppMovil.delete(${Number(v.id)})">
+                                            <i class="bi bi-trash me-1"></i>Eliminar Registro
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                } catch (error) {
+                    UI.showToast('Error al cargar versiones', 'error');
+                }
+            },
+
+            bindEvents: () => {
+                document.getElementById('uploadForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const form = e.target;
+                    const formData = new FormData(form);
+                    const submitBtn = form.querySelector('button[type="submit"]');
+                    
+                    // Create progress bar if it doesn't exist
+                    let progressContainer = document.getElementById('uploadProgressContainer');
+                    if (!progressContainer) {
+                        progressContainer = document.createElement('div');
+                        progressContainer.id = 'uploadProgressContainer';
+                        progressContainer.className = 'mb-4';
+                        progressContainer.innerHTML = `
+                            <label class="form-label small fw-bold text-uppercase text-muted">Progreso de Subida</label>
+                            <div class="progress" style="height: 25px; border-radius: 10px;">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" id="uploadProgressBar" role="progressbar" style="width: 0%; font-weight: bold; font-size: 14px;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                            </div>
+                        `;
+                        // Insert right before the submit button
+                        form.insertBefore(progressContainer, submitBtn);
+                    }
+                    
+                    const progressBar = document.getElementById('uploadProgressBar');
+                    progressContainer.classList.remove('d-none');
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Subiendo...';
+                    
+                    progressBar.style.width = '0%';
+                    progressBar.textContent = '0%';
+                    progressBar.setAttribute('aria-valuenow', 0);
+                    
+                    const token = localStorage.getItem('token');
+                    const xhr = new XMLHttpRequest();
+                    const API_BASE_URL = window.APP_CONFIG ? window.APP_CONFIG.apiBaseUrl : (window.location.origin + '/api/services');
+                    
+                    xhr.upload.addEventListener('progress', (event) => {
+                        if (event.lengthComputable) {
+                            const percent = Math.round((event.loaded / event.total) * 100);
+                            progressBar.style.width = percent + '%';
+                            progressBar.textContent = percent + '%';
+                            progressBar.setAttribute('aria-valuenow', percent);
+                            if (percent === 100) {
+                                progressBar.textContent = 'Procesando archivo en servidor...';
+                            }
+                        }
+                    });
+                    
+                    xhr.addEventListener('load', () => {
+                        progressContainer.classList.add('d-none');
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = '<i class="bi bi-cloud-arrow-up me-2"></i>Iniciar Carga';
+                        
+                        try {
+                            const res = JSON.parse(xhr.responseText);
+                            if (xhr.status >= 200 && xhr.status < 300 && res.success) {
+                                UI.showToast('Versión subida con éxito', 'success');
+                                
+                                const modalEl = document.getElementById('modalUpload');
+                                const modal = bootstrap.Modal.getInstance(modalEl);
+                                if(modal) {
+                                    modal.hide();
+                                } else {
+                                    modalEl.classList.remove('show');
+                                    modalEl.style.display = 'none';
+                                }
+                                
+                                // Force remove any stuck backdrop
+                                document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+                                document.body.classList.remove('modal-open');
+                                document.body.style = '';
+                                
+                                form.reset();
+                                AppMovil.loadVersions();
+                            } else {
+                                UI.showToast(res.message || 'Error al procesar la subida', 'error');
+                            }
+                        } catch(err) {
+                            UI.showToast('Error de respuesta del servidor', 'error');
+                        }
+                    });
+                    
+                    xhr.addEventListener('error', () => {
+                        progressContainer.classList.add('d-none');
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = '<i class="bi bi-cloud-arrow-up me-2"></i>Iniciar Carga';
+                        UI.showToast('Error de conexión al subir el archivo', 'error');
+                    });
+                    
+                    xhr.open('POST', `${API_BASE_URL}/app_movil/subir.php`);
+                    if (token) {
+                        xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+                    }
+                    xhr.send(formData);
+                });
+            },
+
+            activate: async (id) => {
+                try {
+                    const res = await API.post('/app_movil/activar.php', { id });
+                    if (res && res.success) {
+                        UI.showToast('Versión activada', 'success');
+                        AppMovil.loadVersions();
+                    }
+                } catch (error) {
+                    UI.showToast('Error al activar', 'error');
+                }
+            },
+
+            delete: async (id) => {
+                if (!confirm('¿Estás seguro de eliminar esta versión? Esta acción no se puede deshacer y borrará el archivo APK.')) return;
+                try {
+                    const res = await API.post('/app_movil/eliminar.php', { id });
+                    if (res && res.success) {
+                        UI.showToast('Versión eliminada', 'success');
+                        AppMovil.loadVersions();
+                    }
+                } catch (error) {
+                    UI.showToast('Error al eliminar', 'error');
+                }
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', AppMovil.init);
+    </script>
+</body>
+
+</html>
+

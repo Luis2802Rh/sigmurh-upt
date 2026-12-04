@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso - SIGMURH</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="assets/bootstrap-icons/bootstrap-icons.css">
+
+    <!-- Custom Theme & Structural Styles -->
+    <style>
+        :root {
+            /* SIGMURH Theme Variables */
+            --tc-primary: #A93720;
+            --tc-primary-hover: #832A1B;
+            --tc-bg-light: #F8F9FA;
+            --tc-border: #E5E7EB;
+            --bs-body-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --bs-body-bg: var(--tc-bg-light);
+        }
+
+        body {
+            font-family: var(--bs-body-font-family);
+            background-color: var(--bs-body-bg);
+            color: #333;
+            -webkit-font-smoothing: antialiased;
+            /* Ensure full height for centering */
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Minimalist & Industrial Base */
+        .btn {
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            border-radius: 6px;
+            padding: 0.6rem 1.2rem;
+            box-shadow: none !important;
+            transition: all 0.2s ease;
+        }
+        .btn-primary {
+            background-color: var(--tc-primary);
+            border-color: var(--tc-primary);
+            color: #fff;
+        }
+        .btn-primary:hover, .btn-primary:focus {
+            background-color: var(--tc-primary-hover) !important;
+            border-color: var(--tc-primary-hover) !important;
+        }
+        .btn-outline-secondary {
+            background-color: #fff;
+            border-color: var(--tc-border);
+            color: #4B5563;
+        }
+        .btn-outline-secondary:hover {
+            background-color: #F3F4F6;
+            color: #111827;
+        }
+
+        /* Form Inputs */
+        .form-control {
+            border-radius: 6px;
+            border: 1px solid var(--tc-border);
+            padding: 0.8rem 1rem;
+            background-color: #fff;
+            box-shadow: none !important;
+            transition: border-color 0.2s ease;
+        }
+        .form-control:focus {
+            border-color: var(--tc-primary);
+            box-shadow: 0 0 0 3px rgba(169, 55, 32, 0.1) !important;
+        }
+        .form-label {
+            font-weight: 500;
+            color: #374151;
+            font-size: 0.9rem;
+            margin-bottom: 0.4rem;
+        }
+
+        /* Clean Input Groups for Login */
+        .login-card .input-group {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: stretch !important;
+            width: 100% !important;
+        }
+
+        .login-card .input-group > .input-group-text {
+            flex: 0 0 44px !important;
+            width: 44px !important;
+            padding: 0 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            border-top-right-radius: 0 !important;
+            border-bottom-right-radius: 0 !important;
+            border-top-left-radius: 6px !important;
+            border-bottom-left-radius: 6px !important;
+        }
+
+        .login-card .input-group > .form-control {
+            flex: 1 1 auto !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            border-radius: 0 !important;
+        }
+
+        .login-card .input-group > #togglePassword,
+        .login-card .input-group > .btn {
+            flex: 0 0 44px !important;
+            width: 44px !important;
+            min-width: 44px !important;
+            max-width: 44px !important;
+            padding: 0 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            border-top-left-radius: 0 !important;
+            border-bottom-left-radius: 0 !important;
+            border-top-right-radius: 6px !important;
+            border-bottom-right-radius: 6px !important;
+        }
+
+        /* Card Styles */
+        .login-card {
+            border: 1px solid var(--tc-border);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.1);
+            background-color: #fff;
+            width: 100%;
+            max-width: 420px;
+            overflow: hidden;
+        }
+
+        .login-card-header {
+            background-color: #fff;
+            border-bottom: 1px solid var(--tc-border);
+            padding: 2rem 2rem 1.5rem;
+            text-align: center;
+        }
+
+        .login-logo {
+            max-height: 60px;
+            margin-bottom: 1rem;
+        }
+
+        .login-card-body {
+            padding: 2rem;
+        }
+
+        /* Alert Styling */
+        .alert-custom {
+            background-color: #FEF2F2;
+            border: 1px solid #F87171;
+            color: #B91C1C;
+            border-radius: 6px;
+            padding: 0.8rem 1rem;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+
+        /* Top Left Button */
+        .back-btn-wrapper {
+            position: absolute;
+            top: 1.5rem;
+            left: 1.5rem;
+        }
+    </style>
+    <!-- Original Styles (Fallback) -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+
+<body>
+    <!-- Top Action Bar -->
+    <div class="back-btn-wrapper">
+        <a href="index.html" class="btn btn-primary shadow-sm rounded-pill px-3 py-1 d-inline-flex align-items-center" title="Volver al Inicio" style="width: auto !important;">
+            <i class="bi bi-arrow-left"></i><span class="d-none d-sm-inline ms-1">Volver al Inicio</span>
+        </a>
+    </div>
+
+    <div class="container d-flex justify-content-center">
+        <div class="login-card">
+            <div class="login-card-header">
+                <img src="assets/img/logo.png" alt="Logo SIGMURH" class="login-logo">
+                <h4 class="mb-1 fw-bold" style="color: var(--tc-primary);">SIGMURH</h4>
+                <p class="text-muted small mb-0">Ingrese sus credenciales para continuar</p>
+            </div>
+            
+            <div class="login-card-body">
+                <!-- Alert container - IDs are preserved for JS functionality -->
+                <div id="loginAlert" class="alert-custom mb-4" style="display: none;">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <span>Error al validar sus credenciales. Verifique su información e intente de nuevo.</span>
+                </div>
+
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label for="correo" class="form-label">Correo Electrónico</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-envelope"></i></span>
+                            <input type="email" id="correo" class="form-control border-start-0 ps-1" required placeholder="usuario@ejemplo.com" autocomplete="email">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="password" class="form-label">Contraseña</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-lock"></i></span>
+                            <input type="password" id="password" class="form-control border-start-0 border-end-0 ps-1" required placeholder="••••••••" autocomplete="current-password">
+                            <button class="btn btn-outline-secondary border-start-0 bg-white text-muted" type="button" id="togglePassword">
+                                <i class="bi bi-eye" id="toggleIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100 py-2 fs-6 shadow-sm">
+                        Iniciar Sesión <i class="bi bi-box-arrow-in-right ms-1"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <!-- Core JS -->
+    <script src="assets/js/config.js?v=3"></script>
+    <script src="assets/js/ui.js?v=3"></script>
+    <script src="assets/js/api.js?v=3"></script>
+    <script src="assets/js/auth.js?v=3"></script>
+    
+    <!-- Login Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const loginForm = document.getElementById('loginForm');
+            const loginAlert = document.getElementById('loginAlert');
+            const loginAlertText = loginAlert ? loginAlert.querySelector('span') : null;
+
+            const showLoginMessage = (msg) => {
+                if (!loginAlert) return;
+                if (loginAlertText) loginAlertText.textContent = msg;
+                loginAlert.style.display = 'flex';
+            };
+
+            // Mostrar aviso claro si el usuario fue redirigido por expiración real de sesión
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('reason') === 'session_expired') {
+                showLoginMessage('Tu sesión ha expirado o fue cerrada. Inicia sesión nuevamente.');
+            }
+
+            // Si existe un token local, validar contra el backend antes de redirigir
+            // (evita bucles de redirección con tokens vencidos y respeta el rol nube/operativo).
+            if (Auth.isAuthenticated()) {
+                const check = await Auth.validateSession({ redirectOnInvalid: false });
+                if (check && check.valid === true) {
+                    window.location.replace(Auth.getHomePage(check.user));
+                    return;
+                }
+            }
+
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                loginAlert.style.display = 'none';
+
+                const correoInput = document.getElementById('correo');
+                const passwordInput = document.getElementById('password');
+                
+                const correo = correoInput.value.trim();
+                const password = passwordInput.value;
+
+                if (correo && password) {
+                    // Disable button during request
+                    const submitBtn = loginForm.querySelector('button[type="submit"]');
+                    const originalBtnContent = submitBtn.innerHTML;
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Validando...';
+
+                    try {
+                        await Auth.login(correo, password);
+                        // If successful, auth.js redirects automatically
+                    } catch (error) {
+                        const msg = (error && error.message && error.message !== 'Failed to fetch')
+                            ? error.message
+                            : 'No se pudo conectar con el servidor o las credenciales son incorrectas.';
+                        showLoginMessage(msg);
+                        // Restore button
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = originalBtnContent;
+                    }
+                } else {
+                    UI.showToast('Por favor complete todos los campos', 'warning');
+                }
+            });
+
+            // Toggle Password Visibility
+            const togglePassword = document.getElementById('togglePassword');
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('toggleIcon');
+
+            togglePassword.addEventListener('click', () => {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                
+                // Toggle icon
+                toggleIcon.classList.toggle('bi-eye');
+                toggleIcon.classList.toggle('bi-eye-slash');
+            });
+        });
+    </script>
+</body>
+
+</html>

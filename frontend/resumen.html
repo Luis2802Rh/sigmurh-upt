@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resumen Operativo - SIGMURH</title>
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="assets/bootstrap-icons/bootstrap-icons.css">
+
+    <!-- Custom Theme & Structural Styles for Bootstrap -->
+    <style>
+        :root {
+            /* SIGMURH Theme Variables */
+            --tc-primary: #A93720;
+            --tc-primary-hover: #832A1B;
+            --tc-accent: #009D85;
+            --tc-header: #7E2819;
+            --tc-bg-light: #F8F9FA;
+            --tc-border: #E5E7EB;
+            
+            --bs-body-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --bs-body-bg: var(--tc-bg-light);
+        }
+
+        body {
+            font-family: var(--bs-body-font-family);
+            background-color: var(--bs-body-bg);
+            color: #333;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Navbar Customizations */
+        .navbar-tc {
+            background-color: var(--tc-header);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 0.75rem 0;
+            position: relative;
+            z-index: 1040;
+        }
+        
+        .navbar-tc .navbar-brand {
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #fff !important;
+        }
+
+        .navbar-tc .nav-link {
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .navbar-tc .nav-link:hover, .navbar-tc .nav-link.active {
+            background-color: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        /* Dropdowns compatibility with ui.js */
+        .nav-dropdown, .nav-notifications {
+            position: relative;
+        }
+        
+        .dropdown-menu, .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border: 1px solid var(--tc-border);
+            min-width: 240px;
+            z-index: 1000;
+            margin-top: 0.5rem;
+        }
+        
+        .nav-dropdown.active .dropdown-menu,
+        .nav-notifications.active .notification-dropdown,
+        .dropdown-menu.show {
+            display: block !important;
+        }
+
+        .notification-dropdown {
+            min-width: 320px;
+        }
+
+        .dropdown-item {
+            padding: 0.75rem 1.25rem;
+            color: #4B5563;
+            font-weight: 500;
+            transition: background 0.2s;
+            text-decoration: none;
+            display: block;
+        }
+        
+        .dropdown-item:hover {
+            background-color: #F3F4F6;
+            color: var(--tc-primary);
+        }
+
+        /* Mobile Menu support for ui.js */
+        @media (max-width: 991.98px) {
+            .nav-menu {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background-color: var(--tc-header);
+                padding: 1rem;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            }
+            .nav-menu.show {
+                display: flex;
+            }
+            .nav-menu .nav-link {
+                width: 100%;
+            }
+        }
+        @media (min-width: 992px) {
+            .nav-menu {
+                display: flex !important;
+                flex-direction: row;
+                align-items: center;
+                gap: 0.5rem;
+            }
+        }
+
+        /* Module Cards */
+        .module-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .module-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05) !important;
+            border-bottom-color: var(--tc-primary);
+        }
+
+        /* Custom Form Controls */
+        .form-control {
+            border-radius: 8px;
+            border: 1px solid var(--tc-border);
+            padding: 0.8rem 1rem;
+            box-shadow: none !important;
+            transition: border-color 0.2s;
+        }
+        .form-control:focus {
+            border-color: var(--tc-primary);
+            box-shadow: 0 0 0 3px rgba(169, 55, 32, 0.1) !important;
+        }
+
+        /* === EXECUTIVE DASHBOARD STYLES === */
+        
+        /* KPI Cards */
+        .kpi-card {
+            background: #fff;
+            border-radius: 16px;
+            border: 1px solid var(--tc-border);
+            padding: 1.5rem;
+            height: 100%;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+        
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+            border-color: rgba(169, 55, 32, 0.3);
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background-color: var(--kpi-color, var(--tc-primary));
+        }
+
+        .kpi-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            background-color: var(--tc-bg-light);
+            color: var(--kpi-color, var(--tc-primary));
+            flex-shrink: 0;
+        }
+
+        .kpi-content {
+            flex-grow: 1;
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #111827;
+            line-height: 1.2;
+            margin-bottom: 0.25rem;
+        }
+
+        .kpi-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #6B7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 0;
+        }
+
+        /* Chart Cards */
+        .chart-card {
+            background: #fff;
+            border-radius: 16px;
+            border: 1px solid var(--tc-border);
+            padding: 1.5rem;
+            height: 100%;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            transition: box-shadow 0.3s ease;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .chart-card:hover {
+            box-shadow: 0 10px 20px rgba(0,0,0,0.06);
+        }
+
+        .chart-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        /* Skeleton Loader */
+        .skeleton {
+            background: #e2e8f0;
+            background: linear-gradient(110deg, #ececec 8%, #f5f5f5 18%, #ececec 33%);
+            border-radius: 8px;
+            background-size: 200% 100%;
+            animation: 1.5s shine linear infinite;
+        }
+
+        .skeleton-text { height: 2rem; width: 60%; margin-bottom: 0.5rem; }
+        .skeleton-label { height: 1rem; width: 80%; }
+        .skeleton-icon { width: 56px; height: 56px; border-radius: 14px; }
+        .skeleton-chart { width: 100%; height: 250px; border-radius: 12px; }
+
+        @keyframes shine {
+            to { background-position-x: -200%; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Modal de Inversión ── */
+        .inv-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 15, 30, 0.72);
+            backdrop-filter: blur(6px);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            animation: fadeInOverlay 0.2s ease;
+        }
+        .inv-modal-overlay.open { display: flex; }
+        @keyframes fadeInOverlay {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+        .inv-modal {
+            background: #fff;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 1000px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 32px 80px rgba(0,0,0,0.35);
+            animation: slideUpModal 0.28s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        @keyframes slideUpModal {
+            from { opacity: 0; transform: translateY(40px) scale(0.97); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .inv-modal-header {
+            background: linear-gradient(135deg, #064e3b 0%, #10B981 100%);
+            padding: 2rem 2rem 1.5rem;
+            border-radius: 24px 24px 0 0;
+            position: relative;
+            color: #fff;
+        }
+        .inv-modal-header h2 { font-size: 1.6rem; font-weight: 800; margin: 0; }
+        .inv-modal-header p  { margin: 0.35rem 0 0; opacity: 0.85; font-size: 0.92rem; }
+        .inv-modal-total {
+            font-size: 3rem;
+            font-weight: 900;
+            letter-spacing: -1px;
+            margin-top: 0.75rem;
+            line-height: 1;
+        }
+        .inv-modal-close {
+            position: absolute;
+            top: 1.25rem;
+            right: 1.25rem;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: #fff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .inv-modal-close:hover { background: rgba(255,255,255,0.35); }
+        .inv-modal-body { padding: 1.75rem 2rem 2rem; }
+        .inv-stat-pill {
+            background: #F0FDF4;
+            border: 1px solid #BBF7D0;
+            border-radius: 14px;
+            padding: 1rem 1.25rem;
+            text-align: center;
+        }
+        .inv-stat-pill .pill-val {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #059669;
+            display: block;
+        }
+        .inv-stat-pill .pill-lbl {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #6B7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 0.2rem;
+            display: block;
+        }
+        .inv-section-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #9CA3AF;
+            margin-bottom: 1rem;
+        }
+        .inv-chart-box {
+            background: #F9FAFB;
+            border: 1px solid #E5E7EB;
+            border-radius: 16px;
+            padding: 1.25rem;
+            height: 100%;
+        }
+        .inv-chart-box canvas { max-height: 240px; }
+        .kpi-card.clickable-card { cursor: pointer; }
+        .kpi-card.clickable-card:hover .kpi-value { color: #10B981; }
+        /* Tooltip de inversión */
+        .kpi-tooltip-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            cursor: pointer;
+        }
+        .kpi-tooltip-wrap .kpi-info-icon {
+            font-size: 0.85rem;
+            color: #9CA3AF;
+            transition: color 0.2s;
+            flex-shrink: 0;
+        }
+        .kpi-tooltip-wrap:hover .kpi-info-icon {
+            color: #10B981;
+        }
+        /* El popover se inserta en el <body> y usa position:fixed */
+        #kpi-costo-popover {
+            display: none;
+            position: absolute; /* sobreescrito a fixed por JS al crearse */
+            background: #1F2937;
+            color: #fff;
+            padding: 0.45rem 0.9rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            z-index: 9999;
+            pointer-events: none;
+            letter-spacing: 0.3px;
+        }
+        #kpi-costo-popover::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-top-color: #1F2937;
+        }
+        #kpi-costo-popover.visible {
+            display: block;
+            animation: popIn 0.15s ease-out;
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: translateX(-50%) translateY(-95%); }
+            to   { opacity: 1; transform: translateX(-50%) translateY(-100%); }
+        }
+
+        /* Utility */
+        .text-tc-primary { color: var(--tc-primary) !important; }
+        .btn-tc-primary {
+            background-color: var(--tc-primary);
+            color: #fff;
+            border: none;
+            transition: all 0.2s ease;
+        }
+        .btn-tc-primary:hover {
+            background-color: var(--tc-primary-hover);
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(169, 55, 32, 0.3);
+        }
+        
+        .section-header {
+            font-weight: 800;
+            color: #111827;
+            position: relative;
+            padding-left: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .section-header::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 10%;
+            height: 80%;
+            width: 4px;
+            background-color: var(--tc-primary);
+            border-radius: 4px;
+        }
+
+        /* Print Styles */
+        @media print {
+            body { background-color: #fff !important; color: #000 !important; }
+            .navbar-tc, .no-print { display: none !important; }
+            .container { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+            .kpi-card, .chart-card {
+                border: 1px solid #ddd !important;
+                box-shadow: none !important;
+                break-inside: avoid;
+            }
+            .chart-container { height: 250px !important; }
+            .print-header { display: block !important; margin-bottom: 2rem; border-bottom: 2px solid var(--tc-primary); padding-bottom: 1rem;}
+        }
+        
+        .print-header { display: none; }
+
+        /* Custom Styles for Centro de Inteligencia Tabs (nav-pills style as units page) */
+        #resumenTabs.nav-pills .nav-link {
+            color: #4b5563 !important;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 0.6rem 1.5rem !important;
+            border-radius: 50rem !important;
+            transition: all 0.2s ease-in-out;
+            background: transparent !important;
+            border: none !important;
+        }
+        #resumenTabs.nav-pills .nav-link:hover {
+            color: #1f2937 !important;
+            background-color: #e5e7eb !important;
+        }
+        #resumenTabs.nav-pills .nav-link.active {
+            color: #fff !important;
+            background-color: var(--tc-primary) !important;
+            box-shadow: 0 4px 10px rgba(169, 55, 32, 0.25) !important;
+        }
+
+        /* Unified High-Contrast Trace Badges */
+        .badge-trace {
+            font-weight: 600;
+            font-size: 0.73rem;
+            letter-spacing: 0.02em;
+            padding: 0.35rem 0.7rem;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            white-space: nowrap;
+            border: 1px solid transparent;
+        }
+
+        /* Alta / Creación / Registro / Entrada / Reparado -> Verde */
+        .badge-trace-alta, .badge-trace-alta_inicial, .badge-trace-alta_refaccion, 
+        .badge-trace-alta_unidad, .badge-trace-alta_herramienta, .badge-trace-alta_mantenimiento,
+        .badge-trace-creacion_mantenimiento, .badge-trace-mantenimiento, .badge-trace-entrada,
+        .badge-trace-entrada_stock, .badge-trace-ajuste_positivo, .badge-trace-herramienta_reparada,
+        .badge-trace-servicio_mecanico_registrado, .badge-trace-refacciones_agregadas {
+            background-color: #DCFCE7 !important;
+            color: #15803D !important;
+            border-color: #BBF7D0 !important;
+        }
+
+        /* Eliminación / Salida / Baja / Destrucción -> Rojo */
+        .badge-trace-salida, .badge-trace-salida_stock, .badge-trace-ajuste_negativo,
+        .badge-trace-eliminacion_refaccion, .badge-trace-eliminacion_unidad,
+        .badge-trace-eliminacion_herramienta, .badge-trace-eliminacion_mantenimiento,
+        .badge-trace-baja, .badge-trace-servicio_mecanico_eliminado, .badge-trace-refacciones_eliminadas {
+            background-color: #FEE2E2 !important;
+            color: #B91C1C !important;
+            border-color: #FECDD3 !important;
+        }
+
+        /* Edición / Modificación / Catálogo -> Morado */
+        .badge-trace-edicion, .badge-trace-edicion_refaccion, .badge-trace-edicion_unidad,
+        .badge-trace-edicion_herramienta, .badge-trace-edicion_mantenimiento,
+        .badge-trace-cambio_intervalo_mantenimiento, .badge-trace-cambio_tipo_intervalo,
+        .badge-trace-servicio_mecanico_actualizado, .badge-trace-refacciones_modificadas,
+        .badge-trace-reasignacion {
+            background-color: #F3E8FF !important;
+            color: #6B21A8 !important;
+            border-color: #E9D5FF !important;
+        }
+
+        /* Devolución / Asignación / Transición / Estado -> Azul */
+        .badge-trace-devolucion, .badge-trace-devolucion_mantenimiento, .badge-trace-devolucion_herramienta,
+        .badge-trace-asignacion, .badge-trace-asignacion_empleado, .badge-trace-cambio_estado,
+        .badge-trace-cambio_estado_unidad, .badge-trace-cambio_imagen, .badge-trace-cambio_responsable,
+        .badge-trace-compatibilidad_refaccion_agregada {
+            background-color: #DBEAFE !important;
+            color: #1E40AF !important;
+            border-color: #BFDBFE !important;
+        }
+
+        /* Préstamo / Uso Mantenimiento / Compatibilidad -> Naranja */
+        .badge-trace-prestamo, .badge-trace-prestamo_herramienta, .badge-trace-uso_en_mantenimiento,
+        .badge-trace-compatibilidad_refaccion_eliminada {
+            background-color: #FEF3C7 !important;
+            color: #92400E !important;
+            border-color: #FDE68A !important;
+        }
+
+        /* Daño / Incidencia / Falla -> Rojo Oscuro */
+        .badge-trace-herramienta_danada, .badge-trace-incidencia_reportada, .badge-trace-reparacion {
+            background-color: #FFE4E6 !important;
+            color: #9F1239 !important;
+            border-color: #FECDD3 !important;
+        }
+
+        /* Extravío / Desasignación / Ajuste Neutro / Corrección -> Gris */
+        .badge-trace-herramienta_extraviada, .badge-trace-desasignacion, .badge-trace-desasignacion_empleado,
+        .badge-trace-correccion_administrativa, .badge-trace-reconciliacion {
+            background-color: #F3F4F6 !important;
+            color: #374151 !important;
+            border-color: #E5E7EB !important;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1060;
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-container {
+            background: #fff;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 650px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            position: relative;
+        }
+
+        .table-trace thead th {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background-color: #f9fafb !important;
+            border-bottom: 2px solid var(--tc-border);
+            font-weight: 600;
+            color: #4b5563;
+            font-size: 0.78rem;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+        .table-trace tbody tr {
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+        .table-trace tbody tr:nth-of-type(even) {
+            background-color: rgba(0, 0, 0, 0.015);
+        }
+        .table-trace tbody tr:hover {
+            background-color: rgba(0, 0, 0, 0.04) !important;
+        }
+
+        .avatar-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #fff;
+            text-transform: uppercase;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .badge-role {
+            font-size: 0.65rem;
+            font-weight: 600;
+            padding: 0.2rem 0.5rem;
+            border-radius: 50px;
+        }
+        .badge-role-admin-sistema { background-color: #F3E8FF; color: #6B21A8; }
+        .badge-role-admin { background-color: #E1EFFE; color: #1E429F; }
+        .badge-role-mecanico { background-color: #E6FFFA; color: #047857; }
+        .badge-role-sistema { background-color: #F3F4F6; color: #374151; }
+
+        .timeline-container {
+            position: relative;
+            padding-left: 2.5rem;
+            margin-top: 0.5rem;
+        }
+        .timeline-container::before {
+            content: '';
+            position: absolute;
+            left: 1.125rem;
+            top: 0.5rem;
+            bottom: 0.5rem;
+            width: 2px;
+            background: var(--tc-border);
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+        .timeline-circle {
+            position: absolute;
+            left: -1.875rem;
+            top: 0.25rem;
+            width: 1.05rem;
+            height: 1.05rem;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px solid var(--tc-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+        .timeline-card {
+            border-radius: 12px;
+            border: 1px solid var(--tc-border);
+            background: #fff;
+            padding: 1.25rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .timeline-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+
+        /* Style for traceTabs (Category Buttons) */
+        #traceTabs.nav-tabs {
+            border-bottom: 2px solid var(--tc-border) !important;
+            background-color: #f9fafb !important;
+            gap: 0.25rem;
+            padding: 0.5rem 0.5rem 0 0.5rem !important;
+            display: flex !important;
+        }
+        #traceTabs.nav-tabs .nav-item {
+            margin-bottom: 0 !important;
+        }
+        #traceTabs.nav-tabs .nav-link {
+            color: #4b5563 !important; /* dark text, not white! */
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 0.6rem 1.25rem;
+            border: 1px solid transparent !important;
+            border-bottom: 3px solid transparent !important;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.15s ease-in-out;
+            background-color: transparent !important;
+        }
+        #traceTabs.nav-tabs .nav-link:hover {
+            color: #1f2937 !important;
+            background-color: rgba(0,0,0,0.03) !important;
+        }
+        #traceTabs.nav-tabs .nav-link.active {
+            color: var(--tc-primary) !important; /* SIGMURH Red */
+            background-color: #fff !important;
+            border: 1px solid var(--tc-border) !important;
+            border-bottom: 3px solid var(--tc-primary) !important;
+        }
+    </style>
+    <!-- Original styles preserved -->
+    <link rel="stylesheet" href="assets/css/style.css?v=10">
+    <link rel="stylesheet" href="assets/css/responsive.css?v=9">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar-tc">
+        <div class="container-fluid px-3 px-xl-4 d-flex justify-content-between align-items-center">
+            
+            <a href="index.html" class="navbar-brand d-flex align-items-center gap-2 text-decoration-none">
+                <img src="assets/img/logo_interno.png" alt="Logo SIGMURH" style="height: 35px; object-fit: contain;">
+                <span class="d-none d-sm-inline-block">SIGMURH</span>
+            </a>
+            
+            <!-- Acciones Derecha Header (Notificaciones + Hamburguesa en medio + Perfil a la derecha) -->
+            <div class="navbar-header-actions d-flex align-items-center gap-2 gap-sm-3 ms-auto me-1 me-lg-0">
+                <!-- Notificaciones (Izquierda del grupo) -->
+                <div class="nav-notifications" id="notificationsDropdown">
+                    <button class="notification-toggle btn btn-link text-white p-0 position-relative d-flex align-items-center justify-content-center" id="notificationsToggle" style="text-decoration: none; width: 35px; height: 35px;">
+                        <i class="bi bi-bell-fill fs-5"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="notificationCount" style="font-size: 0.65rem;">0</span>
+                    </button>
+                    
+                    <div class="notification-dropdown">
+                        <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0 fw-bold">Notificaciones</h6>
+                            <button id="btnMarkAllRead" class="btn btn-link btn-sm text-decoration-none p-0" style="color: var(--tc-primary);">Marcar leídas</button>
+                        </div>
+                        <div class="notification-list p-0" id="notificationList" style="max-height: 300px; overflow-y: auto;"></div>
+                        <div class="p-2 text-center bg-light border-top rounded-bottom">
+                            <a href="notificaciones.html" class="text-decoration-none fw-semibold small" style="color: var(--tc-primary);">Ver todas las notificaciones</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botón Hamburguesa en Medio (Solo Móvil/Tablet < 992px) -->
+                <button class="menu-toggle btn btn-link text-white p-0 border-0 fs-3 d-lg-none" type="button">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <!-- Perfil Dropdown (Extrema Derecha) -->
+                <div class="nav-dropdown" id="profileDropdown">
+                    <button class="dropdown-toggle btn btn-link text-white p-0 text-decoration-none d-flex align-items-center justify-content-center" id="profileToggle" type="button" aria-expanded="false" aria-haspopup="true" style="width: 35px; height: 35px; cursor: pointer;">
+                        <div class="rounded-circle bg-white text-dark d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                    </button>
+                    
+                    <div class="dropdown-menu" role="menu">
+                        <div class="p-3 border-bottom bg-light rounded-top">
+                            <div class="fw-bold text-dark" id="dropdownUserName">Usuario</div>
+                            <div class="small text-muted text-uppercase" id="dropdownUserRole">Administrador</div>
+                            <div class="small text-muted text-truncate mt-1" id="dropdownUserEmail" style="font-size: 0.78rem; max-width: 220px;"></div>
+                        </div>
+                        <div class="py-2">
+                            <a href="perfil.html" class="dropdown-item"><i class="bi bi-person-circle me-2"></i> Mi Perfil</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item text-danger logout" id="btnLogout"><i class="bi bi-box-arrow-right me-2"></i> Cerrar Sesión</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nav Menu controlled by ui.js -->
+            <div class="nav-menu">
+                <a href="dashboard.html" class="nav-link">Inicio</a>
+                <a href="resumen.html" class="nav-link active">Reportes</a>
+                <a href="unidades.html" class="nav-link">Unidades</a>
+                <a href="servicios.html" class="nav-link">Mantenimientos</a>
+                <a href="refacciones.html" class="nav-link">Refacciones</a>
+                <a href="herramientas.html" class="nav-link">Herramientas</a>
+                <a href="empleados.html" class="nav-link">Empleados</a>
+                <a href="centros.html" class="nav-link" id="navCentros" style="display: none;">Centros Operativos</a>
+                <a href="usuarios.html" class="nav-link" id="navUsuarios" style="display: none;">Usuarios</a>
+            </div>
+            
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container py-4 py-lg-5">
+        
+        <!-- Print Header (Only visible on print) -->
+        <div class="print-header">
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <img src="assets/img/logo_interno.png" alt="Logo" style="height: 40px; filter: grayscale(100%);">
+                <h2 class="mb-0 fw-bold text-dark" style="margin: 0;">SIGMURH - Resumen Operativo Ejecutivo</h2>
+            </div>
+            <p class="text-muted mb-0" id="printDateRange">Periodo del reporte: </p>
+            <p class="text-muted small">Generado el: <span id="printCurrentDate"></span></p>
+        </div>
+
+        <!-- CABECERA PRINCIPAL -->
+        <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm mb-5 border-start border-4 border-primary d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 no-print">
+            <div>
+                <h1 class="display-6 fw-bold mb-2" style="color: var(--tc-header);">Centro de Reportes</h1>
+                <p class="text-secondary fs-5 mb-0">Visión global de la operación, métricas de rendimiento y trazabilidad total.</p>
+            </div>
+            <div class="d-none d-md-flex gap-2">
+                <button class="btn btn-outline-danger px-4 py-2 shadow-sm rounded-pill d-none me-2" id="btnRunAudit" onclick="runInventoryAudit()">
+                    <i class="bi bi-shield-check me-2"></i>Auditar Inventario
+                </button>
+                <button class="btn btn-tc-primary px-4 py-2 rounded-pill fw-semibold shadow-sm d-flex align-items-center" onclick="window.print()">
+                    <i class="bi bi-printer me-2"></i>Exportar Resumen
+                </button>
+            </div>
+        </div>
+
+        <!-- Selector de Pestañas Principal -->
+        <ul class="nav nav-pills justify-content-center mb-4 gap-2 no-print" id="resumenTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="tab-btn-dashboard" type="button" onclick="switchResumenTab('dashboard')">
+              <i class="bi bi-bar-chart-steps me-2"></i>Dashboard Ejecutivo
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-btn-trazabilidad" type="button" onclick="switchResumenTab('trazabilidad')">
+              <i class="bi bi-clock-history me-2"></i>Trazabilidad
+            </button>
+          </li>
+        </ul>
+
+        <!-- Pestaña 1: Dashboard Ejecutivo -->
+        <div id="panel-dashboard" class="tab-pane-resumen">
+
+        <!-- SELECTOR DE FECHAS -->
+        <div class="card border-0 shadow-sm rounded-4 mb-5 no-print">
+            <div class="card-body p-4">
+                <div class="row g-4 align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label text-primary fw-bold text-uppercase small" style="letter-spacing: 1px;">
+                            <i class="bi bi-calendar3 me-2"></i>Fecha de Inicio
+                        </label>
+                        <input type="date" id="global_fecha_inicio" class="form-control bg-light">
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label text-primary fw-bold text-uppercase small" style="letter-spacing: 1px;">
+                            <i class="bi bi-calendar3-fill me-2"></i>Fecha de Fin
+                        </label>
+                        <input type="date" id="global_fecha_fin" class="form-control bg-light">
+                    </div>
+                    <div class="col-md-2">
+                        <button id="btnActualizarDash" class="btn btn-outline-secondary w-100 fw-bold">
+                            <i class="bi bi-arrow-clockwise me-2"></i>Actualizar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPIs SUPERIORES -->
+        <h4 class="section-header">Indicadores Clave</h4>
+        <div class="row g-4 mb-5" id="kpiContainer">
+            <!-- 1. Mantenimientos -->
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="kpi-card" style="--kpi-color: #3B82F6;">
+                    <div class="kpi-icon"><i class="bi bi-tools"></i></div>
+                    <div class="kpi-content">
+                        <div class="kpi-value" id="kpi-mant" data-value="0">0</div>
+                        <p class="kpi-label">Servicios Realizados</p>
+                    </div>
+                </div>
+            </div>
+            <!-- 2. Costo Total -->
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="kpi-card clickable-card" style="--kpi-color: #10B981;" id="kpi-costo-card" onclick="openInversionModal()" title="Clic para ver desglose de inversión">
+                    <div class="kpi-icon"><i class="bi bi-currency-dollar"></i></div>
+                    <div class="kpi-content">
+                        <div style="display:flex;align-items:center;gap:0.4rem;">
+                            <div class="kpi-value" id="kpi-costo" data-value="0">$0</div>
+                            <i class="bi bi-arrow-up-right-circle-fill" style="font-size:0.9rem;color:#10B981;opacity:0.7;"></i>
+                        </div>
+                        <p class="kpi-label">Inversión Mantenimientos <span style="font-size:0.7rem;opacity:0.6;">(clic para desglose)</span></p>
+                    </div>
+                </div>
+            </div>
+            <!-- 3. Herramientas Prestadas -->
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="kpi-card clickable-card" style="--kpi-color: #F59E0B; cursor: pointer;" onclick="window.location.href='herramientas.html?tab=prestamos'" title="Ver préstamos pendientes de herramientas">
+                    <div class="kpi-icon"><i class="bi bi-wrench-adjustable"></i></div>
+                    <div class="kpi-content">
+                        <div class="kpi-value" id="kpi-herr-prestadas" data-value="0">0</div>
+                        <p class="kpi-label">Herramientas Prestadas <span style="font-size:0.7rem;opacity:0.6;">(clic para ver)</span></p>
+                    </div>
+                </div>
+            </div>
+            <!-- 4. Herramientas Dañadas -->
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="kpi-card clickable-card" style="--kpi-color: #EF4444; cursor: pointer;" onclick="window.location.href='notificaciones.html?tab=herramientas'" title="Ver notificaciones de herramientas">
+                    <div class="kpi-icon"><i class="bi bi-exclamation-triangle"></i></div>
+                    <div class="kpi-content">
+                        <div class="kpi-value" id="kpi-herr-danadas" data-value="0">0</div>
+                        <p class="kpi-label">Herramientas Dañadas/Extrav. <span style="font-size:0.7rem;opacity:0.6;">(clic para ver)</span></p>
+                    </div>
+                </div>
+            </div>
+            <!-- 5. Refacciones Stock Bajo -->
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="kpi-card clickable-card" style="--kpi-color: #F97316; cursor: pointer;" onclick="window.location.href='notificaciones.html?tab=inventario'" title="Ver notificaciones de refacciones con bajo stock">
+                    <div class="kpi-icon"><i class="bi bi-box-seam"></i></div>
+                    <div class="kpi-content">
+                        <div class="kpi-value" id="kpi-stock" data-value="0">0</div>
+                        <p class="kpi-label">Refacciones Stock Bajo <span style="font-size:0.7rem;opacity:0.6;">(clic para ver)</span></p>
+                    </div>
+                </div>
+            </div>
+            <!-- 6. Unidades Activas -->
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="kpi-card clickable-card" style="--kpi-color: #6366F1; cursor: pointer;" onclick="window.location.href='unidades.html'" title="Ver todas las unidades">
+                    <div class="kpi-icon"><i class="bi bi-truck"></i></div>
+                    <div class="kpi-content">
+                        <div class="kpi-value" id="kpi-unidades" data-value="0">0 <span style="font-size: 1rem; color: #9CA3AF; font-weight: 500;" id="kpi-unidades-inactivas">/ 0 inact</span></div>
+                        <p class="kpi-label">Unidades Activas <span style="font-size:0.7rem;opacity:0.6;">(clic para ver)</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GRÁFICAS VISUALES -->
+        <h4 class="section-header">Análisis Visual</h4>
+        <div class="row g-4 mb-5">
+            <!-- Gráfica 1: Doughnut (Tipos de Mant) -->
+            <div class="col-12 col-lg-6">
+                <div class="chart-card">
+                    <h5 class="chart-title"><i class="bi bi-pie-chart-fill text-tc-primary"></i> Mantenimientos por Tipo</h5>
+                    <div class="chart-container">
+                        <canvas id="chartMantTipos"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Gráfica 2: Bar (Costos) -->
+            <div class="col-12 col-lg-6">
+                <div class="chart-card">
+                    <h5 class="chart-title"><i class="bi bi-bar-chart-fill text-tc-primary"></i> Desglose de Costos ($)</h5>
+                    <div class="chart-container">
+                        <canvas id="chartCostos"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Gráfica 3: PolarArea/Pie (Herramientas) -->
+            <div class="col-12 col-lg-6">
+                <div class="chart-card">
+                    <h5 class="chart-title"><i class="bi bi-tools text-tc-primary"></i> Estado de Herramientas</h5>
+                    <div class="chart-container">
+                        <canvas id="chartHerramientas"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Gráfica 4: Line (Refacciones temporal) -->
+            <div class="col-12 col-lg-6">
+                <div class="chart-card">
+                    <h5 class="chart-title"><i class="bi bi-graph-up text-tc-primary"></i> Movimientos de Refacciones</h5>
+                    <div class="chart-container">
+                        <canvas id="chartRefacciones"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- REPORTES DETALLADOS (ORIGINAL) -->
+        <div class="no-print">
+            <h4 class="section-header mb-4">Reportes Detallados y Exportación</h4>
+            <div class="card border-0 shadow-sm rounded-4 mb-5 bg-white">
+                <div class="card-body p-4 p-md-5">
+                    <p class="text-center text-muted mb-4">Haga clic en una categoría para generar una lista detallada basada en las fechas seleccionadas.</p>
+                    <div class="row g-4">
+                        <div class="col-sm-6 col-xl-3">
+                            <div class="card h-100 shadow-sm border-0 module-card text-center bg-light" onclick="generarReporte('mantenimientos')">
+                                <div class="card-body p-4 d-flex flex-column align-items-center justify-content-center">
+                                    <img src="assets/img/icon_servicios.png" alt="Mantenimientos" class="img-fluid mb-3" style="height: 50px; object-fit: contain;">
+                                    <h6 class="fw-bold text-dark mb-0">Lista de Mantenimientos</h6>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-xl-3">
+                            <div class="card h-100 shadow-sm border-0 module-card text-center bg-light" onclick="generarReporte('refacciones')">
+                                <div class="card-body p-4 d-flex flex-column align-items-center justify-content-center">
+                                    <img src="assets/img/icon_refacciones.png" alt="Refacciones" class="img-fluid mb-3" style="height: 50px; object-fit: contain;">
+                                    <h6 class="fw-bold text-dark mb-0">Stock de Refacciones</h6>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-xl-3">
+                            <div class="card h-100 shadow-sm border-0 module-card text-center bg-light" onclick="generarReporte('herramientas')">
+                                <div class="card-body p-4 d-flex flex-column align-items-center justify-content-center">
+                                    <img src="assets/img/icon_herramientas.png" alt="Herramientas" class="img-fluid mb-3" style="height: 50px; object-fit: contain;">
+                                    <h6 class="fw-bold text-dark mb-0">Estado de Herramientas</h6>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-xl-3">
+                            <div class="card h-100 shadow-sm border-0 module-card text-center bg-light" onclick="generarReporte('historial_general')">
+                                <div class="card-body p-4 d-flex flex-column align-items-center justify-content-center">
+                                    <img src="assets/img/1.png" alt="Movimientos" class="img-fluid mb-3" style="height: 50px; object-fit: contain;" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgZmlsbD0iY3VycmVudENvbG9yIiBjbGFzcz0iYmkgYmktZmlsZS1lYXJtYXJrLWJhci1ncmFwaCIgdmlld0JveD0iMCAwIDE2IDE2Ij4gPHBhdGggZD0iTTEwIDEzLjVWMThhMSAxIDAgMCAxLTEgMUg0YTEgMSAwIDAgMS0xLTFWM2ExIDEgMCAwIDEgMS0xaDQuNXYzQTF5RTYwMTAwMSAxMCAzLjV6bS00IDJ2LTRoMXY0SDZ6bS0yIDB2LTJoMXYySDR6bTMgMHYtNmgxdjZIN3oiLz4gPC9zdmc+'">
+                                    <h6 class="fw-bold text-dark mb-0">Historial Operativo</h6>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESULTADOS (LISTA BONITA ABAJO) - ORIGINAL -->
+        <div id="reportePreviewContainer" style="display: none;" class="mb-5 no-print">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 p-3 rounded-3 bg-white shadow-sm border-start border-4 border-accent">
+                <div>
+                    <h3 id="previewTitle" class="fw-bold text-dark mb-1">Resultados del Reporte</h3>
+                    <p class="text-muted small mb-0">Se muestran los registros encontrados en el periodo seleccionado.</p>
+                </div>
+                <button class="btn btn-tc-primary shadow-sm px-4 py-2 text-nowrap rounded-pill" onclick="imprimirReporteActual()">
+                    <i class="bi bi-printer-fill me-2"></i> Imprimir Lista
+                </button>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-body p-0">
+                    <div id="previewBody" class="table-responsive bg-white">
+                        <!-- La tabla HTML será inyectada aquí por reportes.js -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div> <!-- Fin de panel-dashboard -->
+
+        <!-- Pestaña 2: Trazabilidad (Migración Completa de Trazabilidad) -->
+        <div id="panel-trazabilidad" class="tab-pane-resumen d-none no-print">
+
+            <!-- Categorías y Filtros Panel -->
+            <div class="card shadow-sm border border-light mb-4 rounded-4 bg-white overflow-hidden">
+              <!-- Pestañas (Segmented Buttons) -->
+              <div class="border-bottom bg-light">
+                <ul class="nav nav-tabs border-0" id="traceTabs" role="tablist">
+                  <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="tab-refacciones" data-bs-toggle="tab" data-bs-target="#panel-refacciones" type="button" role="tab" onclick="setCategory('refacciones')">
+                      <i class="bi bi-box-seam me-1"></i>Refacciones
+                    </button>
+                  </li>
+                  <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tab-unidades" data-bs-toggle="tab" data-bs-target="#panel-unidades" type="button" role="tab" onclick="setCategory('unidades')">
+                      <i class="bi bi-truck me-1"></i>Unidades
+                    </button>
+                  </li>
+                  <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tab-mantenimientos" data-bs-toggle="tab" data-bs-target="#panel-mantenimientos" type="button" role="tab" onclick="setCategory('mantenimientos')">
+                      <i class="bi bi-tools me-1"></i>Mantenimientos
+                    </button>
+                  </li>
+                  <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tab-herramientas" data-bs-toggle="tab" data-bs-target="#panel-herramientas" type="button" role="tab" onclick="setCategory('herramientas')">
+                      <i class="bi bi-wrench me-1"></i>Herramientas
+                    </button>
+                  </li>
+                  <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tab-empleados" data-bs-toggle="tab" data-bs-target="#panel-empleados" type="button" role="tab" onclick="setCategory('empleados')">
+                      <i class="bi bi-person-badge me-1"></i>Empleados
+                    </button>
+                  </li>
+                  <li class="nav-item d-none" role="presentation" id="tabContainerUsuarios">
+                    <button class="nav-link text-danger" id="tab-usuarios" data-bs-toggle="tab" data-bs-target="#panel-usuarios" type="button" role="tab" onclick="setCategory('usuarios')">
+                      <i class="bi bi-people me-1"></i>Usuarios
+                    </button>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="p-4">
+                <form id="filterForm" onsubmit="event.preventDefault(); applyFilters();">
+                  <div class="row g-3 align-items-end" id="dynamicFiltersContainer">
+                    <!-- Text Search -->
+                    <div class="col-md-4 filter-group" data-groups="all">
+                      <label for="searchQuery" class="form-label small fw-semibold text-muted text-uppercase">Buscador</label>
+                      <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" id="searchQuery" class="form-control bg-light border-start-0" placeholder="Buscar texto o folio...">
+                      </div>
+                    </div>
+                    
+
+
+                    <!-- Usuario Filter -->
+                    <div class="col-md-4 filter-group" data-groups="refacciones,usuarios,unidades,mantenimientos,herramientas,empleados">
+                      <label for="filterUsuario" class="form-label small fw-semibold text-muted text-uppercase">Usuario</label>
+                      <select id="filterUsuario" class="form-select bg-light">
+                        <option value="">Todos los usuarios</option>
+                      </select>
+                    </div>
+
+                    <!-- Acción realizada (Refacciones) Filter -->
+                    <div class="col-md-4 filter-group" data-groups="refacciones">
+                      <label for="filterTipo" class="form-label small fw-semibold text-muted text-uppercase">Acción realizada</label>
+                      <select id="filterTipo" class="form-select bg-light">
+                        <option value="">Todas las acciones</option>
+                        <option value="ALTA_REFACCION">Alta</option>
+                        <option value="EDICION_REFACCION">Edición</option>
+                        <option value="ELIMINACION_REFACCION">Eliminación</option>
+                        <option value="ENTRADA_STOCK">Entrada</option>
+                        <option value="SALIDA_STOCK">Salida</option>
+                        <option value="AJUSTE_POSITIVO">Ajuste</option>
+                        <option value="USO_EN_MANTENIMIENTO">Consumo en mantenimiento</option>
+                        <option value="DEVOLUCION_MANTENIMIENTO">Devolución de mantenimiento</option>
+                      </select>
+                    </div>
+
+                    <!-- Acción realizada (Unidades) Filter -->
+                    <div class="col-md-4 filter-group" data-groups="unidades">
+                      <label for="filterTipoUnidades" class="form-label small fw-semibold text-muted text-uppercase">Acción realizada</label>
+                      <select id="filterTipoUnidades" class="form-select bg-light">
+                        <option value="">Todas las acciones</option>
+                        <option value="ALTA_UNIDAD">Alta</option>
+                        <option value="EDICION_UNIDAD">Edición</option>
+                        <option value="ELIMINACION_UNIDAD">Eliminación</option>
+                        <option value="CAMBIO_ESTADO_UNIDAD">Cambio de estado</option>
+                        <option value="CAMBIO_INTERVALO_MANTENIMIENTO">Cambio de horómetro</option>
+                        <option value="CAMBIO_TIPO_INTERVALO">Cambio de kilometraje</option>
+                        <option value="ASIGNACION_EMPLEADO">Asignación de Empleado</option>
+                        <option value="DESASIGNACION_EMPLEADO">Desasignación de Empleado</option>
+                        <option value="SERVICIO_MECANICO_REGISTRADO">Servicio Registrado</option>
+                        <option value="INCIDENCIA_REPORTADA">Incidencia Reportada</option>
+                      </select>
+                    </div>
+
+                    <!-- Acción realizada (Mantenimientos) Filter -->
+                    <div class="col-md-4 filter-group" data-groups="mantenimientos">
+                      <label for="filterTipoMantenimientos" class="form-label small fw-semibold text-muted text-uppercase">Acción realizada</label>
+                      <select id="filterTipoMantenimientos" class="form-select bg-light">
+                        <option value="">Todas las acciones</option>
+                        <option value="ALTA_MANTENIMIENTO">Registro</option>
+                        <option value="EDICION_MANTENIMIENTO">Edición</option>
+                        <option value="ELIMINACION_MANTENIMIENTO">Eliminación</option>
+                        <option value="REFACCIONES_AGREGADAS">Refacciones agregadas</option>
+                        <option value="REFACCIONES_MODIFICADAS">Refacciones modificadas</option>
+                        <option value="REFACCIONES_ELIMINADAS">Refacciones eliminadas</option>
+                      </select>
+                    </div>
+
+                    <!-- Acción realizada (Herramientas) Filter -->
+                    <div class="col-md-4 filter-group" data-groups="herramientas">
+                      <label for="filterTipoHerramientas" class="form-label small fw-semibold text-muted text-uppercase">Acción realizada</label>
+                      <select id="filterTipoHerramientas" class="form-select bg-light">
+                        <option value="">Todas las acciones</option>
+                        <option value="ALTA_HERRAMIENTA">Alta</option>
+                        <option value="EDICION_HERRAMIENTA">Edición</option>
+                        <option value="ELIMINACION_HERRAMIENTA">Eliminación</option>
+                        <option value="PRESTAMO_HERRAMIENTA">Préstamo</option>
+                        <option value="DEVOLUCION_HERRAMIENTA">Devolución</option>
+                        <option value="ASIGNACION_EMPLEADO">Asignación</option>
+                        <option value="REASIGNACION">Reasignación</option>
+                        <option value="HERRAMIENTA_DANADA">Herramienta dañada</option>
+                        <option value="HERRAMIENTA_REPARADA">Recuperación</option>
+                        <option value="CAMBIO_ESTADO_HERRAMIENTA">Cambio de estado</option>
+                      </select>
+                    </div>
+
+                    <!-- Acción realizada (Empleados) Filter -->
+                    <div class="col-md-4 filter-group" data-groups="empleados">
+                      <label for="filterTipoEmpleados" class="form-label small fw-semibold text-muted text-uppercase">Acción realizada</label>
+                      <select id="filterTipoEmpleados" class="form-select bg-light">
+                        <option value="">Todas las acciones</option>
+                        <option value="ALTA_EMPLEADO">Alta</option>
+                        <option value="EDICION_EMPLEADO">Edición</option>
+                        <option value="BAJA_EMPLEADO">Eliminación</option>
+                        <option value="PRESTAMO_HERRAMIENTA">Préstamo de herramienta</option>
+                        <option value="DEVOLUCION_HERRAMIENTA">Devolución de herramienta</option>
+                        <option value="ASIGNACION_HERRAMIENTA">Asignación de herramienta</option>
+                        <option value="DESASIGNACION_HERRAMIENTA">Reasignación de herramienta</option>
+                      </select>
+                    </div>
+
+                    <!-- Acción realizada (Usuarios) Filter -->
+                    <div class="col-md-4 filter-group" data-groups="usuarios">
+                      <label for="filterTipoUsuarios" class="form-label small fw-semibold text-muted text-uppercase">Acción realizada</label>
+                      <select id="filterTipoUsuarios" class="form-select bg-light">
+                        <option value="">Todas las acciones</option>
+                        <option value="ALTA_USUARIO">Alta</option>
+                        <option value="EDICION_USUARIO">Edición</option>
+                        <option value="ELIMINACION_USUARIO">Eliminación</option>
+                        <option value="LOGIN_USUARIO">Inicio de sesión</option>
+                        <option value="LOGOUT_USUARIO">Cierre de sesión</option>
+                        <option value="CAMBIO_PASSWORD">Cambio de contraseña</option>
+                        <option value="CAMBIO_ROL">Cambio de rol</option>
+                      </select>
+                    </div>
+
+                    <!-- Empleado Filter -->
+                    <div class="col-md-4 filter-group" data-groups="herramientas">
+                      <label for="filterEmpleadoTrace" class="form-label small fw-semibold text-muted text-uppercase">Empleado</label>
+                      <select id="filterEmpleadoTrace" class="form-select bg-light">
+                        <option value="">Todos los empleados</option>
+                      </select>
+                    </div>
+
+                    <!-- Estado Herramienta Filter -->
+                    <div class="col-md-4 filter-group" data-groups="herramientas">
+                      <label for="filterEstadoHerramientaTrace" class="form-label small fw-semibold text-muted text-uppercase">Estado Herramienta</label>
+                      <select id="filterEstadoHerramientaTrace" class="form-select bg-light">
+                        <option value="">Cualquier estado</option>
+                        <option value="disponible">Disponible</option>
+                        <option value="prestada">Prestada</option>
+                        <option value="asignada_empleado">Asignada a Empleado</option>
+                        <option value="mantenimiento">En Mantenimiento</option>
+                        <option value="danada">Dañada</option>
+                        <option value="extraviada">Extraviada</option>
+                        <option value="baja">Baja</option>
+                      </select>
+                    </div>
+
+
+                    <!-- Dates -->
+                    <div class="col-md-5 filter-group" data-groups="refacciones,usuarios,unidades,mantenimientos,herramientas,empleados">
+                      <label class="form-label small fw-semibold text-muted text-uppercase">Rango de Fechas</label>
+                      <div class="input-group">
+                        <input type="date" id="fechaInicio" class="form-control bg-light" title="Fecha Inicio">
+                        <span class="input-group-text bg-light text-muted">a</span>
+                        <input type="date" id="fechaFin" class="form-control bg-light" title="Fecha Fin">
+                      </div>
+                    </div>
+
+                    <!-- Sort -->
+                    <div class="col-md-3 filter-group" data-groups="all">
+                      <label for="orderBy" class="form-label small fw-semibold text-muted text-uppercase">Ordenar por</label>
+                      <select id="orderBy" class="form-select bg-light">
+                        <option value="fecha_desc">Más reciente</option>
+                        <option value="fecha_asc">Más antiguo</option>
+                        <option value="qty_desc">Mayor cantidad</option>
+                        <option value="qty_asc">Menor cantidad</option>
+                      </select>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="col-md-4 filter-group" data-groups="all">
+                      <div class="d-flex gap-2 w-100">
+                        <button type="button" class="btn btn-light border rounded-pill py-2 flex-grow-1" onclick="resetFilters()">
+                          Limpiar
+                        </button>
+                        <button type="submit" class="btn btn-primary rounded-pill py-2 flex-grow-1">
+                          Filtrar
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Trace List Container -->
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden mb-4 bg-white">
+              <div class="p-3 border-bottom bg-light d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                <div class="d-flex align-items-center gap-2">
+                  <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-list-ul me-2 text-primary"></i>Historial de Movimientos</h5>
+                  <span class="badge bg-dark rounded-pill fw-semibold fs-7" id="totalRecords">0 registros</span>
+                </div>
+                
+                <!-- View Toggle & Export Dropdown -->
+                <div class="d-flex gap-2 align-items-center flex-wrap">
+                  <div class="btn-group btn-group-sm rounded-pill border overflow-hidden bg-white shadow-sm" role="group">
+                    <button type="button" class="btn btn-light active py-2 px-3 fw-semibold border-0" id="btnViewTable" onclick="toggleView('table')">
+                      <i class="bi bi-table me-1"></i>Tabla
+                    </button>
+                    <button type="button" class="btn btn-light py-2 px-3 fw-semibold border-0" id="btnViewTimeline" onclick="toggleView('timeline')">
+                      <i class="bi bi-clock-history me-1"></i>Línea de Tiempo
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Table View wrapper -->
+              <div id="tableViewWrapper" class="table-responsive bg-white">
+                <table class="table table-hover table-trace align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th scope="col" class="ps-3" style="width: 80px;">Folio</th>
+                      <th scope="col" style="width: 140px;">Fecha/Hora</th>
+                      <th scope="col">Refacción</th>
+                      <th scope="col" style="width: 180px;">Tipo de Movimiento</th>
+                      <th scope="col" style="text-align: right; width: 100px;">Cantidad</th>
+                      <th scope="col" style="width: 160px;">Stock Antes → Después</th>
+                      <th scope="col" style="width: 180px;">Usuario</th>
+                      <th scope="col" class="text-center" style="width: 70px;">Ver</th>
+                    </tr>
+                  </thead>
+                  <tbody id="traceListBody">
+                    <!-- Populated dynamically by JS -->
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Timeline View wrapper -->
+              <div id="timelineViewWrapper" class="p-4 d-none">
+                <div class="timeline-container" id="timelineContainerBody">
+                  <!-- Populated dynamically by JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Pagination -->
+            <nav class="d-flex justify-content-between align-items-center mb-5" aria-label="Navegación de historial">
+              <div class="text-secondary small">
+                Mostrando de <span id="pagStart">0</span> a <span id="pagEnd">0</span> de <span id="pagTotal">0</span> movimientos
+              </div>
+              <ul class="pagination pagination-sm mb-0" id="paginationControls">
+                <!-- Dynamic paginator -->
+              </ul>
+            </nav>
+        </div>
+
+        <!-- Floating Action Buttons (Solo Móvil < 768px) -->
+        <div class="fab-container d-md-none position-fixed bottom-0 end-0 p-3 d-flex flex-column align-items-end gap-2 no-print" style="z-index: 1040;">
+            <!-- Auditar Inventario FAB (solo visible para administrador_sistema) -->
+            <button type="button" class="btn btn-white bg-white shadow-lg border border-2 border-danger text-danger rounded-circle d-flex align-items-center justify-content-center d-none" 
+                    id="mobileBtnRunAudit" onclick="runInventoryAudit()" title="Auditar Inventario" aria-label="Auditar Inventario"
+                    style="width: 48px; height: 48px; font-size: 1.25rem;">
+                <i class="bi bi-shield-check"></i>
+            </button>
+            <!-- Exportar Resumen FAB -->
+            <button type="button" class="btn btn-primary shadow-lg rounded-circle d-flex align-items-center justify-content-center text-white" 
+                    onclick="window.print()" title="Exportar Resumen" aria-label="Exportar Resumen"
+                    style="width: 56px; height: 56px; font-size: 1.5rem; background-color: var(--tc-primary) !important; border: none;">
+                <i class="bi bi-printer"></i>
+            </button>
+        </div>
+    </main>
+
+    <!-- Modal: Detail Trace View -->
+    <div class="modal-overlay" id="movimientoDetailModal">
+        <div class="modal-container">
+            <div class="p-4 border-bottom bg-light d-flex justify-content-between align-items-center rounded-top">
+                <h5 class="mb-0 fw-bold text-dark text-start"><i class="bi bi-info-circle-fill me-2 text-primary"></i>Detalle de Movimiento #<span id="detId">0</span></h5>
+                <button type="button" class="btn-close" onclick="closeDetailModal()"></button>
+            </div>
+            <div class="p-4">
+                <div class="row g-3">
+                    <div class="col-6 text-start">
+                        <label class="form-label-tc text-uppercase">Fecha y Hora</label>
+                        <div class="fw-semibold text-dark" id="detFechaHora">--</div>
+                    </div>
+                    <div class="col-6 text-start">
+                        <label class="form-label-tc text-uppercase">Tipo de Movimiento</label>
+                        <div id="detTipoBadge">--</div>
+                    </div>
+                    
+                    <div class="col-12">
+                        <hr class="my-1">
+                    </div>
+
+                    <div class="col-12 text-start">
+                        <label class="form-label-tc text-uppercase" id="detRefaccionLabel">Refacción</label>
+                        <div class="fw-bold text-primary fs-5" id="detRefaccion">--</div>
+                        <div class="text-secondary small" id="detRefDetail">--</div>
+                    </div>
+                    
+                    <div class="col-6 text-start">
+                        <label class="form-label-tc text-uppercase" id="detCantidadLabel">Cantidad Afectada</label>
+                        <div class="fw-bold text-dark fs-5" id="detCantidad">--</div>
+                    </div>
+                    <div class="col-6 text-start" id="detStockCol">
+                        <label class="form-label-tc text-uppercase">Auditoría de Stock</label>
+                        <div class="fw-semibold text-dark" id="detStockAntesDespues">--</div>
+                    </div>
+
+                    <div class="col-12">
+                        <hr class="my-1">
+                    </div>
+
+                    <div class="col-6 text-start">
+                        <label class="form-label-tc text-uppercase">Usuario / Ejecutor</label>
+                        <div class="fw-semibold text-dark" id="detUsuario">--</div>
+                        <div class="text-secondary small text-uppercase" id="detRol">--</div>
+                    </div>
+                    <div class="col-6 text-start">
+                        <label class="form-label-tc text-uppercase">Origen / Módulo</label>
+                        <div class="fw-semibold text-dark" id="detOrigenModulo">--</div>
+                    </div>
+
+                    <div class="col-12 text-start">
+                        <label class="form-label-tc text-uppercase">Unidad Relacionada</label>
+                        <div class="fw-semibold text-dark" id="detUnidad">Ninguna</div>
+                    </div>
+
+                    <div class="col-12 text-start" id="detServicioContainer">
+                        <label class="form-label-tc text-uppercase">Mantenimiento Relacionado</label>
+                        <div class="fw-semibold text-dark" id="detServicio">Ninguno</div>
+                    </div>
+
+                    <div class="col-12 text-start">
+                        <label class="form-label-tc text-uppercase">Observaciones / Motivo</label>
+                        <div class="p-3 bg-light rounded-3 text-secondary border fs-7" style="white-space: pre-wrap;" id="detObservaciones">--</div>
+                    </div>
+                </div>
+                <div class="mt-4 text-end">
+                    <button type="button" class="btn btn-secondary px-4 py-2 rounded-pill" onclick="closeDetailModal()">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════ MODAL DE INVERSIÓN ══════════ -->
+    <div class="inv-modal-overlay" id="invModal" onclick="closeInversionModal(event)">
+        <div class="inv-modal" role="dialog" aria-modal="true" aria-labelledby="invModalTitle">
+            <!-- Header -->
+            <div class="inv-modal-header">
+                <button class="inv-modal-close" onclick="document.getElementById('invModal').classList.remove('open')" title="Cerrar">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+                <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem;">
+                    <div style="background:rgba(255,255,255,0.2);border-radius:12px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;">
+                        <i class="bi bi-currency-dollar"></i>
+                    </div>
+                    <div>
+                        <h2 id="invModalTitle">Desglose de Inversión</h2>
+                        <p id="inv-modal-periodo">Periodo seleccionado</p>
+                    </div>
+                </div>
+                <div class="inv-modal-total" id="inv-modal-total">$0.00</div>
+                <div style="font-size:0.8rem;opacity:0.7;margin-top:0.3rem;">Total invertido en mantenimiento</div>
+            </div>
+
+            <!-- Body -->
+            <div class="inv-modal-body">
+                <!-- Pills de resumen -->
+                <div class="row g-3 mb-4">
+                    <div class="col-4">
+                        <div class="inv-stat-pill">
+                            <span class="pill-val" id="inv-pill-mano">$0</span>
+                            <span class="pill-lbl">Mano de Obra</span>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="inv-stat-pill">
+                            <span class="pill-val" id="inv-pill-refacc">$0</span>
+                            <span class="pill-lbl">Refacciones</span>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="inv-stat-pill">
+                            <span class="pill-val" id="inv-pill-serv">0</span>
+                            <span class="pill-lbl">Servicios</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráficas -->
+                <div class="row g-3">
+                    <!-- Doughnut distribución -->
+                    <div class="col-12 col-md-5">
+                        <div class="inv-chart-box">
+                            <p class="inv-section-title"><i class="bi bi-pie-chart-fill me-1"></i>Distribución del Costo</p>
+                            <canvas id="invChartDist"></canvas>
+                        </div>
+                    </div>
+                    <!-- Barras por tipo de mantenimiento -->
+                    <div class="col-12 col-md-7">
+                        <div class="inv-chart-box">
+                            <p class="inv-section-title"><i class="bi bi-bar-chart-horizontal-fill me-1"></i>Costo por Tipo de Mantenimiento</p>
+                            <canvas id="invChartTipos"></canvas>
+                        </div>
+                    </div>
+                    <!-- Barra de progreso visual mano de obra vs refacciones -->
+                    <div class="col-12">
+                        <div class="inv-chart-box">
+                            <p class="inv-section-title"><i class="bi bi-distribute-horizontal me-1"></i>Proporción Mano de Obra vs Refacciones</p>
+                            <div style="display:flex;align-items:center;gap:0.75rem;">
+                                <span style="font-size:0.8rem;font-weight:700;color:#3B82F6;min-width:80px;text-align:right;" id="inv-pct-mano">0%</span>
+                                <div style="flex:1;background:#E5E7EB;border-radius:99px;height:22px;overflow:hidden;position:relative;">
+                                    <div id="inv-bar-mano" style="height:100%;background:linear-gradient(90deg,#3B82F6,#60A5FA);border-radius:99px;transition:width 0.8s ease;width:0%;"></div>
+                                </div>
+                                <span style="font-size:0.8rem;font-weight:700;color:#F59E0B;min-width:80px;" id="inv-pct-refacc">0%</span>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;margin-top:0.4rem;font-size:0.75rem;color:#9CA3AF;padding:0 80px;">
+                                <span>Mano de Obra</span>
+                                <span>Refacciones</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS Libs -->
+    <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Custom Scripts -->
+    <script src="assets/js/ui.js?v=9"></script>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js?v=3"></script>
+    <script src="assets/js/auth.js?v=3"></script>
+    <script src="assets/js/center-switcher.js?v=1"></script>
+    <script src="assets/js/notifications.js?v=10"></script>
+    <script src="assets/js/reportes.js"></script>
+    
+    <!-- Combined Dashboard & Trazabilidad Logic -->
+    <script src="assets/js/resumen.js?v=2.0"></script>
+</body>
+
+</html>

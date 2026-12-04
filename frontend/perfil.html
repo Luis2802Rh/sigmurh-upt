@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil - SIGMURH</title>
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="assets/bootstrap-icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="assets/css/style.css?v=10">
+    <link rel="stylesheet" href="assets/css/responsive.css?v=9">
+
+    <!-- Custom Theme -->
+    <style>
+        :root {
+            --tc-primary: #A93720;
+            --tc-primary-hover: #832A1B;
+            --tc-accent: #009D85;
+            --tc-header: #7E2819;
+            --tc-bg-light: #F8F9FA;
+            --tc-border: #E5E7EB;
+            
+            --bs-body-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --bs-body-bg: var(--tc-bg-light);
+            --bs-primary: var(--tc-primary);
+        }
+
+        body {
+            font-family: var(--bs-body-font-family);
+            background-color: var(--bs-body-bg);
+            color: #333;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Navbar Customizations */
+        .navbar-tc,
+        .navbar-tc .container-fluid,
+        .navbar-tc > .container-fluid,
+        .navbar-header-actions,
+        .nav-dropdown,
+        #profileDropdown,
+        .nav-notifications,
+        #notificationsDropdown {
+            overflow: visible !important;
+        }
+
+        .navbar-tc {
+            background-color: var(--tc-header);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 0.75rem 0;
+            position: relative;
+            z-index: 1040;
+        }
+        
+        .navbar-tc .navbar-brand {
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #fff !important;
+        }
+
+        .navbar-tc .nav-link {
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .navbar-tc .nav-link:hover, .navbar-tc .nav-link.active {
+            background-color: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        /* Dropdowns compatibility con ui.js */
+        .nav-dropdown, .nav-notifications {
+            position: relative;
+        }
+        
+        .dropdown-menu, .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            left: auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            border: 1px solid var(--tc-border);
+            min-width: 240px;
+            max-width: min(300px, calc(100vw - 1rem));
+            z-index: 1060;
+            margin-top: 0;
+            overflow: hidden;
+        }
+        
+        .nav-dropdown.active .dropdown-menu,
+        .dropdown-menu.show,
+        .nav-notifications.active .notification-dropdown {
+            display: block !important;
+        }
+
+        .notification-dropdown {
+            min-width: 320px;
+        }
+
+        .dropdown-item {
+            padding: 0.75rem 1.25rem;
+            color: #4B5563;
+            font-weight: 500;
+            transition: background 0.2s;
+            text-decoration: none;
+            display: block;
+        }
+        
+        .dropdown-item:hover {
+            background-color: #F3F4F6;
+            color: var(--tc-primary);
+        }
+
+        /* Mobile Menu support para ui.js */
+        @media (max-width: 991.98px) {
+            .nav-menu {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background-color: var(--tc-header);
+                padding: 1rem;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            }
+            .nav-menu.show {
+                display: flex;
+            }
+            .nav-menu .nav-link {
+                width: 100%;
+            }
+        }
+        @media (min-width: 992px) {
+            .nav-menu {
+                display: flex !important;
+                flex-direction: row;
+                align-items: center;
+                gap: 0.5rem;
+            }
+        }
+
+        .btn-primary {
+            background-color: var(--tc-primary);
+            border-color: var(--tc-primary);
+        }
+        .btn-primary:hover {
+            background-color: var(--tc-primary-hover);
+            border-color: var(--tc-primary-hover);
+        }
+        .btn-outline-primary {
+            color: var(--tc-primary);
+            border-color: var(--tc-primary);
+        }
+        .btn-outline-primary:hover {
+            background-color: var(--tc-primary);
+            color: white;
+        }
+
+        .module-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .module-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1) !important;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1060;
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-custom {
+            background: #fff;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            position: relative;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar Bootstrap 5 -->
+    <nav class="navbar-tc">
+        <div class="container-fluid px-3 px-xl-4 d-flex justify-content-between align-items-center">
+            
+            <a href="index.html" class="navbar-brand d-flex align-items-center gap-2 text-decoration-none">
+                <img src="assets/img/logo_interno.png" alt="Logo SIGMURH" style="height: 35px; object-fit: contain;">
+                <span class="d-none d-sm-inline-block">SIGMURH</span>
+            </a>
+            
+            <!-- Acciones Derecha Header (Notificaciones + Hamburguesa en medio + Perfil a la derecha) -->
+            <div class="navbar-header-actions d-flex align-items-center gap-2 gap-sm-3 ms-auto me-1 me-lg-0">
+                <!-- Notificaciones (Izquierda del grupo) -->
+                <div class="nav-notifications" id="notificationsDropdown">
+                    <button class="notification-toggle btn btn-link text-white p-0 position-relative d-flex align-items-center justify-content-center" id="notificationsToggle" style="text-decoration: none; width: 35px; height: 35px;">
+                        <i class="bi bi-bell-fill fs-5"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="notificationCount" style="font-size: 0.65rem;">
+                            0
+                        </span>
+                    </button>
+                    
+                    <div class="notification-dropdown">
+                        <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0 fw-bold">Notificaciones</h6>
+                            <button id="btnMarkAllRead" class="btn btn-link btn-sm text-decoration-none p-0" style="color: var(--tc-primary);">Marcar leídas</button>
+                        </div>
+                        <div class="notification-list p-0" id="notificationList" style="max-height: 300px; overflow-y: auto;">
+                            <!-- Populated by JS -->
+                        </div>
+                        <div class="p-2 text-center bg-light border-top rounded-bottom">
+                            <a href="notificaciones.html" class="text-decoration-none fw-semibold small" style="color: var(--tc-primary);">Ver todas las notificaciones</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botón Hamburguesa en Medio (Solo Móvil/Tablet < 992px) -->
+                <button class="menu-toggle btn btn-link text-white p-0 border-0 fs-3 d-lg-none" type="button">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <!-- Perfil Dropdown (Extrema Derecha) -->
+                <div class="nav-dropdown" id="profileDropdown">
+                    <button class="dropdown-toggle btn btn-link text-white p-0 text-decoration-none d-flex align-items-center justify-content-center" id="profileToggle" type="button" aria-expanded="false" aria-haspopup="true" style="width: 35px; height: 35px; cursor: pointer;">
+                        <div class="rounded-circle bg-white text-dark d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                    </button>
+                    
+                    <div class="dropdown-menu" role="menu">
+                        <div class="p-3 border-bottom bg-light rounded-top">
+                            <div class="fw-bold text-dark" id="dropdownUserName">Usuario</div>
+                            <div class="small text-muted text-uppercase" id="dropdownUserRole">Administrador</div>
+                            <div class="small text-muted text-truncate mt-1" id="dropdownUserEmail" style="font-size: 0.78rem; max-width: 220px;"></div>
+                        </div>
+                        <div class="py-2">
+                            <a href="perfil.html" class="dropdown-item"><i class="bi bi-person-circle me-2"></i> Ver mi perfil</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item text-danger logout" id="btnLogout"><i class="bi bi-box-arrow-right me-2"></i> Cerrar sesión</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nav Menu controlled by ui.js -->
+            <div class="nav-menu">
+                <a href="dashboard.html" class="nav-link">Inicio</a>
+                <a href="resumen.html" class="nav-link">Reportes</a>
+                <a href="unidades.html" class="nav-link">Unidades</a>
+                <a href="servicios.html" class="nav-link">Mantenimientos</a>
+                <a href="refacciones.html" class="nav-link">Refacciones</a>
+                <a href="herramientas.html" class="nav-link">Herramientas</a>
+                <a href="empleados.html" class="nav-link">Empleados</a>
+                <a href="centros.html" class="nav-link" id="navCentros" style="display: none;">Centros Operativos</a>
+                <a href="usuarios.html" class="nav-link" id="navUsuarios" style="display: none;">Usuarios</a>
+            </div>
+            
+        </div>
+    </nav>
+
+    <main class="container py-4">
+        
+        <!-- Header Actions -->
+        <div class="bg-white p-4 rounded-3 shadow-sm mb-4 border-start border-4 border-primary d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h1 class="display-6 fw-bold mb-2" style="color: var(--tc-header); font-size: 1.75rem;">Mi Perfil</h1>
+                <p class="text-secondary mb-0">Administra tu información personal y credenciales de acceso.</p>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <!-- Contenedor para Alertas -->
+                <div id="profileAlertsContainer"></div>
+                
+                <div class="card module-card border-0 shadow-sm rounded-3 overflow-hidden">
+                    <div class="card-body p-4 p-md-5 text-center">
+                        <div id="perfilFotoContainer" class="position-relative d-inline-block mb-4">
+                            <div id="perfilIcono" class="bg-light rounded-circle text-primary d-flex align-items-center justify-content-center mx-auto shadow-sm border" style="width: 120px; height: 120px;">
+                                <i class="bi bi-person-fill" style="font-size: 4rem;"></i>
+                            </div>
+                            <img id="perfilFoto" src="" alt="Foto Perfil" class="rounded-circle shadow-sm border border-3 border-white mx-auto" style="display: none; width: 120px; height: 120px; object-fit: cover; aspect-ratio: 1/1;">
+                            
+                            <button type="button" id="btnPerfilCamera" class="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow border-0" style="width: 36px; height: 36px; cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" title="Cambiar foto de perfil" onclick="openPhotoChoiceModal()">
+                                <i class="bi bi-camera-fill"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="text-center w-100 mb-2">
+                            <h2 class="fw-bold text-dark mb-0 d-inline-block text-center" style="font-size: clamp(1.25rem, 4vw, 1.65rem); word-break: break-word; overflow: visible;">
+                                <span id="perfilNombre">Cargando...</span>
+                                <button class="btn btn-link text-muted p-0 fs-5 lh-1 btn-touch d-inline-flex align-items-center justify-content-center ms-1" onclick="openNameModal()" title="Editar nombre" style="vertical-align: middle; transition: color 0.2s;">
+                                    <i class="bi bi-pencil-square text-primary"></i>
+                                </button>
+                            </h2>
+                        </div>
+                        <div class="text-center mb-4">
+                            <p id="perfilRol" class="text-primary fw-semibold small text-uppercase mb-0 px-3 py-1 bg-light rounded-pill d-inline-block">Administrador</p>
+                        </div>
+                        
+                        <div class="text-start border-top pt-4 mb-4">
+                            <div class="mb-3 d-flex flex-row align-items-center gap-3 p-3 bg-light rounded-3 border text-start" style="display: flex !important; flex-direction: row !important; align-items: center !important;">
+                                <div class="bg-white p-2 rounded-circle shadow-sm text-primary d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px; min-width: 40px; min-height: 40px;">
+                                    <i class="bi bi-envelope-fill fs-5"></i>
+                                </div>
+                                <div class="flex-grow-1 text-start" style="min-width: 0; text-align: left !important;">
+                                    <div class="small text-muted text-uppercase fw-bold" style="font-size: 0.65rem; text-align: left !important;">Correo Electrónico</div>
+                                    <div class="fw-semibold text-dark text-break" id="perfilUsername" style="text-align: left !important; word-break: break-word;">-</div>
+                                </div>
+                            </div>
+                            <div class="mb-3 d-flex flex-row align-items-center gap-3 p-3 bg-light rounded-3 border text-start" style="display: flex !important; flex-direction: row !important; align-items: center !important;">
+                                <div class="bg-white p-2 rounded-circle shadow-sm text-primary d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px; min-width: 40px; min-height: 40px;">
+                                    <i class="bi bi-shield-lock-fill fs-5"></i>
+                                </div>
+                                <div class="flex-grow-1 text-start" style="min-width: 0; text-align: left !important;">
+                                    <div class="small text-muted text-uppercase fw-bold" style="font-size: 0.65rem; text-align: left !important;">Nivel de Acceso</div>
+                                    <div class="fw-semibold text-dark text-break" id="perfilRolText" style="text-align: left !important; word-break: break-word;">Acceso Total</div>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-row align-items-center gap-3 p-3 bg-light rounded-3 border text-start" style="display: flex !important; flex-direction: row !important; align-items: center !important;">
+                                <div class="bg-white p-2 rounded-circle shadow-sm text-primary d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px; min-width: 40px; min-height: 40px;">
+                                    <i class="bi bi-geo-alt-fill fs-5"></i>
+                                </div>
+                                <div class="flex-grow-1 text-start" style="min-width: 0; text-align: left !important;">
+                                    <div class="small text-muted text-uppercase fw-bold" style="font-size: 0.65rem; text-align: left !important;">Centro Operativo</div>
+                                    <div class="fw-semibold text-dark text-break" id="perfilCentro" style="text-align: left !important; word-break: break-word;">-</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Acciones Rápidas -->
+                        <div class="d-flex flex-column gap-3">
+                            <button class="btn btn-outline-primary fw-semibold py-2 rounded-pill" onclick="openPasswordModal()">
+                                <i class="bi bi-key-fill me-2"></i>Cambiar Contraseña
+                            </button>
+                            <button class="btn btn-outline-primary fw-semibold py-2 rounded-pill" onclick="openEmailModal()">
+                                <i class="bi bi-envelope-at-fill me-2"></i>Cambiar Correo Electrónico
+                            </button>
+                            <button class="btn btn-danger fw-semibold py-2 rounded-pill shadow-sm" id="btnMainLogout">
+                                <i class="bi bi-box-arrow-right me-2"></i>Cerrar Sesión
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal: Cambiar Contraseña -->
+    <div class="modal-overlay" id="passwordModal">
+        <div class="modal-custom">
+            <div class="p-4 border-bottom d-flex justify-content-between align-items-center bg-light rounded-top">
+                <h5 class="modal-title fw-bold mb-0"><i class="bi bi-key-fill text-primary me-2"></i>Cambiar Contraseña</h5>
+                <button type="button" class="btn-close" onclick="closePasswordModal()"></button>
+            </div>
+            <div class="p-4">
+                <div id="passwordErrorAlert" class="alert alert-danger d-none small fw-semibold"><i class="bi bi-exclamation-octagon-fill me-2"></i><span class="msg"></span></div>
+                <form id="changePasswordForm">
+                    <div class="mb-3">
+                        <label class="form-label small text-muted fw-bold text-uppercase">Contraseña Actual</label>
+                        <input type="password" id="passwordActual" class="form-control form-control-lg bg-light" required autocomplete="current-password" placeholder="Tu contraseña actual">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small text-muted fw-bold text-uppercase">Nueva Contraseña</label>
+                        <input type="password" id="passwordNueva" class="form-control form-control-lg bg-light" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small text-muted fw-bold text-uppercase">Confirmar Nueva Contraseña</label>
+                        <input type="password" id="passwordConfirmar" class="form-control form-control-lg bg-light" required minlength="6" autocomplete="new-password" placeholder="Repite la nueva contraseña">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold rounded-pill shadow-sm">Actualizar Contraseña</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Cambiar Correo -->
+    <div class="modal-overlay" id="emailModal">
+        <div class="modal-custom">
+            <div class="p-4 border-bottom d-flex justify-content-between align-items-center bg-light rounded-top">
+                <h5 class="modal-title fw-bold mb-0"><i class="bi bi-envelope-at-fill text-primary me-2"></i>Cambiar Correo Electrónico</h5>
+                <button type="button" class="btn-close" onclick="closeEmailModal()"></button>
+            </div>
+            <div class="p-4">
+                <div id="emailErrorAlert" class="alert alert-danger d-none small fw-semibold"><i class="bi bi-exclamation-octagon-fill me-2"></i><span class="msg"></span></div>
+                <form id="changeEmailForm">
+                    <div class="mb-3">
+                        <label class="form-label small text-muted fw-bold text-uppercase">Correo Electrónico Actual</label>
+                        <input type="email" id="correoActual" class="form-control form-control-lg bg-light text-muted" readonly disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small text-muted fw-bold text-uppercase">Nuevo Correo Electrónico</label>
+                        <input type="email" id="nuevoCorreo" class="form-control form-control-lg bg-light" required placeholder="nuevo@ejemplo.com" autocomplete="email">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small text-muted fw-bold text-uppercase">Contraseña Actual para Autorizar</label>
+                        <input type="password" id="passwordConfirmEmail" class="form-control form-control-lg bg-light" required autocomplete="current-password" placeholder="Ingresa tu contraseña para autorizar">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold rounded-pill shadow-sm">Actualizar Correo</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Editar Nombre -->
+    <div class="modal-overlay" id="nameModal">
+        <div class="modal-custom">
+            <div class="p-4 border-bottom d-flex justify-content-between align-items-center bg-light rounded-top">
+                <h5 class="modal-title fw-bold mb-0"><i class="bi bi-pencil-square text-primary me-2"></i>Editar Nombre</h5>
+                <button class="btn-close" onclick="closeNameModal()"></button>
+            </div>
+            <div class="p-4">
+                <div id="nameErrorAlert" class="alert alert-danger d-none small fw-semibold"><i class="bi bi-exclamation-octagon-fill me-2"></i><span class="msg"></span></div>
+                <form id="changeNameForm">
+                    <div class="mb-4">
+                        <label class="form-label small text-muted fw-bold text-uppercase">Nombre Completo</label>
+                        <input type="text" id="nuevoNombre" class="form-control form-control-lg bg-light" required placeholder="Tu nombre">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold rounded-pill shadow-sm">Guardar Cambios</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Origen de Foto de Perfil -->
+    <div class="modal-overlay" id="photoChoiceModal">
+        <div class="modal-custom" style="max-width: 380px;">
+            <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-center bg-light rounded-top">
+                <h5 class="modal-title fw-bold mb-0 text-dark"><i class="bi bi-camera-fill text-primary me-2"></i>Foto de Perfil</h5>
+                <button type="button" class="btn-close" onclick="closePhotoChoiceModal()"></button>
+            </div>
+            <div class="p-4 text-center">
+                <p class="text-secondary small mb-4">¿Cómo deseas seleccionar tu foto de perfil?</p>
+                <div class="d-grid gap-3">
+                    <button type="button" class="btn btn-outline-primary py-3 fw-semibold d-flex align-items-center justify-content-center gap-2 rounded-3 shadow-sm" onclick="handleProfilePhotoChoice('camera')">
+                        <i class="bi bi-camera-fill fs-4"></i>
+                        <span>Tomar fotografía</span>
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary py-3 fw-semibold d-flex align-items-center justify-content-center gap-2 rounded-3 shadow-sm" onclick="handleProfilePhotoChoice('gallery')">
+                        <i class="bi bi-images fs-4"></i>
+                        <span>Elegir de la galería</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle with Popper -->
+    <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Scripts -->
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js?v=3"></script>
+    <script src="assets/js/auth.js?v=3"></script>
+    <script src="assets/js/center-switcher.js?v=1"></script>
+    <script src="assets/js/ui.js?v=9"></script>
+    <script src="assets/js/image_manager.js"></script>
+    <script src="assets/js/notifications.js?v=10"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Proteger esta ruta
+            Auth.checkRoleAccess(['administrador_sistema', 'administrador', 'mecanico']);
+
+            async function fetchAndRenderProfile() {
+                renderProfileData();
+                try {
+                    const res = await API.get('/auth/me.php');
+                    if (res && res.success && res.data) {
+                        const stored = localStorage.getItem('usuario') ? JSON.parse(localStorage.getItem('usuario')) : {};
+                        const merged = { ...stored, ...res.data };
+                        localStorage.setItem('usuario', JSON.stringify(merged));
+                        renderProfileData();
+                    }
+                } catch(e) {
+                    console.warn('Usando datos de usuario locales:', e);
+                }
+            }
+
+            function renderProfileData() {
+                const userStr = localStorage.getItem('usuario');
+                if (!userStr) return;
+                try {
+                    const userObj = JSON.parse(userStr);
+                    const realName = userObj.nombre || 'Usuario';
+                    const realRole = (typeof Auth !== 'undefined' && Auth.formatRole) ? Auth.formatRole(userObj.rol) : (userObj.rol || 'Usuario');
+                    const realEmail = userObj.correo || '-';
+                    const centroName = userObj.nombre_centro || localStorage.getItem('centro_nombre') || 'Planta San Pedro';
+
+                    document.getElementById('perfilNombre').textContent = realName;
+                    document.getElementById('perfilUsername').textContent = realEmail;
+                    document.getElementById('perfilRol').textContent = realRole;
+                    document.getElementById('perfilRolText').textContent = realRole;
+
+                    const perfilCentroEl = document.getElementById('perfilCentro');
+                    if (perfilCentroEl) {
+                        if (String(userObj.rol).toLowerCase() === 'administrador_sistema') {
+                            perfilCentroEl.textContent = `${centroName} (Centro Activo)`;
+                        } else {
+                            perfilCentroEl.textContent = centroName;
+                        }
+                    }
+
+                    // Sincronizar el dropdown del navbar
+                    if (typeof UI !== 'undefined' && typeof UI.updateProfileDropdownInfo === 'function') {
+                        UI.updateProfileDropdownInfo();
+                    }
+
+                    if (userObj.foto_perfil) {
+                        const icon = document.getElementById('perfilIcono');
+                        if (icon) {
+                            icon.classList.remove('d-flex');
+                            icon.classList.add('d-none');
+                        }
+                        const foto = document.getElementById('perfilFoto');
+                        if (foto) {
+                            foto.src = userObj.foto_perfil.startsWith('http') || userObj.foto_perfil.startsWith('data:') 
+                                ? userObj.foto_perfil 
+                                : `../${userObj.foto_perfil}`;
+                            foto.style.display = 'block';
+                        }
+                    }
+                } catch(e) {
+                    console.error('Error cargando datos de perfil:', e);
+                }
+            }
+
+            fetchAndRenderProfile();
+
+            // Lógica de cambio de contraseña con 3 campos y validación de coincidencia
+            document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const password_actual = document.getElementById('passwordActual').value;
+                const password_nueva = document.getElementById('passwordNueva').value;
+                const password_confirmar = document.getElementById('passwordConfirmar').value;
+                const errorAlert = document.getElementById('passwordErrorAlert');
+                errorAlert.classList.add('d-none');
+
+                if (password_nueva !== password_confirmar) {
+                    errorAlert.querySelector('.msg').textContent = 'La nueva contraseña y su confirmación no coinciden.';
+                    errorAlert.classList.remove('d-none');
+                    return;
+                }
+
+                if (password_nueva.length < 6) {
+                    errorAlert.querySelector('.msg').textContent = 'La nueva contraseña debe tener al menos 6 caracteres.';
+                    errorAlert.classList.remove('d-none');
+                    return;
+                }
+
+                if (password_actual === password_nueva) {
+                    errorAlert.querySelector('.msg').textContent = 'La nueva contraseña debe ser diferente de la actual.';
+                    errorAlert.classList.remove('d-none');
+                    return;
+                }
+
+                try {
+                    UI.showLoading();
+                    const res = await API.post('/usuarios/cambiar_password.php', { password_actual, password_nueva });
+                    if (res.success) {
+                        UI.showToast('¡Tu contraseña ha sido actualizada correctamente!', 'success');
+                        e.target.reset();
+                        closePasswordModal();
+                    }
+                } catch (error) {
+                    errorAlert.querySelector('.msg').textContent = error.message || 'Contraseña actual incorrecta.';
+                    errorAlert.classList.remove('d-none');
+                } finally {
+                    UI.hideLoading();
+                }
+            });
+
+            // Lógica de cambio de nombre
+            document.getElementById('changeNameForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const nuevo_nombre = document.getElementById('nuevoNombre').value.trim();
+                const errorAlert = document.getElementById('nameErrorAlert');
+                errorAlert.classList.add('d-none');
+
+                if (nuevo_nombre === '') {
+                    errorAlert.querySelector('.msg').textContent = 'El nombre no puede estar vacío o contener solo espacios.';
+                    errorAlert.classList.remove('d-none');
+                    return;
+                }
+
+                try {
+                    UI.showLoading();
+                    const res = await API.post('/usuarios/cambiar_nombre.php', { nombre: nuevo_nombre });
+                    if (res.success) {
+                        UI.showToast('¡Tu nombre ha sido actualizado correctamente!', 'success');
+                        
+                        const stored = localStorage.getItem('usuario');
+                        if (stored) {
+                            const userObj = JSON.parse(stored);
+                            userObj.nombre = nuevo_nombre;
+                            localStorage.setItem('usuario', JSON.stringify(userObj));
+                        }
+                        renderProfileData();
+                        e.target.reset();
+                        closeNameModal();
+                    }
+                } catch (error) {
+                    errorAlert.querySelector('.msg').textContent = error.message || 'Error al actualizar el nombre.';
+                    errorAlert.classList.remove('d-none');
+                } finally {
+                    UI.hideLoading();
+                }
+            });
+
+            // Lógica de cambio de correo con contraseña actual
+            document.getElementById('changeEmailForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const nuevo_correo = document.getElementById('nuevoCorreo').value.trim();
+                const password_actual = document.getElementById('passwordConfirmEmail').value;
+                const errorAlert = document.getElementById('emailErrorAlert');
+                errorAlert.classList.add('d-none');
+
+                const correo_actual = document.getElementById('correoActual').value.trim();
+                if (nuevo_correo.toLowerCase() === correo_actual.toLowerCase()) {
+                    errorAlert.querySelector('.msg').textContent = 'El nuevo correo debe ser diferente al actual.';
+                    errorAlert.classList.remove('d-none');
+                    return;
+                }
+
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(nuevo_correo)) {
+                    errorAlert.querySelector('.msg').textContent = 'Por favor ingresa un formato de correo electrónico válido.';
+                    errorAlert.classList.remove('d-none');
+                    return;
+                }
+
+                try {
+                    UI.showLoading();
+                    const res = await API.post('/usuarios/cambiar_correo.php', { nuevo_correo, password_actual });
+                    if (res.success) {
+                        UI.showToast('¡Tu correo electrónico ha sido actualizado correctamente!', 'success');
+                        
+                        const stored = localStorage.getItem('usuario');
+                        if (stored) {
+                            const userObj = JSON.parse(stored);
+                            userObj.correo = nuevo_correo;
+                            localStorage.setItem('usuario', JSON.stringify(userObj));
+                        }
+                        renderProfileData();
+                        e.target.reset();
+                        closeEmailModal();
+                    }
+                } catch (error) {
+                    errorAlert.querySelector('.msg').textContent = error.message || 'Error al actualizar el correo.';
+                    errorAlert.classList.remove('d-none');
+                } finally {
+                    UI.hideLoading();
+                }
+            });
+
+            const btnLogout = document.getElementById('btnMainLogout');
+            if (btnLogout) {
+                btnLogout.addEventListener('click', () => Auth.logout());
+            }
+        });
+
+        // Gestión de modales
+        function openPasswordModal() { 
+            const f = document.getElementById('changePasswordForm');
+            if (f) f.reset();
+            const a = document.getElementById('passwordErrorAlert');
+            if (a) a.classList.add('d-none');
+            document.getElementById('passwordModal').classList.add('active'); 
+            setTimeout(() => document.getElementById('passwordActual').focus(), 100);
+        }
+        function closePasswordModal() { document.getElementById('passwordModal').classList.remove('active'); }
+        
+        function openEmailModal() { 
+            const f = document.getElementById('changeEmailForm');
+            if (f) f.reset();
+            const a = document.getElementById('emailErrorAlert');
+            if (a) a.classList.add('d-none');
+            const userStr = localStorage.getItem('usuario');
+            if (userStr) {
+                try {
+                    const userObj = JSON.parse(userStr);
+                    document.getElementById('correoActual').value = userObj.correo || '';
+                } catch(e) {}
+            }
+            document.getElementById('emailModal').classList.add('active'); 
+            setTimeout(() => document.getElementById('nuevoCorreo').focus(), 100);
+        }
+        function closeEmailModal() { document.getElementById('emailModal').classList.remove('active'); }
+        
+        function openNameModal() {
+            const f = document.getElementById('changeNameForm');
+            if (f) f.reset();
+            const a = document.getElementById('nameErrorAlert');
+            if (a) a.classList.add('d-none');
+            const userStr = localStorage.getItem('usuario');
+            if (userStr) {
+                try {
+                    const userObj = JSON.parse(userStr);
+                    document.getElementById('nuevoNombre').value = userObj.nombre || '';
+                } catch(e) {}
+            }
+            document.getElementById('nameModal').classList.add('active');
+            setTimeout(() => document.getElementById('nuevoNombre').focus(), 100);
+        }
+        function closeNameModal() { document.getElementById('nameModal').classList.remove('active'); }
+        function openPhotoChoiceModal() { document.getElementById('photoChoiceModal').classList.add('active'); }
+        function closePhotoChoiceModal() { document.getElementById('photoChoiceModal').classList.remove('active'); }
+
+        async function handleProfilePhotoChoice(source) {
+            closePhotoChoiceModal();
+            if (typeof ImageManager !== 'undefined') {
+                try {
+                    const result = await ImageManager.selectImage({ source });
+                    if (result && result.base64) {
+                        UI.showLoading();
+                        const res = await API.post('/usuarios/cambiar_foto.php', { foto: result.base64 });
+                        if (res.success) {
+                            UI.showToast('¡Foto de perfil actualizada correctamente!', 'success');
+                            const stored = localStorage.getItem('usuario');
+                            if (stored) {
+                                const userObj = JSON.parse(stored);
+                                userObj.foto_perfil = res.data?.foto_perfil || result.base64;
+                                localStorage.setItem('usuario', JSON.stringify(userObj));
+                            }
+                            location.reload();
+                        }
+                    }
+                } catch(err) {
+                    if (err.message !== 'Selección cancelada') {
+                        UI.showToast(err.message || 'Error al procesar la imagen.', 'error');
+                    }
+                } finally {
+                    UI.hideLoading();
+                }
+            }
+        }
+    </script>
+</body>
+</html>
